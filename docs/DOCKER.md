@@ -101,6 +101,17 @@ Every image is built and signed on GitHub from the tagged commit. Anyone can che
 gh attestation verify oci://ghcr.io/sived80/vedetta:1.1.0 -R Sived80/vedetta
 ```
 
+## Derived image (tools inside)
+
+By default the container installs Nmap, its scripts and arp-scan from Alpine Linux at its first start: that start needs the Internet, and their versions are not fixed by the signed image. To have them inside instead, build a small image of your own on the published one, pinned by its digest:
+
+```dockerfile
+FROM ghcr.io/sived80/vedetta:1.1.1@sha256:<digest>
+RUN apk add --no-cache nmap nmap-scripts arp-scan
+```
+
+`docker buildx imagetools inspect ghcr.io/sived80/vedetta:1.1.1` shows the digest. Build it with `docker build -t vedetta-local .` and write `image: vedetta-local` in `docker-compose.yml`. Vedetta then finds the tools and downloads nothing; every start writes their versions in the log (`Network tools: nmap …, nmap-scripts …, arp-scan …`). Rebuild it at every update. Keep that image for yourself: the licences of the tools ([notices](../THIRD_PARTY_NOTICES.md)) are why the published image does not carry them.
+
 ## Backup and removal
 
 Everything Vedetta knows is in `./data`: the devices, their history, the settings and the hash of the password. Back up that folder (it is not part of a Home Assistant backup) and keep it private. To remove Vedetta: `docker compose down`, then delete the folder.

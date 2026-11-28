@@ -1,0 +1,48 @@
+#include <tunables/global>
+
+# AppArmor profile of the Vedetta app (Home Assistant loads it at install and update, and names it after the app's slug).
+# Built on the template of the Home Assistant developer docs. What it adds to the default profile of a container:
+#   - only the capabilities of Docker's default set, so the app can never use one granted by mistake (NET_ADMIN, SYS_ADMIN...);
+#   - only the kinds of network socket Vedetta uses: TCP/UDP, raw and ICMP for ping and nmap, packet sockets for arp-scan and the
+#     passive DHCP listener, netlink to read addresses, routes and the neighbour table;
+#   - no mount, no ptrace, no change of profile.
+# Files: as in the template, the container's own filesystem. At every first start install-tools.sh installs nmap, nmap-scripts and
+# arp-scan with apk (their licences keep them out of the published image), which writes under /usr, /lib, /etc/apk and /var/cache/apk.
+profile vedetta flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  file,
+
+  # Signals stay inside the container (its own process namespace): s6-overlay starts and stops the services.
+  signal,
+
+  # Docker's default set, nothing more. NET_RAW: ping, arp-scan, nmap. NET_BIND_SERVICE: the DHCP listener on UDP 67. The others are
+  # what s6-overlay, bashio and apk need as root inside the container (owners, modes, file capabilities of iputils, chroot for apk scripts).
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability fsetid,
+  capability kill,
+  capability setgid,
+  capability setuid,
+  capability setpcap,
+  capability setfcap,
+  capability mknod,
+  capability sys_chroot,
+  capability audit_write,
+  capability net_raw,
+  capability net_bind_service,
+
+  network inet stream,
+  network inet dgram,
+  network inet raw,
+  network inet6 stream,
+  network inet6 dgram,
+  network inet6 raw,
+  network packet raw,
+  network packet dgram,
+  network netlink raw,
+  network netlink dgram,
+  network unix stream,
+  network unix dgram,
+}

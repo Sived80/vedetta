@@ -6,6 +6,8 @@ Fixes from your reports and from two code reviews, and 3D printers get a place o
 - **MAC on the cards.** *MAC on cards* in the menu shows the MAC of each device under its address (off by default).
 - **3D printers** have their own subgroup inside *Printers*, recognised from the open printer software on the network (OctoPrint, Klipper and Moonraker, Mainsail, Fluidd), never from a brand (#72).
 - **nmap says what a device is.** Switches, access points, cameras and more from nmap's own device type, the maker from the hardware code it reports; slow devices get their services read early (#71).
+- **A device behind a repeater stays one device.** Some repeaters and mesh nodes give their clients a MAC of their own that keeps the last three bytes of the real one: Vedetta now knows it is the same device, so no "new device" alert and the card follows it (#70).
+- **The masked export hides the MAC inside a DHCP client identifier too** (it was readable in one file).
 - **A password change closes every session**, also one being opened at that very moment.
 - **Limits for mDNS.** A device that announces thousands of services no longer makes Vedetta grow without end.
 - **Security rating 7 in Home Assistant** (was 5). The app asks for no extra privilege (NET_ADMIN and NET_RAW gone) and runs inside an AppArmor profile of its own: the same scans.
@@ -13,7 +15,7 @@ Fixes from your reports and from two code reviews, and 3D printers get a place o
 - **Known vulnerabilities** are checked at every build, and THIRD_PARTY_NOTICES lists the packages the image really installs.
 - FastAPI 0.165, PyYAML 6.0.4, Home Assistant base image 2026.11.1.
 
-**Thank you** to temp for the reports, the export and the review of the Docker setup, and to everyone who asked for the MAC on the card.
+**Thank you** to temp for the reports, the export and the review of the Docker setup, to Wyman42 for the export behind #70, and to everyone who asked for the MAC on the card.
 
 ## 1.1.0 · Approdo
 Vedetta lands outside the App store: **Home Assistant Container** users can run it with Docker. And groups that speak the language of Home Assistant.

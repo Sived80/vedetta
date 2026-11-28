@@ -17,7 +17,6 @@ homeassistant_api: true
 # The host network is needed for arp-scan, nmap, ping, SSDP/mDNS and the passive DHCP listener (UDP 67).
 host_network: true
 privileged:
-  - NET_ADMIN
   - NET_RAW
 # Web interface through ingress only (Home Assistant sidebar). With host_network the port is on the host, where another app
 # may already use it (Discussion #20: 8765 was taken): 0 lets the Supervisor pick a free one, run.sh reads it.

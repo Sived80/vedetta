@@ -160,6 +160,19 @@ def successions(history, now: float | None = None, only=None, dhcp_seen: dict | 
     return macidentity.successions(feats, only)
 
 
+def translations(history, now: float | None = None, only=None, dhcp_seen: dict | None = None) -> dict[str, str]:
+    """{MAC seen last: the other MAC of the same device} for the devices seen through a repeater that rewrites the MAC of its clients
+    (macidentity.translations, discussion #70) over the last VERDICT_WINDOW_DAYS. A MAC of `only` the layer has not recorded yet counts as seen
+    now (the tail is the evidence, DHCP is not needed). Reads only."""
+    now = time.time() if now is None else now
+    since = now - VERDICT_WINDOW_DAYS * 86400
+    seen = dict(dhcp.seen if dhcp_seen is None else dhcp_seen)      # a copy (one step, under the GIL): read from a thread, written on the loop
+    feats = features_for_linking(history.rows(since), history.sessions(since), seen)
+    for mac in (m for m in (only or ()) if m not in feats):
+        feats[mac] = {"first": now, "last": now, "ips": set(), **_dhcp_features(seen.get(mac.lower()) or {})}
+    return macidentity.translations(feats, only)
+
+
 def _heard_only_by_dhcp(macs, feats: dict, seen: dict) -> list[str]:
     return [m for m in macs if m not in feats and seen.get(m.lower())]
 

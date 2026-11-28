@@ -16,8 +16,9 @@ from .storage.history import history
 
 
 def _successors_of(macs: set) -> dict[str, str]:
-    """{new MAC: old MAC} of the MACs never seen before that are a private MAC rotated (1.0 step P10, maclayer.successions)."""
-    return maclayer.successions(history, only=macs)
+    """{new MAC: old MAC} of the MACs never seen before that are a private MAC rotated (1.0 step P10, maclayer.successions) or the MAC a
+    repeater gave a known device (maclayer.translations, discussion #70)."""
+    return {**maclayer.translations(history, only=macs), **maclayer.successions(history, only=macs)}
 
 
 def warn_new(fresh: list[dict], emit_alert: Callable[..., None]) -> None:

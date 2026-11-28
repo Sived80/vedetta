@@ -96,7 +96,7 @@ def _judge_and_store(history, now: float, requests: dict) -> tuple[tuple, dict, 
 def _successions(history, now: float) -> dict[str, str]:
     """{new MAC: old MAC} of the private MACs that rotated (1.0 step P10); a failure is logged and counts as none (the links stay as they are)."""
     try:
-        succ = maclayer.successions(history, now)
+        succ = {**maclayer.translations(history, now), **maclayer.successions(history, now)}     # the MAC a repeater gives a device too (#70)
     except Exception:
         logger.exception("Successioni dei MAC privati non lette")
         succ = {}

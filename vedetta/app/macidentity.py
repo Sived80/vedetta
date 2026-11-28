@@ -220,3 +220,31 @@ def _until(sessions: list, cut: float) -> list:
 def _same(a: dict, b: dict, u: dict, rel: tuple) -> bool:
     s, _, evidence, against, strong = score(a, b, u, SUCCESSION_U_HANDOFF, rel)
     return zone(s, evidence, against, strong) == "same"
+
+
+def translations(features: dict[str, dict], only=None) -> dict[str, str]:
+    """{MAC seen last: the other one} for each device seen through a repeater that rewrites the MAC of its clients (discussion #70): a locally
+    administered MAC with the same last three bytes (the part the maker gives each board, which such repeaters keep) as exactly one universal
+    MAC, and no DHCP fact against it (two different names or fingerprints). Both ways: the device goes back and forth between the repeater and
+    the access point. A tail shared by two universal MACs, or by two translated ones, gives nothing (decision 2A: when in doubt, two devices).
+    `only`: keep just the pairs whose MAC seen last is in it."""
+    by_tail: dict[str, list[str]] = {}
+    for mac in features:
+        by_tail.setdefault(mac[9:].upper(), []).append(mac)
+    found = dict(filter(None, (_translated_pair(macs, features) for macs in by_tail.values())))
+    return found if only is None else {new: old for new, old in found.items() if new in only}
+
+
+def _translated_pair(macs: list[str], features: dict[str, dict]) -> tuple[str, str] | None:
+    """(MAC seen last, the other) when the MACs with one tail are exactly one locally administered and one universal, with no DHCP fact against."""
+    local = [m for m in macs if is_locally_administered(m)]
+    universal = [m for m in macs if not is_locally_administered(m)]
+    if len(local) != 1 or len(universal) != 1 or _dhcp_against(features[local[0]], features[universal[0]]):
+        return None
+    a, b = local[0], universal[0]
+    return (a, b) if features[a].get("last", 0.0) >= features[b].get("last", 0.0) else (b, a)
+
+
+def _dhcp_against(a: dict, b: dict) -> bool:
+    """The two MACs told DHCP different names or different fingerprints: two devices."""
+    return any(a.get(k) and b.get(k) and a[k] != b[k] for k in ("hostname", "fingerprint"))

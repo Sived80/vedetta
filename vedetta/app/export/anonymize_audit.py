@@ -157,7 +157,7 @@ class AuditMixin:
             flat = [mac.replace(":", "") for mac in self._macs]
             self._mac_rx = re.compile(
                 r"(?<![0-9a-z])(?<![^0-9a-z][0-9a-f]{2}[:\-])(?<!^[0-9a-f]{2}[:\-])(?:" + "|".join(re.escape(f) for f in forms) + r")(?![0-9a-f])(?![:\-][0-9a-f]{2}[:\-][0-9a-f]{2})"
-                + r"|(?<![0-9a-f])(?:" + "|".join(re.escape(f) for f in flat) + r")(?![0-9a-f])")
+                + r"|(?<![0-9a-f])(?:01)?(?:" + "|".join(re.escape(f) for f in flat) + r")(?![0-9a-f])")      # "01" + MAC: a DHCP client identifier
         return self._mac_rx.search(low)
 
     def leaks_data(self, obj, key: str = "") -> list[str]:

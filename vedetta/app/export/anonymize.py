@@ -120,7 +120,9 @@ class Anonymizer(Registry, AuditMixin):
             return s
         for flat, fake in self._literal.items():
             if flat in s.lower():
-                s = re.sub(r"(?<![0-9A-Fa-f])" + flat + r"(?![0-9A-Fa-f])", fake, s, flags=re.IGNORECASE)
+                # the 12 digits may follow a DHCP hardware type "01" (client identifier: "01" + MAC); the "01" stays
+                head = r"(?<![0-9A-Fa-f])(01)?" if len(flat) == 12 else r"(?<![0-9A-Fa-f])()"
+                s = re.sub(head + flat + r"(?![0-9A-Fa-f])", lambda m, fake=fake: (m.group(1) or "") + fake, s, flags=re.IGNORECASE)
         s = _EMAIL.sub(self._email, s)
         s = _NOTIFY.sub(self._notify_sub, s)
         s = _URL_CREDS.sub(r"\1***:***@", s)

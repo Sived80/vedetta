@@ -92,7 +92,7 @@ Turn on *Events in Home Assistant* (Menu → Alerts), then import a ready-made b
 
 ## Your language?
 
-English · Italiano · Deutsch · Čeština (thanks to the community) · Русский. Adding yours takes no code: copy the `en` folder. [How](docs/DEVELOPMENT.md#add-a-language)
+English · Italiano · Deutsch · Čeština · Français · Русский (thanks to the community). Adding yours takes no code: copy the `en` folder. [How](docs/DEVELOPMENT.md#add-a-language)
 
 ## License and credits
 

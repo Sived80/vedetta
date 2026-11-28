@@ -1,8 +1,9 @@
 # Changelog
 
 ## 1.1.1 · Approdo
-Fixes from your reports and from two code reviews, and 3D printers get a place of their own.
+Vedetta speaks Russian, 3D printers get a place of their own, and fixes from your reports and two code reviews.
 
+- **Русский.** The whole page in Russian, thanks to pcmaster4u (#82).
 - **MAC on the cards.** *MAC on cards* in the menu shows the MAC of each device under its address (off by default).
 - **3D printers** have their own subgroup inside *Printers*, recognised from the open printer software on the network (OctoPrint, Klipper and Moonraker, Mainsail, Fluidd), never from a brand (#72).
 - **nmap says what a device is.** Switches, access points, cameras and more from nmap's own device type, the maker from the hardware code it reports; slow devices get their services read early (#71).
@@ -15,7 +16,7 @@ Fixes from your reports and from two code reviews, and 3D printers get a place o
 - **Known vulnerabilities** are checked at every build, and THIRD_PARTY_NOTICES lists the packages the image really installs.
 - FastAPI 0.165, PyYAML 6.0.4, Home Assistant base image 2026.11.1.
 
-**Thank you** to temp for the reports, the export and the review of the Docker setup, to Wyman42 for the export behind #70, and to everyone who asked for the MAC on the card.
+**Thank you** to temp for the reports, the export and the review of the Docker setup, to Wyman42 for the export behind #70, to pcmaster4u for the Russian page, and to everyone who asked for the MAC on the card.
 
 ## 1.1.0 · Approdo
 Vedetta lands outside the App store: **Home Assistant Container** users can run it with Docker. And groups that speak the language of Home Assistant.

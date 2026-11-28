@@ -18,7 +18,12 @@ Contributions received under the MIT License
 - French translation (vedetta/app/locales/fr/, vedetta/translations/fr.yaml),
   2026-11-21: Laurent JR
 
-These contributions keep this notice:
+Contributions received under the GNU General Public License version 3
+---------------------------------------------------------------------
+- Russian translation (vedetta/app/locales/ru/, vedetta/translations/ru.yaml),
+  2026-11-28: pcmaster4u
+
+The MIT contributions above keep this notice:
 
 Copyright (c) 2026 Sived80 and contributors
 

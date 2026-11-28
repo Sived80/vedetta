@@ -8,7 +8,7 @@ Fixes from your reports and from two code reviews, and 3D printers get a place o
 - **nmap says what a device is.** Switches, access points, cameras and more from nmap's own device type, the maker from the hardware code it reports; slow devices get their services read early (#71).
 - **A password change closes every session**, also one being opened at that very moment.
 - **Limits for mDNS.** A device that announces thousands of services no longer makes Vedetta grow without end.
-- **No extra privilege.** The Home Assistant app asks for none (NET_ADMIN and NET_RAW gone): a higher security rating, the same scans.
+- **Security rating 7 in Home Assistant** (was 5). The app asks for no extra privilege (NET_ADMIN and NET_RAW gone) and runs inside an AppArmor profile of its own: the same scans.
 - **Docker:** the versions of nmap, nmap-scripts and arp-scan in the log at every start, and a *Derived image* section in the guide (#79).
 - **Known vulnerabilities** are checked at every build, and THIRD_PARTY_NOTICES lists the packages the image really installs.
 - FastAPI 0.165, PyYAML 6.0.4, Home Assistant base image 2026.11.1.

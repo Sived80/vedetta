@@ -98,7 +98,7 @@ Vedetta never updates itself. It asks GitHub for the latest release every 12 hou
 Every image is built and signed on GitHub from the tagged commit. Anyone can check it:
 
 ```bash
-gh attestation verify oci://ghcr.io/sived80/vedetta:1.1.0 -R Sived80/vedetta
+gh attestation verify oci://ghcr.io/sived80/vedetta:1.1.1 -R Sived80/vedetta
 ```
 
 ## Derived image (tools inside)

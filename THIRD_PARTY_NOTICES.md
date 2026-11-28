@@ -7,27 +7,32 @@ in this repository.
 
 ## Python libraries
 
-Installed with `pip` when the app image is built (`vedetta/requirements.txt`). The table lists the
-versions pinned there and everything they pull in. Licenses were read from the installed packages.
+Installed with `pip` when the app image is built (`vedetta/requirements.txt`). The first table lists the
+versions pinned there (a test keeps it equal to that file); the second, what they pull in, whose versions follow
+the packages above. Licenses were read from the installed packages.
 
 | Package | Version | License |
 |---|---|---|
-| fastapi | 0.115.0 | MIT |
-| uvicorn | 0.30.6 | BSD-3-Clause |
-| httpx | 0.27.2 | BSD-3-Clause |
-| PyYAML | 6.0.2 | MIT |
-| Jinja2 | 3.1.4 | BSD-3-Clause |
-| python-multipart | 0.0.9 | Apache-2.0 |
-| zeroconf | 0.151.5 | LGPL-2.1-or-later |
-| paho-mqtt | 2.1.0 | EPL-2.0 OR BSD-3-Clause |
-| PyNaCl (with cffi, pycparser) | 1.6.2 | Apache-2.0 (cffi: MIT, pycparser: BSD-3-Clause; the wheels include libsodium, ISC) |
-| starlette | 0.38.6 | BSD-3-Clause |
-| pydantic, pydantic-core, annotated-types, typing-inspection | 2.x | MIT |
-| anyio, h11, httptools, ifaddr, watchfiles | various | MIT |
-| httpcore, click, idna, MarkupSafe, python-dotenv, websockets, colorama | various | BSD-3-Clause |
-| sniffio | 1.3.1 | MIT OR Apache-2.0 |
-| certifi | 2026.x | MPL-2.0 |
-| typing_extensions | 4.x | PSF-2.0 |
+| fastapi | 0.165.0 | MIT |
+| uvicorn (with the "standard" extras) | 0.54.0 | BSD-3-Clause |
+| httpx | 0.28.1 | BSD-3-Clause |
+| PyYAML | 6.0.4 | MIT |
+| Jinja2 | 3.1.6 | BSD-3-Clause |
+| zeroconf | 0.154.0 | LGPL-2.1-or-later |
+| paho-mqtt | 2.2.0 | EPL-2.0 OR BSD-3-Clause |
+| PyNaCl | 1.6.2 | Apache-2.0 (the wheels include libsodium, ISC) |
+| tzdata | 2026.6 | Apache-2.0 |
+| websockets | 17.4 | BSD-3-Clause |
+
+| Pulled in | License |
+|---|---|
+| starlette, click, httpcore, idna, MarkupSafe, pycparser, python-dotenv | BSD-3-Clause |
+| pydantic, pydantic-core, annotated-types, annotated-doc, typing-inspection, anyio, h11, httptools, ifaddr, watchfiles | MIT |
+| cffi | MIT-0 |
+| uvloop | MIT OR Apache-2.0 |
+| opentelemetry-api | Apache-2.0 |
+| certifi | MPL-2.0 |
+| typing_extensions | PSF-2.0 |
 
 `zeroconf` (LGPL) and `certifi` (MPL) are used as installed, unmodified libraries. All the licenses above
 (for paho-mqtt, its BSD-3-Clause option) are compatible with the GNU GPL version 3.

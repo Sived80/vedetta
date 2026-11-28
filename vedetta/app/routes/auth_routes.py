@@ -84,10 +84,10 @@ def _page(request: Request, name: str, status: int = 200, **ctx) -> HTMLResponse
     return response
 
 
-def _logged_in(request: Request, target: str) -> RedirectResponse:
+def _logged_in(request: Request, target: str, session: str) -> RedirectResponse:
     response = RedirectResponse(env_base_path() + target, status_code=303)
     secure = _secure(request)
-    response.set_cookie(SECURE_SESSION_COOKIE if secure else SESSION_COOKIE, store.new_session(), max_age=store.ABSOLUTE_S,
+    response.set_cookie(SECURE_SESSION_COOKIE if secure else SESSION_COOKIE, session, max_age=store.ABSOLUTE_S,
                         httponly=True, samesite="lax", secure=secure, path="/")
     return response
 
@@ -153,7 +153,7 @@ async def login(request: Request):
     except FormError as exc:
         return PlainTextResponse("Bad request", status_code=exc.status)
     target = _next(form.get("next"))
-    stored = store.password_hash()
+    stored, generation = store.credentials()      # the generation BEFORE the check: a change of password during it closes this login
     password = form.get("password", "")
     ok = await _checked(throttle_login, client, lambda: bool(stored) and passwords.verify(password, stored))
     if ok is None:
@@ -162,9 +162,14 @@ async def login(request: Request):
         logger.info("Accesso rifiutato da %s", client)
         return _page(request, "login.html", status=401, target=target, error="auth.wrong")
     if passwords.needs_rehash(stored):
-        store.set_password_hash(await asyncio.to_thread(passwords.hash_password, password))
+        rehashed = await asyncio.to_thread(passwords.hash_password, password)
+        store.set_password_hash(rehashed, if_generation=generation, same_password=True)     # never over a password changed meanwhile
+    session = store.new_session(generation)
+    if session is None:
+        logger.info("Accesso da %s rifiutato: la password e' cambiata durante il controllo", client)
+        return _page(request, "login.html", status=401, target=target, error="auth.wrong")
     logger.info("Accesso da %s", client)
-    return _logged_in(request, target)
+    return _logged_in(request, target, session)
 
 
 @router.get("/setup", response_class=HTMLResponse)
@@ -199,10 +204,13 @@ async def setup(request: Request):
         stored = await asyncio.to_thread(passwords.hash_password, password)
     if store.has_password() or not setup_code.active():       # two forms at once: the first one won
         raise HTTPException(404)
-    store.set_password_hash(stored)
+    generation = store.set_password_hash(stored)
     setup_code.used()
     logger.warning("Password di Vedetta impostata dalla pagina (da %s)", client)
-    return _logged_in(request, "/ha")
+    session = store.new_session(generation)
+    if session is None:                                         # set again from the host in the same instant: sign in with that one
+        return RedirectResponse(env_base_path() + "/login", status_code=303)
+    return _logged_in(request, "/ha", session)
 
 
 @router.post("/logout")

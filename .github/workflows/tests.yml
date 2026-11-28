@@ -31,6 +31,13 @@ jobs:
         run: |
           pip install --require-hashes -r tools/ci/requirements.txt
           ruff check vedetta/app
+      # pip-audit in a venv of its own, so its packages never change the versions the tests run with; it fails on a known vulnerability in a
+      # package of vedetta/requirements.txt (also the ones they pull in) and, with --strict, on a package it cannot check.
+      - name: "Known vulnerabilities in the packages of the app (pip-audit: see tools/ci/requirements-audit.txt)"
+        run: |
+          python -m venv "$RUNNER_TEMP/audit"
+          "$RUNNER_TEMP/audit/bin/pip" install --require-hashes -r tools/ci/requirements-audit.txt
+          "$RUNNER_TEMP/audit/bin/pip-audit" --strict -r vedetta/requirements.txt
       - run: npm ci
         working-directory: tests/ui
       - run: python tools/run_tests.py

@@ -18,6 +18,10 @@ except ImportError:
 _QUERY_FLAGS, _TYPE_PTR, _CLASS_IN = 0x0000, 12, 1          # a standard query, a PTR record, class IN (RFC 1035)
 # A DNS-SD service type: _name._tcp or _name._udp in .local. (RFC 6763 section 7; the name is a DNS label, longer than RFC 6335's 15 in the wild).
 _SERVICE_TYPE_RE = re.compile(r"_[A-Za-z0-9][A-Za-z0-9_-]{0,62}\._(?:tcp|udp)\.local\.")
+# Ceilings on what the network can make the browsing do (anyone on the segment can announce). The largest home among the shared exports
+# announced 40 service types and had 62 mDNS cards: both ceilings leave room many times over, so a real home never meets them.
+MAX_TYPES = 256          # service types browsed, each with its own browser
+MAX_READING = 256        # instance readings in flight at once; each one ends within the info timeout (3 s), so the room comes back fast
 
 
 def valid_service_type(name) -> bool:
@@ -60,6 +64,8 @@ class Browsing:
         self.browsers: list = []
         self.types: set[str] = set()
         self.tasks: set[asyncio.Task] = set()
+        self.reading: set[tuple[str, str]] = set()      # the (type, instance) being read now: an announcement of one of them starts nothing
+        self._told: set[str] = set()                    # the ceilings already logged (once each)
 
     @classmethod
     def open(cls, on_found, info_timeout: int, types_window: float | None = None):
@@ -79,6 +85,9 @@ class Browsing:
             return
         if self._types_window is not None and time.monotonic() - self._t0 > self._types_window:
             return
+        if len(self.types) >= MAX_TYPES:
+            self._tell("types", "mDNS: %d tipi di servizio già seguiti, i nuovi sono ignorati", MAX_TYPES)
+            return
         self.types.add(name)
         self.browsers.append(self.zc.browser(self.zc.azc.zeroconf, name, handlers=[self.on_instance]))
 
@@ -95,11 +104,22 @@ class Browsing:
             logger.debug("Domanda dei tipi mDNS non inviata", exc_info=True)
 
     def on_instance(self, zeroconf, service_type, name, state_change) -> None:
-        if state_change is self.zc.removed:
+        key = (service_type, name)
+        if state_change is self.zc.removed or key in self.reading:
             return
+        if len(self.reading) >= MAX_READING:      # skipped, not queued: a queue would hold what the ceiling is for; the next announcement tries again
+            self._tell("reading", "mDNS: %d letture in corso, gli annunci in più sono saltati", MAX_READING)
+            return
+        self.reading.add(key)
         task = asyncio.ensure_future(self.read_instance(service_type, name))
         self.tasks.add(task)
-        task.add_done_callback(self.tasks.discard)
+        task.add_done_callback(lambda done: (self.tasks.discard(done), self.reading.discard(key)))
+
+    def _tell(self, ceiling: str, message: str, value: int) -> None:
+        """A ceiling reached, in the log once per browsing."""
+        if ceiling not in self._told:
+            self._told.add(ceiling)
+            logger.warning(message, value)
 
     async def read_instance(self, stype: str, name: str) -> None:
         info = self.zc.info(stype, name)

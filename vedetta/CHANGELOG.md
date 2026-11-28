@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.1 · Approdo
+Fixes from your reports and from two code reviews, and 3D printers get a place of their own.
+
+- **MAC on the cards.** *MAC on cards* in the menu shows the MAC of each device under its address (off by default).
+- **3D printers** have their own subgroup inside *Printers*, recognised from the open printer software on the network (OctoPrint, Klipper and Moonraker, Mainsail, Fluidd), never from a brand (#72).
+- **nmap says what a device is.** Switches, access points, cameras and more from nmap's own device type, the maker from the hardware code it reports; slow devices get their services read early (#71).
+- **A password change closes every session**, also one being opened at that very moment.
+- **Limits for mDNS.** A device that announces thousands of services no longer makes Vedetta grow without end.
+- **No extra privilege.** The Home Assistant app asks for none (NET_ADMIN and NET_RAW gone): a higher security rating, the same scans.
+- **Docker:** the versions of nmap, nmap-scripts and arp-scan in the log at every start, and a *Derived image* section in the guide (#79).
+- **Known vulnerabilities** are checked at every build, and THIRD_PARTY_NOTICES lists the packages the image really installs.
+- FastAPI 0.165, PyYAML 6.0.4, Home Assistant base image 2026.11.1.
+
+**Thank you** to temp for the reports, the export and the review of the Docker setup, and to everyone who asked for the MAC on the card.
+
 ## 1.1.0 · Approdo
 Vedetta lands outside the App store: **Home Assistant Container** users can run it with Docker. And groups that speak the language of Home Assistant.
 

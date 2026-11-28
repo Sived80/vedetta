@@ -4,12 +4,13 @@ What is built, release by release, and what is planned.
 
 [← Back to the README](../README.md)
 
-**Now: version 1.1.0 · Approdo**, released in November 2026. **32 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
+**Now: version 1.1.1 · Approdo**, released in November 2026. **36 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
 
 ## Release by release
 
 | Version | Date | What came with it |
 |---|---|---|
+| **1.1.1 · Approdo** | 28 Nov | MAC on the cards · 3D printers as a subgroup of their own · the device type and maker from nmap · a password change closes every session · limits for mDNS · no extra privilege for the Home Assistant app · tool versions in the Docker log |
 | **1.1.0 · Approdo** | 28 Nov | Vedetta in Docker for Home Assistant Container, with a login of its own · groups as Home Assistant sees them, families inside *Smart home*, an order you choose · the type from Home Assistant's entities · the name tells the purpose · gateways in the network group · GPL-3.0 |
 | **1.0.3 · Orizzonte** | 26 Nov | Ready-made blueprints · brand, type and reason in the events · a finer `kind` for each device · sleeping phones stay home · ventilation, air quality and fitness types · *Add all* always ends |
 | **1.0.2 · Orizzonte** | 24 Nov | French · phones keep their MAC · fewer false "offline" · Home Assistant on a /32 address · faster export |
@@ -39,7 +40,7 @@ What is built, release by release, and what is planned.
 A ☐ is an idea with a place, not a promise of a date: Vedetta is a one-person, spare-time project. Ordered by theme, not by priority.
 
 <details>
-<summary><b>🛡️ New devices and safety</b> · 9 · passive, no credential tests, nothing leaves your network</summary>
+<summary><b>🛡️ New devices and safety</b> · 10 · passive, no credential tests, nothing leaves your network</summary>
 
 - ☐ Radar of new devices: "3 new since your last visit" with *it's mine / ignore*
 - ☐ Clear-text services (telnet, FTP, SMB1) with severity per port
@@ -50,6 +51,7 @@ A ☐ is an idea with a place, not a promise of a date: Vedetta is a one-person,
 - ☐ TLS certificates close to expiry (self-signed shown as information only)
 - ☐ UPnP / IGD: which devices have ports open to the Internet
 - ☐ One MAC answering for many addresses (a repeater that clones it): say so as a network role
+- ☐ A ceiling on the checks that run at once, for very large inventories
 
 </details>
 
@@ -95,9 +97,18 @@ A ☐ is an idea with a place, not a promise of a date: Vedetta is a one-person,
 </details>
 
 <details>
-<summary><b>💡 Original ideas</b> · 6</summary>
+<summary><b>🐳 Docker</b> · 2</summary>
+
+- ☐ A read-only API token for scripts (#80)
+- ☐ Single sign-on through a trusted proxy header (#81)
+
+</details>
+
+<details>
+<summary><b>💡 Original ideas</b> · 7</summary>
 
 - ☐ Inventory export as Markdown
+- ☐ Apply a choice to similar devices (same name pattern, MAC prefix and ports)
 - ☐ Device identity card: first/last seen, notes, room, warranty
 - ☐ "Ask Vedetta" with fixed Assist sentences, no language model
 - ☐ "If this repeater drops, who disappears?"

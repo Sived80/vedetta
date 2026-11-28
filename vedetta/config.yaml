@@ -16,8 +16,8 @@ init: false
 homeassistant_api: true
 # The host network is needed for arp-scan, nmap, ping, SSDP/mDNS and the passive DHCP listener (UDP 67).
 host_network: true
-privileged:
-  - NET_RAW
+# No extra privilege: NET_RAW (ping, arp-scan, nmap) and NET_BIND_SERVICE (DHCP listener on UDP 67) are in the default set every app gets;
+# install-tools.sh writes a warning in the log if one of them is missing.
 # Web interface through ingress only (Home Assistant sidebar). With host_network the port is on the host, where another app
 # may already use it (Discussion #20: 8765 was taken): 0 lets the Supervisor pick a free one, run.sh reads it.
 ingress: true

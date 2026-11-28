@@ -34,3 +34,11 @@ fi
 if ! tools_missing; then
     "$log" "Network tools: $(tool_versions)"
 fi
+# The two capabilities Vedetta needs come from the default set of the container (the app asks Home Assistant for no extra privilege):
+# NET_RAW (bit 13: ping, arp-scan, nmap) and NET_BIND_SERVICE (bit 10: the passive DHCP listener on UDP 67). One clear line if one is missing.
+cap_eff=$(awk '/^CapEff:/ {print $2}' /proc/self/status 2>/dev/null)
+if [ -n "$cap_eff" ]; then
+    caps=$((0x$cap_eff))
+    [ $(( (caps >> 13) & 1 )) -eq 1 ] || "$log" "WARNING: the container has no NET_RAW capability: ping, arp-scan and nmap cannot work (check the capabilities given to the container)"
+    [ $(( (caps >> 10) & 1 )) -eq 1 ] || "$log" "WARNING: the container has no NET_BIND_SERVICE capability: the passive DHCP listener (UDP 67) cannot start"
+fi

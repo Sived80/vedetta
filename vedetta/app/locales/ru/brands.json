@@ -1,0 +1,15 @@
+{
+  "brands.error.invalid_body": "Неверный запрос",
+  "brands.error.invalid_kind": "Неверный тип правила",
+  "brands.error.invalid_text": "Текст для поиска должен содержать от 2 до 80 символов",
+  "brands.error.invalid_brand": "Название бренда должно содержать от 1 до 60 символов",
+  "brands.error.rule_not_found": "Правило не найдено",
+  "brands.error.save_failed": "Не удалось сохранить правило",
+  "brands.error.locked": "Эта настройка задаётся в конфигурации приложения (internet_mac_database)",
+  "brands.error.update_running": "Обновление уже идёт",
+  "brands.error.update_off": "Загрузка списка префиксов MAC отключена в настройках приложения (internet_mac_database)",
+  "brands.error.update_network": "Не удалось загрузить файл. Проверь подключение к интернету ({detail})",
+  "brands.error.update_invalid": "Загруженный файл не является списком префиксов MAC",
+  "brands.error.update_too_small": "Загруженный список выглядит неполным ({detail} записей). Обновление отменено",
+  "brands.error.update_write": "Не удалось сохранить обновлённый список {detail}"
+}

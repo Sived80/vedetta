@@ -1,0 +1,23 @@
+{
+  "journal.quick": "Поиск в сети: найдено {seen} устройств, новых — {new}",
+  "journal.analyzed": "Анализ {ip} завершён (открытых портов: {ports})",
+  "journal.cancelled": "Поиск отменён (остановлено проверок: {n})",
+  "journal.added": "{name} ({ip}) добавлено на панель",
+  "journal.removed": "{name} ({ip}) удалено с панели",
+  "journal.ignored": "{name} ({ip}) удалено и скрыто",
+  "journal.paused": "Наблюдение приостановлено на {minutes} мин",
+  "journal.paused_forever": "Наблюдение приостановлено до возобновления",
+  "journal.resumed": "Наблюдение возобновлено",
+  "journal.dhcp": "DHCP: сервер {server} выдаёт шлюз {router} и DNS {dns}",
+  "journal.internet_direct": "Прямой выход в интернет (без двойного NAT)",
+  "journal.internet_double": "Выход в интернет через двойной NAT",
+  "journal.internet_maybe_double": "Выход в интернет через два частных роутера: возможно, двойной NAT",
+  "journal.internet_cgnat": "Выход в интернет через CGNAT провайдера",
+  "journal.roles": "Роли в сети: {roles}; через повторитель: {via}",
+  "journal.unignored": "{name} больше не скрыто",
+  "journal.forgotten": "{name} забыто",
+  "journal.fullports": "{ip}: полный фоновый поиск завершён (портов: {ports}, дополнительно: {added})",
+  "journal.fullports_failed": "{ip}: полный фоновый поиск не завершён (устройство отвечает слишком медленно); результаты проверки выбранных портов сохранены",
+  "journal.settings_damaged": "Файл настроек повреждён: копия сохранена как {copy}, настройки сброшены к значениям по умолчанию",
+  "journal.settings_damaged_kept": "Файл настроек повреждён, создать копию не удалось. Он не будет перезаписан, пока его не удастся прочитать"
+}

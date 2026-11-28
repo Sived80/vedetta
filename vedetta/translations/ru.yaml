@@ -1,0 +1,34 @@
+configuration:
+  log_level:
+    name: "Журнал"
+    description: "Насколько подробно приложение ведёт журнал."
+  interface:
+    name: "Сеть · Интерфейс"
+    description: "Пусто = автоматически (например, eth0)."
+  internet_public_ip:
+    name: "Интернет · Публичный IP"
+    description: "Запрашивает публичный IP у OpenDNS. Если выключено, запросы не отправляются."
+  internet_path:
+    name: "Интернет · Маршрут"
+    description: "Проверяет маршрут для обнаружения двойного NAT или CGNAT. Если выключено, запросы не отправляются."
+  internet_path_target:
+    name: "Интернет · Цель"
+    description: "Адрес для проверки маршрута. Пусто = 1.1.1.1."
+  internet_mac_database:
+    name: "Интернет · Производители MAC"
+    description: "Загружает список IEEE каждые 30 дней. Если выключено, используется встроенный список."
+  night_hour:
+    name: "Ночная проверка · Час"
+    description: "Час (0–23, по времени Home Assistant) ночного глубокого поиска и очистки. Пусто = 3."
+  mqtt_host:
+    name: "MQTT · Адрес"
+    description: "Твой брокер. Пусто = служба MQTT в Home Assistant."
+  mqtt_port:
+    name: "MQTT · Порт"
+    description: "Обычно 1883."
+  mqtt_username:
+    name: "MQTT · Пользователь"
+    description: "Только если брокеру нужно имя пользователя."
+  mqtt_password:
+    name: "MQTT · Пароль"
+    description: "Только если брокеру нужен пароль."

@@ -32,7 +32,7 @@ def holes(text):
     return sorted(re.findall(r"\{[a-z_0-9]+\}|%[sd]", text)) if isinstance(text, str) else []
 
 
-TONIGHT = {"en": "tonight", "it": "stanotte", "de": "heute nacht", "cs": "dnes v noci", "fr": "cette nuit"}   # the word for «tonight» of each language
+TONIGHT = {"en": "tonight", "it": "stanotte", "de": "heute nacht", "cs": "dnes v noci", "fr": "cette nuit", "ru": "сегодня ночью"}   # the word for «tonight» of each language
 en = load("en")
 codes = sorted(p.name for p in LOC.iterdir() if p.is_dir())
 config = (ROOT / "vedetta" / "config.yaml").read_text(encoding="utf-8")
@@ -64,6 +64,11 @@ for code in codes:
     tonight = TONIGHT.get(code)
     check(not tonight or tonight in (tr.get("ha.json:js.ha.deep.note") or "").lower(), f"{code}: the note of the deep search says it starts tonight")
     missing = len([k for k in en if k not in tr])
+    if code == "ru":
+        check(missing == 0, "ru: every English key is translated")
+        stems = [k[:-4] for k in en if k.endswith("_one") and k[:-4] + "_other" in en]
+        incomplete = [stem for stem in stems if any(stem + "_" + suffix not in tr for suffix in ("one", "few", "many", "other"))]
+        check(not incomplete, f"ru: one/few/many/other forms for every English plural {incomplete[:3]}")
     print(f"info: {code}: {len(tr)} of {len(en)} texts translated ({missing} missing, English is shown for those)")
 print("ALL OK" if not failed else f"FAILED: {failed}")
 sys.exit(1 if failed else 0)

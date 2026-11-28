@@ -1,0 +1,12 @@
+{
+  "alert.new_device": "Новое устройство в сети: {label} ({ip})",
+  "error.no_mac": "MAC-адрес этого устройства неизвестен",
+  "alert.ip_changed": "{label} сменило адрес: {old} → {new}",
+  "alert.dhcp_multiple": "В сети несколько DHCP-серверов: {servers}. Один из них может быть лишним.",
+  "alert.ip_conflict": "Одинаковый IP: {ip} отвечает с нескольких устройств ({macs})",
+  "alert.duplicate_merged": "{label}: две карточки одного телефона объединены ({old} → {new})",
+  "alert.other_device": "За {name} теперь отвечают два разных устройства: {other}",
+  "alert.device_down": "{label} ({ip}) не отвечает",
+  "alert.device_back": "{label} ({ip}) снова на связи через {minutes} min",
+  "notify.test": "Проверка от Vedetta: уведомления работают"
+}

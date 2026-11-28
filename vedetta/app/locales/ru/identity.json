@@ -1,0 +1,9 @@
+{
+  "extra.brand": "Бренд",
+  "extra.mdns_model": "Модель mDNS",
+  "battery.yes": "Работает от батареи",
+  "battery.src.api": "сообщило устройство",
+  "battery.src.scan": "по последнему сканированию",
+  "battery.src.hint": "определено по модели",
+  "battery.src.model": "по модели"
+}

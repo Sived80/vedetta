@@ -4,7 +4,7 @@ address) stays offline for ever, because its link never moves to another MAC by 
   the card is linked and offline, and for two judgements (10 minutes) exactly one other MAC - not lent, not virtual, of one device, not another
   card's link - answers its address while its own MAC does not (cardlink.offers, judged with the links, kept in linkview);
 the request goes through the one writer (source "user"); the card keeps its id, name and history; refused when it does not apply. Its texts are
-in every language of the app (en, it, de, cs)."""
+in every language of the app (en, it, de, cs, ru)."""
 import asyncio
 import json
 import os
@@ -117,7 +117,7 @@ assert client.post("/api/devices/printer/relink").status_code == 409, "nothing o
 # --- 3. the texts, in every language of the app
 LOC = Path(__file__).resolve().parent.parent / "vedetta" / "app" / "locales"
 KEYS = ("js.ha.relink.button", "js.ha.relink.hint", "js.ha.relink.done", "js.ha.relink.failed")
-for lang in ("en", "it", "de", "cs"):
+for lang in ("en", "it", "de", "cs", "ru"):
     texts = json.loads((LOC / lang / "ha.json").read_text(encoding="utf-8"))
     assert all((texts.get(k) or "").strip() for k in KEYS), (lang, [k for k in KEYS if not texts.get(k)])
 JS = (Path(__file__).resolve().parent.parent / "vedetta" / "app" / "frontend" / "ha" / "js" / "more-attrs.js").read_text(encoding="utf-8")

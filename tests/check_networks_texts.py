@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "vedetta"))
 from app.networks import caps  # noqa: E402
 
-LANGS = ("en", "it", "de", "cs")
+LANGS = ("en", "it", "de", "cs", "ru")
 MAX = 200
 PAGE = ROOT / "vedetta" / "app" / "frontend" / "ha" / "js" / "netpanel.js"
 MENU = PAGE.parent / "core-menu.js"

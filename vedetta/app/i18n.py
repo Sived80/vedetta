@@ -48,7 +48,15 @@ def normalize(code: str | None) -> str:
 
 def plural_of(n, lang: str) -> str:
     """The plural category of a count, as the page's Intl.PluralRules gives it for whole numbers (frontend/ha/js/core.js, pluralOf): Czech has
-    «few» for 2 to 4 ("3 zprávy", but "5 zpráv"); French puts 0 with 1 ("0 appareil"); the other languages of the app only one and other."""
+    «few» for 2 to 4 ("3 zprávy", but "5 zpráv"); French puts 0 with 1 ("0 appareil"); Russian has one/few/many;
+    the other languages of the app only one and other."""
+    if lang == "ru" and isinstance(n, (int, float)) and not isinstance(n, bool) and n % 1 == 0:
+        count = abs(int(n))
+        if count % 10 == 1 and count % 100 != 11:
+            return "one"
+        if count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14):
+            return "few"
+        return "many"
     if n == 1:
         return "one"
     if lang == "cs" and n in (2, 3, 4):

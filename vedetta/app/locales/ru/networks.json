@@ -1,0 +1,22 @@
+{
+  "networks.error.E_SHAPE": "Неверная сеть",
+  "networks.error.E_CIDR": "Укажи сеть в формате 192.168.60.0/24",
+  "networks.error.E_NOT_IPV4": "Поддерживаются только сети IPv4",
+  "networks.error.E_BAD_VIA": "Выбери способ подключения к сети",
+  "networks.error.E_BAD_TOUCH": "Неверный уровень проверки",
+  "networks.error.E_BAD_STATE": "Неверное состояние",
+  "networks.error.E_BAD_ID": "Неверное имя сети",
+  "networks.error.E_PUBLIC": "Поддерживаются только частные сети (10.x, 172.16-31.x, 192.168.x)",
+  "networks.error.E_CONTAINER_NET": "Это сеть контейнеров Home Assistant",
+  "networks.error.E_TOO_WIDE": "Сеть слишком большая",
+  "networks.error.E_TOO_NARROW": "Сеть слишком маленькая",
+  "networks.error.E_TOUCH_NEEDS_DIRECT": "Полный поиск доступен только в сети, к которой подключён Home Assistant",
+  "networks.error.E_TOO_MANY": "Слишком много сетей",
+  "networks.error.E_DUP_ID": "Сеть с таким именем уже есть",
+  "networks.error.E_OVERLAP": "Сеть пересекается с другой",
+  "networks.error.E_BAD_EXCLUDE": "Неверные исключённые адреса",
+  "networks.error.E_BAD_NAME": "Имя должно содержать не более 32 символов и не начинаться и не заканчиваться пробелом",
+  "networks.error.E_BAD_VLAN": "Номер VLAN должен быть от 1 до 4094",
+  "networks.error.not_found": "Сеть не найдена",
+  "networks.main_name": "Домашняя"
+}

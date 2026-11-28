@@ -30,6 +30,12 @@ function table(lang) {
   check(say("js.ha.export.sum_size", { n: 3, size: "2 MB" }) === "3 dny · přibližně 2 MB" && say("js.ha.export.sum_size", { n: 5, size: "2 MB" }) === "5 dní · přibližně 2 MB", "Czech: the export's summary, 3 / 5 days");
   check([1, 2, 3, 6].map((n) => say("js.ha.alerts.queued", { n })).join(" | ") === "Zpráva ve frontě pro 1 příjemce. | Zpráva ve frontě pro 2 příjemce. | Zpráva ve frontě pro 3 příjemce. | Zpráva ve frontě pro 6 příjemců.", "Czech: the recipients of a test message, 1 / 2 / 3 / 6");
   check(pluralOf(3, "cs") === "few" && pluralOf(3, "en") === "other" && pluralOf(1, "it") === "one", "the categories of the languages");
+  const ru = table("ru");
+  check([1, 3, 5, 11, 21, 22, 25, -2, 1.5].map((n) => pluralOf(n, "ru")).join("|") === "one|few|many|many|one|few|many|few|other", "Russian plural categories");
+  check([1, 3, 5, 11, 21, 22, 25].map((n) => fill(pluralText(ru, "js.ha.alerts.waiting", { n }, "ru"), n)).join(" | ") ===
+    "В очереди: 1 сообщение | В очереди: 3 сообщения | В очереди: 5 сообщений | В очереди: 11 сообщений | В очереди: 21 сообщение | В очереди: 22 сообщения | В очереди: 25 сообщений", "Russian: messages 1 / 3 / 5 / 11 / 21 / 22 / 25");
+  check([1, 3, 5, 11, 21, 22, 25].map((n) => fill(pluralText(ru, "js.networks.snmp.ok", { n }, "ru"), n)).join(" | ") ===
+    "Роутер вернул 1 адрес | Роутер вернул 3 адреса | Роутер вернул 5 адресов | Роутер вернул 11 адресов | Роутер вернул 21 адрес | Роутер вернул 22 адреса | Роутер вернул 25 адресов", "Russian: addresses 1 / 3 / 5 / 11 / 21 / 22 / 25");
   for (const lang of ["en", "it", "de"]) {
     const tb = table(lang);
     check(pluralText(tb, "js.ha.alerts.waiting", { n: 1 }, lang) === tb["js.ha.alerts.waiting_one"] && pluralText(tb, "js.ha.alerts.waiting", { n: 3 }, lang) === tb["js.ha.alerts.waiting"], lang + ": one and the rest, as before");

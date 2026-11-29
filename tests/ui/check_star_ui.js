@@ -64,7 +64,7 @@ function open(starHint) {
   check(badge().parentNode === btn.parentNode, "sta nello stesso contenitore del tasto (sopra la pagina, senza spostare nulla)");
   btn.click();
   const entry = () => menu.querySelector(".star-entry");
-  check(entry() && menu.firstElementChild === entry(), "aprendo il menu, la prima voce e' l'invito");
+  check(entry() && menu.querySelector(".menu-item") === entry(), "aprendo il menu, la prima voce dopo il titolo e la lingua e' l'invito");
   check(entry().getAttribute("href") === "https://github.com/Sived80/vedetta/tree/main#readme" && entry().target === "_blank" && /noopener/.test(entry().rel), "e' un link a GitHub che si apre in un'altra scheda");
   check(a.posts.length === 1 && a.posts[0] === "POST", "il server viene avvisato subito che e' stata mostrata (una sola volta)");
   // since 1.1.1 the menu holds no choice that redraws it (the options are in the Settings window): the entry stays and the server is not asked again

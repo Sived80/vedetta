@@ -10,7 +10,7 @@ What is built, release by release, and what is planned.
 
 | Version | Date | What came with it |
 |---|---|---|
-| **1.1.1 · Approdo** | 28 Nov | Russian · settings in one window, a short menu (#83) · MAC on the cards · 3D printers as a subgroup of their own · the device type and maker from nmap · a device behind a repeater that rewrites its MAC stays one device · a password change closes every session · limits for mDNS · security rating 7 in Home Assistant (no extra privilege, an AppArmor profile) · tool versions in the Docker log |
+| **1.1.1 · Approdo** | 28 Nov | Russian · a short menu, general settings in one window (#83) · MAC on the cards · 3D printers as a subgroup of their own · the device type and maker from nmap · a device behind a repeater that rewrites its MAC stays one device · a password change closes every session · limits for mDNS · security rating 7 in Home Assistant (no extra privilege, an AppArmor profile) · tool versions in the Docker log |
 | **1.1.0 · Approdo** | 28 Nov | Vedetta in Docker for Home Assistant Container, with a login of its own · groups as Home Assistant sees them, families inside *Smart home*, an order you choose · the type from Home Assistant's entities · the name tells the purpose · gateways in the network group · GPL-3.0 |
 | **1.0.3 · Orizzonte** | 26 Nov | Ready-made blueprints · brand, type and reason in the events · a finer `kind` for each device · sleeping phones stay home · ventilation, air quality and fitness types · *Add all* always ends |
 | **1.0.2 · Orizzonte** | 24 Nov | French · phones keep their MAC · fewer false "offline" · Home Assistant on a /32 address · faster export |

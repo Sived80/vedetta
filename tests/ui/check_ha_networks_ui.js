@@ -83,15 +83,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => doc.querySelector(s), qa = (s) => Array.from(doc.querySelectorAll(s));
 let failed = 0;
 function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; console.log("FAILED:", msg); } }
+// Since 1.1.1 (second layout, 29/11) the entry lives in the General settings window: the menu opens it.
+const openGeneral = async () => { await click("#btn-menu"); await click("#menu [data-settings]"); await wait(60); };
 const click = async (sel) => { const el = typeof sel === "string" ? q(sel) : sel; if (!el) throw new Error("manca " + sel); el.click(); await wait(40); };
 
 (async () => {
   await wait(800);
   check(!!q("#card-nets") && q("#card-nets").hidden, "the panel exists and is closed at the start");
   check(q("#card-nets").parentElement === q("#card-network .card-content"), "it sits inside the Network card");
-  await click("#btn-menu");
-  const entry = q("[data-nets]");
-  check(!!entry && !entry.querySelector(".menu-count"), "the menu has the entry, with no number while the function is off");
+  await openGeneral();
+  const entry = q("#settingsdlg [data-nets]");
+  check(!!entry && !entry.querySelector(".menu-count"), "the General settings window has the entry, with no number while the function is off");
   await click(entry);
   await wait(60);
   check(!q("#card-nets").hidden && !!q("#nets-switch") && q("#nets-switch").getAttribute("aria-checked") === "false", "the entry opens the panel with the switch off");
@@ -100,8 +102,8 @@ const click = async (sel) => { const el = typeof sel === "string" ? q(sel) : sel
   await click("#nets-close");
   await wait(500);
   check(q("#card-nets").hidden && !calls.some((c) => c.url === "/api/ha/networks/enabled"), "closing leaves the panel shut and does not turn the function on");
-  await click("#btn-menu");
-  await click("[data-nets]");
+  await openGeneral();
+  await click("#settingsdlg [data-nets]");
   await wait(60);
   check(!q("#card-nets").hidden && q("#nets-switch").getAttribute("aria-checked") === "false", "it opens again from the menu, still off");
   await click("#nets-switch");
@@ -121,10 +123,10 @@ const click = async (sel) => { const el = typeof sel === "string" ? q(sel) : sel
   check(adopt && adopt.body.macs.length === 3, "'Adopt' sends the three MACs");
   await wait(1700);
   check(q("#card-nets").hidden, "the panel closes by itself after the adoption");
-  await click("#btn-menu");
-  const count = q("[data-nets] .menu-count");
+  await openGeneral();
+  const count = q("#settingsdlg [data-nets] .menu-count");
   check(!!count && count.textContent.trim() === "1", "the menu says how many clients are still to adopt");
-  await click("[data-nets]");
+  await click("#settingsdlg [data-nets]");
   await wait(60);
   check(!q("#card-nets").hidden && qa("#card-nets [data-nets-m]").length === 1 && qa("#card-nets [data-nets-d]").length === server.adopted_list.length, "the panel opens again from the menu, with what is left to adopt and the adopted ones apart");
   sources[sources.length - 1].emit("passive", { type: "passive" });
@@ -146,8 +148,8 @@ const click = async (sel) => { const el = typeof sel === "string" ? q(sel) : sel
   const normal = q('.tile:not([data-id="ha-02005e100021"])');
   if (normal) { await click(normal); await wait(200); const nb = q("#more .mi-actions"); check(!!nb && !nb.classList.contains("mi-actions-empty") && nb.querySelectorAll("button").length >= 1, "the card of a device Vedetta checks keeps its buttons"); await click("#more [data-act='close']"); }
   // ---- Discussion #16: the adopted ones can be taken out from the panel, and turning the function off offers to take them all out
-  await click("#btn-menu");
-  await click("[data-nets]");
+  await openGeneral();
+  await click("#settingsdlg [data-nets]");
   await wait(150);
   const adoptedRows = qa("#card-nets [data-nets-d]");
   check(adoptedRows.length === server.adopted_list.length && adoptedRows.length > 0, "the panel lists the adopted devices");

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-import { $, BASE, DOCKER, api, esc, icon, popupMaxHeight, t } from "./core.js";
+import { $, BASE, DOCKER, LANG, LANG_KEY, api, esc, goLang, icon, popupMaxHeight, t } from "./core.js";
 import { S } from "./core-ui.js";
 import { openExport } from "./export.js";
 import { deepMenuEl, toggleDeepMenu } from "./deep.js";
@@ -10,7 +10,6 @@ import { openInventory } from "./inventory.js";
 import { inHomeAssistant, openUpdate } from "./update.js";
 import { openAbout } from "./about.js";
 import { logMenuEl, toggleLogMenu } from "./log.js";
-import { netsCount, openNets } from "./ha-networks.js";
 import { openNetPanel } from "./netpanel.js";
 import { onOpenNetworks } from "./net-rotator.js";
 import { openSettings } from "./settings.js";
@@ -165,19 +164,31 @@ function logout() {
   document.body.appendChild(form);
   form.submit();
 }
-// The number of clients Home Assistant sees that can be adopted, after the name of the entry, only when there are some.
-function netsCountHtml() {
-  const n = netsCount();
-  return n > 0 ? ' <span class="menu-count">' + n + "</span>" : "";
+// The menu: its title, the language, then the actions; what the page looks like and how it checks lives in the General settings window
+// (settings.js, issue #83).
+// The language: first in the menu, under its title, so it is found at once (the user, 29/11). One choice among those the server offers
+// (window.VEDETTA_LANGS = [[code, name in its own language], ...]), in the themed select; "auto" follows Home Assistant.
+function langName(code) {
+  const hit = (window.VEDETTA_LANGS || []).find(function (l) { return l[0] === code; });
+  return hit ? hit[1] : code;
 }
-// The menu holds the actions; what the page looks like and how it checks lives in the Settings window (settings.js, issue #83).
+function pickLang(code) {
+  const auto = code === "auto";
+  if (auto ? window.VEDETTA_LANG_AUTO : (code === LANG && !window.VEDETTA_LANG_AUTO)) return;
+  try { if (auto) localStorage.removeItem(LANG_KEY); else localStorage.setItem(LANG_KEY, code); } catch (err) { /* ignore */ }
+  api("/api/lang/" + encodeURIComponent(code), { method: "POST" }).catch(function () {}).then(function () { goLang(auto ? "" : code); });
+}
+function langGroup() {
+  return '<div class="menu-group"><div class="menu-label">' + esc(t("js.ha.menu.language")) + '</div><button type="button" class="sel-btn rp" id="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="' +
+    esc(t("js.ha.menu.language")) + '">' + icon("earth", "sel-ic") + '<span class="sel-val">' +
+    esc((window.VEDETTA_LANG_AUTO ? t("js.ha.menu.lang_auto") + " · " : "") + langName(LANG)) + "</span>" + icon("chevron-down", "sel-chev") + "</button></div>";
+}
 function buildMenu() {
-  let html = starEntry();
-  html += '<button type="button" class="menu-item menu-link next rp" data-settings="1">' + esc(t("js.ha.settings.title")) + icon("tune-variant") + "</button>";
+  let html = '<div class="menu-title">' + esc(t("js.ha.settings.title")) + "</div>" + langGroup() + starEntry();
+  html += '<button type="button" class="menu-item menu-link rp" data-settings="1">' + esc(t("js.ha.menu.general")) + icon("tune-variant") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-flows="1">' + esc(t("js.ha.menu.flows")) + icon("cog") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-alerts="1">' + esc(t("js.ha.alerts.menu")) + icon("bell-outline") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-netpanel="1">' + esc(t("js.networks.ui.title")) + icon("router-network") + "</button>";
-  html += '<button type="button" class="menu-item menu-link next rp" data-nets="1"><span class="menu-lbl">' + esc(t("js.ha.nets.menu")) + netsCountHtml() + "</span>" + icon("lan") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-inventory="1">' + esc(t("js.ha.inv.menu")) + icon("format-list-bulleted-type") + "</button>";
   // Export for analysis: almost invisible on purpose (small, faded icon).
   html += '<button type="button" class="menu-item menu-link menu-export next rp" data-export="1">' + esc(t("js.ha.export.title")) + icon("download") + "</button>";
@@ -219,8 +230,13 @@ menuEl.addEventListener("click", function (e) {
     setTimeout(function () { toggleMenu(false); }, 0);
     return;
   }
+  const sb = e.target.closest("#lang-btn");
+  if (sb) {
+    themedSelect(sb, [["auto", t("js.ha.menu.lang_auto")]].concat((window.VEDETTA_LANGS || []).map(function (l) { return [l[0], l[1]]; })),
+      window.VEDETTA_LANG_AUTO ? "auto" : LANG, pickLang);
+    return;
+  }
   if (e.target.closest("[data-settings]")) { toggleMenu(false); openSettings(); return; }
-  if (e.target.closest("[data-nets]")) { toggleMenu(false); openNets(); return; }
   if (e.target.closest("[data-netpanel]")) { toggleMenu(false); openNetPanel(); return; }
   if (e.target.closest("[data-export]")) { toggleMenu(false); openExport(); return; }
   if (e.target.closest("[data-alerts]")) { toggleMenu(false); openAlerts(); return; }

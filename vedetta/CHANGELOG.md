@@ -4,7 +4,7 @@
 Vedetta speaks Russian, 3D printers get a place of their own, and fixes from your reports and two code reviews.
 
 - **Русский.** The whole page in Russian, thanks to pcmaster4u (#82).
-- **Settings in one window.** Language, theme, view, speed and the switches moved from the menu to *Settings*; the menu is short again and no longer cut off in the macOS app (#83).
+- **A short menu, settings in one window.** The language stays first in the menu; theme, view, speed, the switches, the order of the groups and the networks Home Assistant sees moved to *General*, in three sections. The menu is no longer cut off in the macOS app (#83).
 - **MAC on the cards.** *MAC on the cards* in *Settings* shows the MAC of each device under its address (off by default).
 - **3D printers** have their own subgroup inside *Printers*, recognised from the open printer software on the network (OctoPrint, Klipper and Moonraker, Mainsail, Fluidd), never from a brand (#72).
 - **nmap says what a device is.** Switches, access points, cameras and more from nmap's own device type, the maker from the hardware code it reports; slow devices get their services read early (#71).

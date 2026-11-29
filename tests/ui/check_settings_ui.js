@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-// Settings in one window (1.1.1, issue #83): the ⋮ menu keeps the actions and one «Settings» entry; language, theme, view, the MAC on the
-// cards, the speed with its line, the sleeping phones and the order of the groups live in a window built like the others (the X first in
-// its head, then the title, a Close button at the foot). Every change applies at once, as it did in the menu, and the window stays open.
+// Settings (1.1.1, issue #83, second layout asked by the user on 29/11): the ⋮ menu has a title («Settings»), the language right under it,
+// a «General» entry and the actions; theme, view, the MAC on the cards, the speed with its line, the sleeping phones, the order of the groups
+// and the networks Home Assistant sees live in the «General settings» window, built like the others (the X first in its head, then the title,
+// a Close button at the foot), in three sections with the same heading in capitals (Appearance, Checks, Organise). Every change applies at
+// once, as it did in the menu, and the window stays open.
 // The popup menus are not inside the side column any more (WebKit cut the menu at its edge, #83) and the menu is never taller than the part
 // of the window that can be seen (visualViewport).
 // Needs jsdom (see check_evidence_ui.js).   from the vedetta/ folder:  node ../tests/ui/check_settings_ui.js [it|en]
@@ -61,16 +63,27 @@ const q = (s) => doc.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
 function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; console.log("FAILED:", msg); } }
-const CONTROLS = ["[data-theme]", "[data-view]", "[data-speed]", "[data-hold]", "[data-tilemac]", "#lang-btn", "[data-grouporder]"];
+const CONTROLS = ["[data-theme]", "[data-view]", "[data-speed]", "[data-hold]", "[data-tilemac]", "[data-grouporder]", "[data-nets]"];
+const LABEL = (k) => (win.VEDETTA_I18N || {})[k];
 
 (async () => {
   await wait(800);
   const menu = q("#menu");
   q("#btn-menu").click();
   await wait(100);
-  check(!menu.hidden && !!menu.querySelector("[data-settings]"), "il menu ha la voce «Impostazioni»");
+  const first = menu.firstElementChild, title = menu.querySelector(".menu-title");
+  check(!!title && first === title && title.tagName !== "BUTTON" && title.textContent.trim().length > 0, "il menu comincia con il suo titolo (non un pulsante): " + (title && title.textContent));
+  const lb = menu.querySelector("#lang-btn");
+  check(!!lb && title && title.nextElementSibling && title.nextElementSibling.contains(lb), "subito sotto il titolo c'e' la lingua, che si trova al volo");
+  check(!menu.hidden && !!menu.querySelector("[data-settings]") && menu.querySelector("[data-settings]").textContent.trim() !== title.textContent.trim(),
+    "il menu ha la voce «Generali» (diversa dal titolo)");
   const left = CONTROLS.filter((s) => menu.querySelector(s));
-  check(left.length === 0, "lingua, tema, vista, MAC, reattivita', telefoni e ordine non sono piu' nel menu: " + left.join(" "));
+  check(left.length === 0, "tema, vista, MAC, reattivita', telefoni, ordine e reti viste da HA non sono nel menu: " + left.join(" "));
+  lb.click();
+  await wait(50);
+  check(!!q(".sel-list") && !menu.hidden, "la lingua apre la sua lista e il menu resta aperto");
+  if (q(".sel-list")) q(".sel-list").dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await wait(30);
   check(!!menu.querySelector("[data-flows]") && !!menu.querySelector("[data-alerts]") && !!menu.querySelector("[data-netpanel]") && !!menu.querySelector("[data-export]"),
     "le azioni restano nel menu (metodi di ricerca, avvisi, reti, esporta)");
   const inSide = ["#menu", "#pause-menu", "#deep-menu", "#log-menu"].filter((s) => q(s) && q(s).closest(".col-side"));
@@ -83,12 +96,24 @@ const CONTROLS = ["[data-theme]", "[data-view]", "[data-speed]", "[data-hold]", 
   entry.click();
   await wait(150);
   const dlg = q("#settingsdlg");
-  check(menu.hidden && !!dlg && dlg.hasAttribute("open"), "la voce chiude il menu e apre la finestra «Impostazioni»");
+  check(menu.hidden && !!dlg && dlg.hasAttribute("open"), "la voce chiude il menu e apre la finestra");
   if (!dlg || !dlg.hasAttribute("open")) { console.log("FAILED: " + failed); process.exit(1); }
   const head = dlg.querySelector(".mi-header"), x = head && head.firstElementChild;
   check(!!x && x.tagName === "BUTTON" && !!x.querySelector("svg") && !!x.getAttribute("aria-label") && !!head.querySelector("h2"), "in alto a sinistra la X, poi il titolo (come le altre finestre)");
+  check(!!head.querySelector("h2") && head.querySelector("h2").textContent.trim() !== title.textContent.trim() && head.querySelector("h2").textContent.trim().length > 0,
+    "il titolo della finestra e' «Impostazioni generali»: " + (head.querySelector("h2") && head.querySelector("h2").textContent));
   const missing = CONTROLS.filter((s) => !dlg.querySelector(s));
-  check(missing.length === 0, "nella finestra ci sono lingua, tema, vista, MAC, reattivita', telefoni e ordine dei gruppi: mancano " + missing.join(" "));
+  check(missing.length === 0, "nella finestra ci sono tema, vista, MAC, reattivita', telefoni, ordine dei gruppi e reti viste da HA: mancano " + missing.join(" "));
+  check(!dlg.querySelector("#lang-btn"), "la lingua non e' nella finestra (sta nel menu)");
+  const secs = Array.from(dlg.querySelectorAll(".set-sec"));
+  const heads = secs.map((s) => s.querySelector(".set-head"));
+  check(secs.length === 3 && heads.every((h) => h && h.tagName === "H3" && h.className === "set-head" && h.textContent.trim()), "tre sezioni, ognuna con il suo titolo nello stesso stile (.set-head, in maiuscolo dal CSS)");
+  const has = (i, sels) => secs[i] && sels.every((s) => secs[i].querySelector(s));
+  check(has(0, ["[data-theme]", "[data-view]", "[data-tilemac]"]) && has(1, ["[data-speed]", "[data-hold]"]) && has(2, ["[data-grouporder]", "[data-nets]"]),
+    "Aspetto: tema, vista, MAC · Controlli: reattivita', telefoni · Organizza: ordine dei gruppi, reti viste da HA");
+  const caps = dlg.querySelectorAll(".set-body .menu-label, .set-body .set-head");
+  check(caps.length === 3 && !dlg.querySelector(".set-body .menu-label") && dlg.querySelectorAll(".set-body .set-group .set-lbl").length === 3,
+    "solo i tre titoli delle sezioni sono in maiuscolo: tema, vista e reattivita' hanno un'etichetta normale (.set-lbl), come i nomi degli interruttori");
   check(dlg.querySelectorAll("[data-theme]").length === 3 && dlg.querySelectorAll("[data-view]").length === 2 && dlg.querySelectorAll("[data-speed]").length === 3,
     "tre temi, due viste, tre velocita'");
   check(!!dlg.querySelector(".mi-actions .btn.filled"), "in fondo il pulsante «Chiudi»");
@@ -115,14 +140,6 @@ const CONTROLS = ["[data-theme]", "[data-view]", "[data-speed]", "[data-hold]", 
   await wait(80);
   check(posted.some((p) => p.phone_hold_ha === false) && dlg.hasAttribute("open"), "i telefoni a riposo si spengono e la finestra resta aperta");
 
-  dlg.querySelector("#lang-btn").click();
-  await wait(50);
-  const list = q(".sel-list");
-  check(!!list && dlg.contains(list), "la lista delle lingue si apre dentro la finestra (sopra di essa, non sotto)");
-  if (list) list.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-  await wait(30);
-  check(!q(".sel-list") && dlg.hasAttribute("open"), "Esc chiude la lista, la finestra resta aperta");
-
   dlg.querySelector(".mi-header button").click();
   await wait(50);
   check(!dlg.hasAttribute("open"), "la X chiude la finestra");
@@ -133,6 +150,14 @@ const CONTROLS = ["[data-theme]", "[data-view]", "[data-speed]", "[data-hold]", 
   dlg.querySelector("[data-grouporder]").click();
   await wait(150);
   check(!dlg.hasAttribute("open") && q("#orderdlg").hasAttribute("open"), "«Ordine dei gruppi» chiude le impostazioni e apre la sua finestra");
+  q("#orderdlg").removeAttribute("open");
+  q("#btn-menu").click();
+  await wait(80);
+  q("#menu [data-settings]").click();
+  await wait(100);
+  dlg.querySelector("[data-nets]").click();
+  await wait(150);
+  check(!dlg.hasAttribute("open") && !!q("#card-nets") && !q("#card-nets").hidden, "«Reti viste da Home Assistant» chiude le impostazioni e apre il suo riquadro");
   check(errors.length === 0, "nessun errore nella pagina: " + errors.join(" | "));
   console.log(failed ? "FAILED: " + failed : "ALL OK");
   process.exit(failed ? 1 : 0);

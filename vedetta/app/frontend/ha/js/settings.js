@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-// The Settings window (1.1.1, issue #83): what used to fill the ⋮ menu — language, theme, view, the MAC on the cards, the speed with the
-// line that says when a device is called offline, the sleeping phones and the order of the groups — in one window built like the others
-// (the X first in its head, then the title, a Close button at the foot). Every change applies at once with the same calls as before and the
-// window stays open: it is redrawn and the focus goes back to the control that was used.
-import { $, LANG, LANG_KEY, ROOT, api, esc, goLang, icon, t } from "./core.js";
+// The General settings window (1.1.1, issue #83): what used to fill the ⋮ menu, in one window built like the others (the X first in its
+// head, then the title, a Close button at the foot). Three sections with the same heading: Appearance (theme, view, the MAC on the cards),
+// Checks (the speed with the line that says when a device is called offline, the sleeping phones) and Organise (the order of the groups,
+// the networks Home Assistant sees). The language stays in the menu, first under its title. Every change applies at once with the same
+// calls as before and the window stays open: it is redrawn and the focus goes back to the control that was used.
+import { $, ROOT, api, esc, icon, t } from "./core.js";
 import { S, raiseSnacks, snacksEl } from "./core-ui.js";
-import { closeSelect, menuGroup, pill, span, themedSelect } from "./core-menu.js";
+import { closeSelect, pill, span } from "./core-menu.js";
 import { openOrder } from "./group-order.js";
+import { netsCount, openNets } from "./ha-networks.js";
 import { redrawTiles } from "./live.js";
 
 var setDlg = $("settingsdlg");
@@ -20,22 +22,6 @@ var SPEEDS = [
 ];
 function everyLabel(secs) { return secs < 60 ? secs + " s" : Math.round(secs / 60) + " min"; }      // how often: 10 s, 30 s, 1 min
 
-// The language: one choice among those the server offers (window.VEDETTA_LANGS = [[code, name in its own language], ...]).
-function langName(code) {
-  const hit = (window.VEDETTA_LANGS || []).find(function (l) { return l[0] === code; });
-  return hit ? hit[1] : code;
-}
-function pickLang(code) {
-  const auto = code === "auto";
-  if (auto ? window.VEDETTA_LANG_AUTO : (code === LANG && !window.VEDETTA_LANG_AUTO)) return;
-  try { if (auto) localStorage.removeItem(LANG_KEY); else localStorage.setItem(LANG_KEY, code); } catch (err) { /* ignore */ }
-  api("/api/lang/" + encodeURIComponent(code), { method: "POST" }).catch(function () {}).then(function () { goLang(auto ? "" : code); });
-}
-function langGroup() {
-  return '<div class="menu-group"><div class="menu-label">' + esc(t("js.ha.menu.language")) + '</div><button type="button" class="sel-btn rp" id="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="' +
-    esc(t("js.ha.menu.language")) + '">' + icon("earth", "sel-ic") + '<span class="sel-val">' +
-    esc((window.VEDETTA_LANG_AUTO ? t("js.ha.menu.lang_auto") + " · " : "") + langName(LANG)) + "</span>" + icon("chevron-down", "sel-chev") + "</button></div>";
-}
 // A switch of the page (.rv-switch with the .al-* row, as in Alerts).
 function switchRow(attr, on, label, hint) {
   return '<div class="al-row menu-switch"><div class="al-txt"><div class="al-lbl">' + esc(label) + '</div><div class="al-hint">' + esc(hint) +
@@ -48,6 +34,22 @@ function currentSpeed(pollNow) {
   return SPEEDS.filter(function (s) { return s.poll === pollNow && s.miss === S.missLimit; })[0] ||
     SPEEDS.filter(function (s) { return s.id === S.speedId; })[0] || null;
 }
+// A group of buttons inside a section: its name in the same weight as the name of a switch (only the section headings are in capitals).
+function subGroup(label, buttons) {
+  return '<div class="set-group"><div class="set-lbl">' + esc(label) + '</div><div class="menu-pills">' + buttons + "</div></div>";
+}
+// A row that opens another window: its name, a count when there is one, the icon on the right.
+function linkRow(attr, label, extra, ic) {
+  return '<button type="button" class="set-link rp" data-' + attr + '="1"><span class="set-lbl">' + esc(label) + (extra || "") + "</span>" + icon(ic) + "</button>";
+}
+function section(title, rows) {
+  return '<section class="set-sec"><h3 class="set-head">' + esc(title) + "</h3>" + rows + "</section>";
+}
+// The number of clients Home Assistant sees that can be adopted, after the name of the row, only when there are some.
+function netsCountHtml() {
+  const n = netsCount();
+  return n > 0 ? ' <span class="menu-count">' + n + "</span>" : "";
+}
 function speedGroup() {
   const pollNow = Math.round((S.poll.interval || 30000) / 1000), cur = currentSpeed(pollNow);
   const pills = SPEEDS.map(function (s) {
@@ -55,21 +57,24 @@ function speedGroup() {
       '<span class="pill-main">' + esc(t("js.ha.menu.speed_" + s.id)) + '</span><span class="pill-sub">' + esc(everyLabel(s.poll)) + "</span></button>";
   }).join("");
   const secs = cur ? cur.poll * cur.miss : pollNow * S.missLimit;
-  return menuGroup(t("js.ha.menu.speed"), pills) + '<div class="menu-hint">' + esc(t("js.ha.menu.speed_hint", { t: span(secs) })) + "</div>";
+  return subGroup(t("js.ha.menu.speed"), pills) + '<div class="menu-hint">' + esc(t("js.ha.menu.speed_hint", { t: span(secs) })) + "</div>";
 }
 function renderSettings() {
   const theme = ROOT.getAttribute("data-theme") || "auto";
   const view = ROOT.getAttribute("data-view") === "list" ? "list" : "tiles";
   setDlg.innerHTML = '<div class="mi"><div class="mi-header"><button type="button" class="icon-btn touch rp" data-set-close="1" aria-label="' + esc(t("js.ha.more.close")) + '">' +
-    icon("close") + '</button><div class="mi-titles"><h2 class="mi-title" id="settingsdlg-title">' + esc(t("js.ha.settings.title")) + "</h2></div></div>" +
+    icon("close") + '</button><div class="mi-titles"><h2 class="mi-title" id="settingsdlg-title">' + esc(t("js.ha.settings.general_title")) + "</h2></div></div>" +
     '<div class="mi-body set-body">' +
-    langGroup() +
-    menuGroup(t("js.ha.menu.theme"), ["auto", "light", "dark"].map(function (v) { return pill("md", "theme", v, v === theme, t("js.ha.menu.theme_" + v)); }).join("")) +
-    menuGroup(t("js.ha.menu.view"), ["tiles", "list"].map(function (v) { return pill("md", "view", v, v === view, t("js.ha.menu.view_" + v)); }).join("")) +
-    switchRow("tilemac", !!S.tileMac, t("js.ha.menu.tile_mac"), t("js.ha.menu.tile_mac_hint")) +
-    speedGroup() +
-    switchRow("hold", !!S.phoneHold, t("js.ha.menu.phone_hold"), t("js.ha.menu.phone_hold_hint")) +
-    '<button type="button" class="menu-item menu-link rp" data-grouporder="1">' + esc(t("js.ha.order.menu")) + icon("format-list-numbered") + "</button>" +
+    section(t("js.ha.settings.sec_look"),
+      subGroup(t("js.ha.menu.theme"), ["auto", "light", "dark"].map(function (v) { return pill("md", "theme", v, v === theme, t("js.ha.menu.theme_" + v)); }).join("")) +
+      subGroup(t("js.ha.menu.view"), ["tiles", "list"].map(function (v) { return pill("md", "view", v, v === view, t("js.ha.menu.view_" + v)); }).join("")) +
+      switchRow("tilemac", !!S.tileMac, t("js.ha.menu.tile_mac"), t("js.ha.menu.tile_mac_hint"))) +
+    section(t("js.ha.settings.sec_checks"),
+      speedGroup() +
+      switchRow("hold", !!S.phoneHold, t("js.ha.menu.phone_hold"), t("js.ha.menu.phone_hold_hint"))) +
+    section(t("js.ha.settings.sec_organise"),
+      linkRow("grouporder", t("js.ha.order.menu"), "", "format-list-numbered") +
+      linkRow("nets", t("js.ha.nets.menu"), netsCountHtml(), "lan")) +
     "</div>" +
     '<div class="mi-actions"><button type="button" class="btn filled rp" data-set-close="1">' + esc(t("js.ha.more.close")) + "</button></div></div>";
 }
@@ -89,20 +94,15 @@ export function openSettings() {
     if (typeof setDlg.showModal === "function") setDlg.showModal(); else setDlg.setAttribute("open", "");
     if (snacksEl.children.length) raiseSnacks();
   }
-  const first = setDlg.querySelector("#lang-btn");
+  const first = setDlg.querySelector(".pill[aria-pressed='true']") || setDlg.querySelector("[data-set-close]");
   if (first) first.focus();
 }
 function setSetting(json) { api("/api/settings", { method: "POST", json: json }).catch(function () {}); }
 
 setDlg.addEventListener("click", function (e) {
   if (e.target === setDlg || e.target.closest("[data-set-close]")) return closeSettings();
-  const lb = e.target.closest("#lang-btn");
-  if (lb) {
-    themedSelect(lb, [["auto", t("js.ha.menu.lang_auto")]].concat((window.VEDETTA_LANGS || []).map(function (l) { return [l[0], l[1]]; })),
-      window.VEDETTA_LANG_AUTO ? "auto" : LANG, pickLang);
-    return;
-  }
   if (e.target.closest("[data-grouporder]")) { closeSettings(); openOrder(); return; }      // one window at a time, like the menu entries
+  if (e.target.closest("[data-nets]")) { closeSettings(); openNets(); return; }
   if (e.target.closest("[data-tilemac]")) {
     S.tileMac = !S.tileMac;
     setSetting({ tile_mac: S.tileMac });

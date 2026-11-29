@@ -75,11 +75,20 @@
   /* Pause menu pill at full width (it is "lg full": must come after :is(.menu, .set-body) .pill.lg). */
   :is(.menu, .set-body) .pill.full { flex: 1 1 100%; }
   .menu-hint { padding: 8px 2px 0; font-size: 12px; color: var(--secondary-text-color); }
-  /* The Settings window (settings.js): the groups, pills, switches and links of the old menu, in the body of a window. */
+  /* The General settings window (settings.js): three sections, each with the same heading in capitals; inside, every row has its name in
+     the same weight (a group of buttons, a switch, a link), and a divider separates the sections, not the rows. */
   .set-body { padding-bottom: 12px; }
-  .set-body .menu-group:first-child { padding-top: 4px; }
-  .set-body > .menu-group + .al-row, .set-body > .al-row + .menu-group, .set-body > .menu-hint + .al-row {
-    margin-top: 10px; border-top: 1px solid var(--divider-color); padding-top: 12px; }
+  .set-sec + .set-sec { margin-top: 16px; border-top: 1px solid var(--divider-color); padding-top: 14px; }
+  .set-head { margin: 0; padding: 2px 2px 2px; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--secondary-text-color); }
+  .set-group { padding: 12px 0 0; }
+  .set-lbl { display: block; padding: 0 2px 8px; font-size: var(--ha-font-size-m); color: var(--primary-text-color); }
+  .set-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; margin: 0; padding: 10px 2px 0;
+    border: 0; background: transparent; font: inherit; color: var(--primary-text-color); text-align: left; cursor: pointer; transition: color 0.15s; }
+  .set-link .set-lbl { padding: 0; min-width: 0; }
+  .set-link .mdi { flex: none; width: 18px; height: 18px; color: var(--secondary-text-color); }
+  .set-link:hover { color: var(--primary-color); }
+  /* The title of the ⋮ menu: one line above the language, stronger than the labels of its groups. */
+  .menu-title { padding: 6px 2px 0; font-size: var(--ha-font-size-l, 16px); font-weight: 500; color: var(--primary-text-color); }
   /* The foot of the menu: same box as the rows above (margin, divider, padding 12/2/4), so the text starts and the icon ends where theirs do. On the left
      "About Vedetta", small and quiet (a button dressed as the text it replaces); on the right, only while there is an update, the red arrow (18 px, like the icons of the rows). */
   .menu-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 12px 2px 4px; border-top: 1px solid var(--divider-color); }

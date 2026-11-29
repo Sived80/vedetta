@@ -119,8 +119,9 @@ const injected = () => qa("img[src='x'], [onerror], [onload], [onmouseover]").fi
   check(injected() === 0, "the panel «Networks» builds no element from the ignored ones");
   qa("dialog[open]").forEach((d) => d.close());
   q("#btn-menu").click(); await wait(120);
-  const nets = q("[data-nets]");
-  check(!!nets, "the menu has the networks seen by Home Assistant");
+  q("#menu [data-settings]").click(); await wait(120);      // since 1.1.1 the entry is in the General settings window
+  const nets = q("#settingsdlg [data-nets]");
+  check(!!nets, "the General settings window has the networks seen by Home Assistant");
   if (nets) { nets.click(); await wait(300); }
   check(shown("#card-nets", BAD[0]) || shown("#card-nets", BAD[1]), "the clients read from Home Assistant are shown as characters");
   check(injected() === 0, "the panel of the networks builds no element from them");

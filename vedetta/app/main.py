@@ -19,6 +19,7 @@ from .recognition import roles
 from .applog import logger
 from .ingress import IngressMiddleware, template_context
 from .access import AccessMiddleware
+from .forwarded import ForwardedMiddleware
 from .maintenance import nightly_loop
 from .assets import static_version
 from .frontend_serving import mount_frontend
@@ -100,7 +101,8 @@ for _routes in (routes_brands, routes_ignored, routes_flows, routes_ha, routes_e
 
 mount_frontend(app, BASE_DIR / "static")
 app.add_middleware(IngressMiddleware)  # ingress prefix -> request.state.base; optional 403 outside the Supervisor
-app.add_middleware(AccessMiddleware)  # Docker: the login of the owner on every request (outermost: it runs first)
+app.add_middleware(AccessMiddleware)  # Docker: the login of the owner on every request
+app.add_middleware(ForwardedMiddleware)  # Docker: keeps the TCP peer, then X-Forwarded-* of the trusted proxies (outermost: it runs first)
 templates = Jinja2Templates(directory=BASE_DIR / "templates", context_processors=[template_context])  # `base` in the templates
 
 

@@ -31,6 +31,8 @@ services:
       # VEDETTA_INTERNET_UPDATE_CHECK: "false"    # no question to GitHub about new versions
       # VEDETTA_TRUSTED_PROXIES: "127.0.0.1"      # a reverse proxy on another host: its address
       # VEDETTA_ALLOWED_HOSTS: "vedetta.example.org"   # a host name that is not an address, localhost or *.local/.lan/.home.arpa/.internal
+      # VEDETTA_AUTH_HEADER: "Remote-User"        # the login of a reverse proxy (forward auth): DOCKER.md, "Login through the reverse proxy"
+      # VEDETTA_AUTH_USERS: "alice bob"           # with it: only these users of the single sign-on
     secrets:
       - ha_token
     volumes:

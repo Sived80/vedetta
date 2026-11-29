@@ -7,6 +7,7 @@ export const I = window.VedettaIcons;
 export const LANG = window.VEDETTA_LANG || "en";
 export const BASE = window.VEDETTA_BASE || ""; // HA ingress prefix (empty at the root)
 export const DOCKER = window.VEDETTA_DOCKER === true; // a container of its own: the page has a login (logout in the menu) and updates with docker compose
+export const PROXY_LOGIN = window.VEDETTA_PROXY_LOGIN === true; // Docker, signed in by a reverse proxy: no session here, so no «Sign out» either
 export const params = new URLSearchParams(location.search);
 export const ROOT = document.documentElement;
 export const COMPACT = ROOT.getAttribute("data-compact") === "1";

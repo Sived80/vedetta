@@ -14,7 +14,7 @@ install_tools() { apk add --no-cache --quiet nmap nmap-scripts arp-scan; }
 # the app sources this file with errexit and pipefail on (bashio), and a failing `apk list` emptied the whole line there (#83).
 tool_versions() (
     set +e
-    set +o pipefail 2>/dev/null || true
+    if (set +o pipefail) 2>/dev/null; then set +o pipefail; fi      # tried in a subshell first: dash has no pipefail and stops on a bad set
     nmap_v=$(nmap --version 2>/dev/null | awk '/^Nmap version/ {print $3; exit}')
     arp_v=$(arp-scan --version 2>&1 | awk 'NR == 1 && $1 == "arp-scan" {print $2}')
     scripts_v=$(apk list --installed nmap-scripts 2>/dev/null | sed -n 's/^nmap-scripts-\([^ ]*\) .*/\1/p' | head -n 1)

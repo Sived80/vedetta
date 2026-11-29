@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.2 · Approdo (in progress)
+- **The versions of nmap and arp-scan are in the start log of the Home Assistant app too** (the line was empty there, #83).
+
 ## 1.1.1 · Approdo
 Vedetta speaks Russian, 3D printers get a place of their own, and many fixes that came from you.
 

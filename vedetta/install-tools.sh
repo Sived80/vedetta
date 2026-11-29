@@ -10,8 +10,11 @@ log="${1:-echo}"
 tools_missing() { ! command -v nmap > /dev/null 2>&1 || ! command -v arp-scan > /dev/null 2>&1; }
 install_tools() { apk add --no-cache --quiet nmap nmap-scripts arp-scan; }
 # "nmap 7.99, nmap-scripts 7.99-r0, arp-scan 1.10.0": from the programs themselves (also when they did not come from apk), the scripts
-# from apk or, without it, only whether they are there; "?" when a program gives no version.
-tool_versions() {
+# from apk or, without it, only whether they are there; "?" when a program gives no version. In a subshell that never stops early: run.sh of
+# the app sources this file with errexit and pipefail on (bashio), and a failing `apk list` emptied the whole line there (#83).
+tool_versions() (
+    set +e
+    set +o pipefail 2>/dev/null || true
     nmap_v=$(nmap --version 2>/dev/null | awk '/^Nmap version/ {print $3; exit}')
     arp_v=$(arp-scan --version 2>&1 | awk 'NR == 1 && $1 == "arp-scan" {print $2}')
     scripts_v=$(apk list --installed nmap-scripts 2>/dev/null | sed -n 's/^nmap-scripts-\([^ ]*\) .*/\1/p' | head -n 1)
@@ -19,7 +22,7 @@ tool_versions() {
         if [ -d /usr/share/nmap/scripts ]; then scripts_v="present"; else scripts_v="missing"; fi
     fi
     echo "nmap ${nmap_v:-?}, nmap-scripts ${scripts_v}, arp-scan ${arp_v:-?}"
-}
+)
 if tools_missing; then
     "$log" "Installing nmap and arp-scan from Alpine Linux"
     for try in 1 2 3; do

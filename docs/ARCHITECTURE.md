@@ -361,7 +361,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/settings.js` | 138 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/tile.js` | 352 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/tile.js` | 353 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/update.js` | 44 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/10-base.css` | 175 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/11-components.css` | 187 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

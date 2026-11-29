@@ -120,9 +120,10 @@ export function updateTile(id) {
   // Order: name, IP (in full), status and latency, other information (role, brand/chip, battery).
   if (r.ip.textContent !== d.ip) r.ip.textContent = d.ip;
   // The MAC under the address, only when the switch in the menu is on and the device has one (in the same box: the list view shows it too).
-  const mac = S.tileMac && d.mac ? d.mac : "";
+  // With the MAC on the cards, every card keeps the line (an empty one holds a no-break space): all cards have the same layout and height.
+  const mac = S.tileMac ? (d.mac || " ") : "";
   if (r.mac.textContent !== mac) r.mac.textContent = mac;
-  r.mac.hidden = !mac;
+  r.mac.hidden = !S.tileMac;
   if (r.sub.textContent !== chip) r.sub.textContent = chip;
   // Battery: discreet icon only if the device is certainly battery-powered.
   const bt = DEBUG && d.battery === "yes" ? batteryTitle(d) : "";

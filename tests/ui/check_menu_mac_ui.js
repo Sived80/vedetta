@@ -23,6 +23,8 @@ if (built.status !== 0) { console.log("build_page.py failed:\n" + built.stdout +
 const html = fs.readFileSync(path.join(out, "page.html"), "utf8");
 const data = JSON.parse(fs.readFileSync(path.join(out, "data.json"), "utf8"));
 const DEVS = data.devices.devices;
+const NOMAC = DEVS[DEVS.length - 1];          // one card with no MAC known (a device only seen behind the router): it must keep the MAC line, empty
+NOMAC.mac = null; NOMAC.mac_known = null;
 const SERVER = { alerts: true, poll_interval: 30, miss_limit: 3, phone_hold_ha: true, tile_mac: false };
 
 const posted = [];
@@ -62,7 +64,7 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   await wait(800);
   const tiles = () => Array.from(doc.querySelectorAll(".tile[data-id]"));
   const withMac = DEVS.filter((d) => d.mac);
-  const macShown = () => tiles().filter((el) => { const m = el.querySelector(".tile-mac"); return m && !m.hidden && m.textContent; });
+  const macShown = () => tiles().filter((el) => { const m = el.querySelector(".tile-mac"); return m && !m.hidden && m.textContent.trim(); });      // an empty line (no-break space) is not a MAC shown
   check(tiles().length > 0 && withMac.length > 0, "la pagina ha card e dispositivi con MAC: " + tiles().length + "/" + withMac.length);
   check(macShown().length === 0, "spento (valore del server): nessuna card mostra il MAC");
   const one = tiles().find((el) => withMac.some((d) => d.id === el.dataset.id));
@@ -91,12 +93,14 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   check(shown.length > 0 && shown.every((el) => { const d = DEVS.find((x) => x.id === el.dataset.id); return d && d.mac && el.querySelector(".tile-mac").textContent === d.mac; }),
     "acceso: le card con un MAC lo mostrano (" + shown.length + "), ognuna il suo");
   check(!!one && !!one.querySelector(".tile-ip .tile-mac"), "il MAC sta nella stessa casella dell'indirizzo (anche la vista elenco lo mostra)");
-  check(tiles().every((el) => { const d = DEVS.find((x) => x.id === el.dataset.id); const m = el.querySelector(".tile-mac"); return !d || d.mac || !m || m.hidden; }),
-    "una card senza MAC non mostra una riga vuota");
+  const blank = tiles().find((el) => el.dataset.id === NOMAC.id), bm = blank && blank.querySelector(".tile-mac");
+  check(!!bm && !bm.hidden && bm.textContent === " " && !/[0-9a-f]{2}:/i.test(bm.textContent),
+    "acceso: una card senza MAC tiene la riga del MAC vuota (stessa disposizione e stessa altezza delle altre)");
+  check(tiles().every((el) => { const m = el.querySelector(".tile-mac"); return m && !m.hidden; }), "acceso: ogni card ha la riga del MAC");
   sw().click();
   await wait(100);
   check(posted.length === 2 && posted[1].tile_mac === false && sw().getAttribute("aria-checked") === "false", "un altro tocco lo spegne di nuovo");
-  check(macShown().length === 0, "e i MAC spariscono dalle card");
+  check(macShown().length === 0 && tiles().every((el) => el.querySelector(".tile-mac").hidden), "e i MAC spariscono dalle card, anche le righe vuote");
   check(errors.length === 0, "nessun errore nella pagina: " + errors.join(" | "));
   console.log(failed ? "FAILED: " + failed : "ALL OK");
   process.exit(failed ? 1 : 0);

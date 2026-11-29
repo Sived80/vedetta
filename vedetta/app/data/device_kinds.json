@@ -1237,7 +1237,11 @@
    "words": [
     "vacuum",
     "aspirapolvere",
-    "aspirarifiuti"
+    "aspirarifiuti",
+    "saugroboter",
+    "staubsauger",
+    "vysavac",
+    "aspirateur"
    ],
    "tokens": [],
    "w": 4,
@@ -1251,7 +1255,11 @@
    "words": [
     "mower",
     "tosaerba",
-    "rasaerba"
+    "rasaerba",
+    "mahroboter",
+    "rasenmaher",
+    "sekacka",
+    "tondeuse"
    ],
    "tokens": [],
    "w": 5,

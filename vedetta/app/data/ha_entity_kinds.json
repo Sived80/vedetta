@@ -1,13 +1,13 @@
 {
-  "_comment": "Entities of a Home Assistant device -> device kind (data/device_kinds.json). Each entity is a signature: its domain ('switch') or domain.device_class ('cover.gate', the class chosen by the user first, then the integration's); config and diagnostic entities are never read (ha_registry). A key without a dot matches every entity of that domain. The FIRST tier with a matching signature decides, and inside it the first key in the order of the file: an actuator beats its sensors (a shutter with a temperature sensor is a shutter, a plug with power sensors is a plug), the sensors of a function beat the sensors of the room, power alone says a meter. Signatures not listed (battery, signal_strength, button, number, update...) never decide. weight: declared = W_DECLARED (a declared fact, above a word of the name), service = W_SERVICE, word = W_WORD (weak: a word of the name says more). finer: kinds of the same function that a word of the device may name more precisely (a climate entity on an air conditioner); the finer kind with the most word points takes the points. No brand here: only the standard domains and device classes of Home Assistant.",
+  "_comment": "Entities of a Home Assistant device -> device kind (data/device_kinds.json). Each entity is a signature: its domain ('switch') or domain.device_class ('cover.gate', the class chosen by the user first, then the integration's); config and diagnostic entities are never read (ha_registry). A key without a dot matches every entity of that domain. The FIRST tier with a matching signature decides, and inside it the first key in the order of the file: an actuator beats its sensors (a shutter with a temperature sensor is a shutter, a plug with power sensors is a plug), the sensors of a function beat the sensors of the room, power alone says a meter. Signatures not listed (battery, signal_strength, button, number, update...) never decide. weight: declared = W_DECLARED (a declared fact, above a word of the name), service = W_SERVICE, word = W_WORD (weak: a word of the name says more). finer: kinds of the same function that a word of the device may name more precisely (a climate entity on an air conditioner); the finer kind with the most word points takes the points. No brand here: only the standard domains and device classes of Home Assistant. camera_is_feature: a camera entity of the same device is one of its features (a robot vacuum's map or live view), not what the device is (#84).",
   "tiers": [
     {
       "weight": "declared",
       "kinds": {
         "alarm_control_panel": {"kind": "alarm"},
         "lock": {"kind": "lock"},
-        "vacuum": {"kind": "vacuum"},
-        "lawn_mower": {"kind": "mower"},
+        "vacuum": {"kind": "vacuum", "camera_is_feature": true},
+        "lawn_mower": {"kind": "mower", "camera_is_feature": true},
         "climate": {"kind": "thermostat", "finer": ["heatpump", "aircon", "heater", "underfloor", "boiler"]},
         "water_heater": {"kind": "boiler", "finer": ["heatpump"]},
         "humidifier": {"kind": "humidifier"},

@@ -10,6 +10,8 @@ Vedetta speaks Russian, 3D printers get a place of their own, and fixes from you
 - **nmap says what a device is.** Switches, access points, cameras and more from nmap's own device type, the maker from the hardware code it reports; slow devices get their services read early (#71).
 - **A device behind a repeater stays one device.** Some repeaters and mesh nodes give their clients a MAC of their own that keeps the last three bytes of the real one: Vedetta now knows it is the same device, so no "new device" alert and the card follows it (#70).
 - **The masked export hides the MAC inside a DHCP client identifier too** (it was readable in one file).
+- **A robot vacuum or mower with a camera** stays a vacuum or mower, not a camera (#84).
+- **No more "SpotifyConnect" as a device name** (#85).
 - **A password change closes every session**, also one being opened at that very moment.
 - **Limits for mDNS.** A device that announces thousands of services no longer makes Vedetta grow without end.
 - **Security rating 7 in Home Assistant** (was 5). The app asks for no extra privilege (NET_ADMIN and NET_RAW gone) and runs inside an AppArmor profile of its own: the same scans.

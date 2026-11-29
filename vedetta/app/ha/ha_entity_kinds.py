@@ -16,13 +16,15 @@ class EntityKind(NamedTuple):
     pts: int
     finer: tuple
     signature: str
+    camera_is_feature: bool = False
 
 
 @lru_cache(maxsize=1)
 def _tiers() -> tuple:
     """The tiers of the table as ((points, ((key, kind, finer), ...)), ...), in the order of the file ([] when it cannot be read: told once in the log)."""
     rows = datafile.read(datafile.DATA_DIR / "ha_entity_kinds.json", "tiers", what="Table of Home Assistant entity kinds", default=[])
-    return tuple((_WEIGHTS.get(tier.get("weight"), W_WORD), tuple((key, row["kind"], tuple(row.get("finer") or ())) for key, row in (tier.get("kinds") or {}).items()))
+    return tuple((_WEIGHTS.get(tier.get("weight"), W_WORD), tuple((key, row["kind"], tuple(row.get("finer") or ()), bool(row.get("camera_is_feature")))
+                                                                  for key, row in (tier.get("kinds") or {}).items()))
                  for tier in rows)
 
 
@@ -35,5 +37,12 @@ def declared_kind(signatures) -> EntityKind | None:
     """The kind of the first tier with a matching signature (inside a tier, the first key of the file); None when no signature decides."""
     sigs = set(signatures or [])
     domains = {s.split(".")[0] for s in sigs}
-    rows = ((pts, key, kind, finer) for pts, tier in _tiers() for key, kind, finer in tier)
-    return next((EntityKind(kind, pts, finer, key) for pts, key, kind, finer in rows if _matches(key, sigs, domains)), None)
+    rows = ((pts, key, kind, finer, feature) for pts, tier in _tiers() for key, kind, finer, feature in tier)
+    return next((EntityKind(kind, pts, finer, key, feature) for pts, key, kind, finer, feature in rows if _matches(key, sigs, domains)), None)
+
+
+def camera_is_feature(signatures) -> bool:
+    """The entities declare a kind whose camera is one of its features (a robot vacuum or mower with a map or live view, #84): a camera entity
+    next to it does not make the device a camera."""
+    found = declared_kind(signatures)
+    return bool(found and found.camera_is_feature)

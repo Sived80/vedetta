@@ -6,7 +6,7 @@ from typing import NamedTuple
 from .. import datafile
 from ..device_groups import family_of
 from ..recognition import roles, signatures
-from .ha_entity_kinds import declared_kind
+from .ha_entity_kinds import camera_is_feature, declared_kind
 from .ha_registry import observed_only, tracker_only
 from .ha_type_text import TYPE_ORDER, W_BRAND, W_DECLARED, W_PORT_GUESS, W_ROLE, W_SERVICE, W_WORD, _MERGED_GROUPS, _MODEL_WORDS, _PC_PORTS, _PORT_RE, _TOKEN_RE, _blob, _blob_extra_texts, _blob_name_parts, _blob_port_labels, _model_text, _word_pts, fold, rules  # noqa: F401
 
@@ -256,7 +256,7 @@ class _Clues:
     def unlisted_entities(self, ha_card: dict) -> None:
         """The integration is not in the table (Daikin, Broadlink, Sonoff...): what Home Assistant does with the device still says something. A player is media,
         a camera a camera (also when it has a speaker, so a player too); switches, lights, climate, covers... say "smart device" (little, like any platform)."""
-        real_kinds = set(ha_card.get("entity_domains") or []) - {"device_tracker"}
+        real_kinds = _device_domains(ha_card) - {"device_tracker"}
         if not real_kinds or any(_ha_integrations().get(d) for d in (ha_card.get("domains") or [])):
             return
         # a camera with a speaker (UniFi Protect, doorbells) also has a player: the camera decides
@@ -371,11 +371,19 @@ def _observed_client(entry: dict, ha_card: dict) -> bool:
 
 def _entities_say_kind(ha_card: dict) -> bool:
     """The entities of the card tell its function: not a camera or a player (unlisted_entities), not a client a router tracks or observes."""
-    if tracker_only(ha_card) or {"camera", "media_player"} & set(ha_card.get("entity_domains") or []):
+    if tracker_only(ha_card) or _device_domains(ha_card) & {"camera", "media_player"}:
         return False
     observers = {d for d, e in _ha_integrations().items() if e.get("observer")}
     domains = ha_card.get("domains") or []
     return not (domains and all(d in observers for d in domains) and observed_only(ha_card, observers))
+
+
+def _device_domains(ha_card: dict) -> set:
+    """The entity domains that say what the device is: a camera that is one of the device's features (a robot vacuum's map, #84) does not."""
+    domains = set(ha_card.get("entity_domains") or [])
+    if "camera" in domains and camera_is_feature(ha_card.get("entity_classes")):
+        domains.discard("camera")
+    return domains
 
 
 def _declared_group_elsewhere(ha_card: dict, group: str) -> bool:

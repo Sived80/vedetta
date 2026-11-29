@@ -53,8 +53,8 @@ def announce_setup() -> None:
 
 
 def _secure(request: Request) -> bool:
-    """Whether the cookie gets Secure: VEDETTA_COOKIE_SECURE=true/false, else auto (the page is HTTPS; behind a proxy uvicorn takes the
-    scheme from X-Forwarded-Proto only for the addresses in --forwarded-allow-ips)."""
+    """Whether the cookie gets Secure: VEDETTA_COOKIE_SECURE=true/false, else auto (the page is HTTPS; behind a proxy the scheme comes
+    from X-Forwarded-Proto only for the addresses in VEDETTA_TRUSTED_PROXIES: forwarded.py)."""
     chosen = os.environ.get("VEDETTA_COOKIE_SECURE", "auto").strip().lower()
     if chosen in ("1", "true", "yes", "on"):
         return True

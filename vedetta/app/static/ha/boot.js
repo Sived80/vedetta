@@ -15,6 +15,7 @@
   window.VEDETTA_I18N = boot.i18n || {};
   window.VEDETTA_LANGS = boot.langs || [];
   window.VEDETTA_DOCKER = boot.docker === true;     // a container of its own (Docker): login, logout, updates with docker compose
+  window.VEDETTA_PROXY_LOGIN = boot.proxy_login === true;   // Docker, signed in by a reverse proxy (VEDETTA_AUTH_HEADER): the logout is the proxy's
   // Theme before the first paint: the ?theme= parameter already written by the server wins; without it, the last choice made in the menu
   // (inside Home Assistant, nothing chosen: the theme of Home Assistant, D#111).
   try {

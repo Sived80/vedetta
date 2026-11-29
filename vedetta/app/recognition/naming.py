@@ -124,10 +124,19 @@ def clean_name(raw: str | None) -> str | None:
     return None if (not name or _is_generic(name) or name.startswith("(") or bool(_IP_RE.match(name) or _MAC_RE.match(name))) else name
 
 
+# The generic names without spaces, dashes, underscores and dots: "SpotifyConnect" and "Spotify-Connect" are "spotify connect" too (#85).
+# Only the entries with letters or digits: "-" and "*" match only themselves.
+_SEPARATORS_RE = re.compile(r"[\s\-_.]+")
+_GENERIC_COMPACT = {c for c in (_SEPARATORS_RE.sub("", g) for g in _GENERIC) if c}
+
+
 def _is_generic(name: str) -> bool:
-    """A name that says nothing about the device, also with the number mDNS adds to it ("none-2")."""
+    """A name that says nothing about the device, however it is written, also with the number mDNS adds to it ("none-2", "SpotifyConnect #3")."""
     low = name.lower()
-    return low in _GENERIC or _CONFLICT_SUFFIX_RE.sub("", low) in _GENERIC
+    if low in _GENERIC:
+        return True
+    bare = _CONFLICT_SUFFIX_RE.sub("", low)
+    return bare in _GENERIC or _SEPARATORS_RE.sub("", bare) in _GENERIC_COMPACT
 
 
 def _unescape(text: str) -> str:

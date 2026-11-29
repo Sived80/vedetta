@@ -65,7 +65,9 @@ A non-admin user is enough for everything but one switch: **Events in Home Assis
 | `VEDETTA_PORT` | `8765` | Port of the page. |
 | `VEDETTA_BIND` | `0.0.0.0` | Address the page listens on (`127.0.0.1` behind a proxy on the same host). |
 | `VEDETTA_FRAME_ANCESTORS` | none | Addresses allowed to show Vedetta in a frame (Home Assistant). |
-| `VEDETTA_TRUSTED_PROXIES` | `127.0.0.1` | Reverse proxies whose `X-Forwarded-*` headers are believed. |
+| `VEDETTA_TRUSTED_PROXIES` | `127.0.0.1` | Reverse proxies (addresses or networks) whose `X-Forwarded-*` headers, and the login header below, are believed. |
+| `VEDETTA_AUTH_HEADER` | none | The header in which a reverse proxy passes the user it logged in, e.g. `Remote-User`: see [Login through the reverse proxy](#login-through-the-reverse-proxy-forward-auth). |
+| `VEDETTA_AUTH_USERS` | none | With `VEDETTA_AUTH_HEADER`: only these users (spaces or commas, case does not matter). Empty: every user the proxy lets through. |
 | `VEDETTA_ALLOWED_HOSTS` | none | Host names you open Vedetta with, when they are not an IP address, `localhost` or a local name (`.local`, `.lan`, `.home.arpa`, `.internal`). Any other name gets *Host not allowed*: it protects from web pages that point a name of theirs to your LAN (DNS rebinding). |
 | `VEDETTA_COOKIE_SECURE` | `auto` | `true` forces the Secure cookie (HTTPS only), `auto` follows the page. |
 | `VEDETTA_IFACE` | automatic | Network interface to scan (e.g. `eth0`). |
@@ -79,11 +81,60 @@ Every secret (`ha_token`, `mqtt_password`) can also be given as a plain variable
 
 ## Behind a reverse proxy (HTTPS)
 
-Point the proxy to `http://<host>:8765`, keep the `Host` header (and write that name in `VEDETTA_ALLOWED_HOSTS`) and send `X-Forwarded-Proto`. If the proxy runs on another machine, write its address in `VEDETTA_TRUSTED_PROXIES`: only then Vedetta believes the scheme and the client address it sends (the wait after wrong passwords is counted per client address). On HTTPS the session cookie becomes `__Host-vedetta_session`, Secure. HSTS is for the proxy to send.
+Point the proxy to `http://<host>:8765`, keep the `Host` header (and write that name in `VEDETTA_ALLOWED_HOSTS`) and send `X-Forwarded-Proto`. If the proxy runs on another machine or in a container, write its address in `VEDETTA_TRUSTED_PROXIES`: only then Vedetta believes the scheme and the client address it sends (the wait after wrong passwords is counted per client address). On HTTPS the session cookie becomes `__Host-vedetta_session`, Secure. HSTS is for the proxy to send.
 
 Without HTTPS a browser sends the session cookie of Vedetta to every service of the same host, on any port (cookies do not tell ports apart): another web app on that machine could read it. HTTPS behind a proxy avoids it.
 
 Do not expose Vedetta to the Internet: it is a map of your home network. Use a VPN to reach it from outside.
+
+## Login through the reverse proxy (forward auth)
+
+If a reverse proxy already logs you in to all your services (forward auth with Authelia, Authentik, oauth2-proxy, tinyauth...), Vedetta can
+take the user from the proxy instead of asking its own password. Off unless you set `VEDETTA_AUTH_HEADER`.
+
+```yaml
+    environment:
+      VEDETTA_AUTH_HEADER: "Remote-User"          # the header your forward-auth service fills (table below)
+      VEDETTA_TRUSTED_PROXIES: "172.30.0.10"      # EDIT: the address the proxy connects from (see below)
+      VEDETTA_ALLOWED_HOSTS: "vedetta.example.org"
+      # VEDETTA_AUTH_USERS: "alice"               # optional: only these users (case does not matter)
+```
+
+| Forward-auth service | Header |
+|---|---|
+| Authelia, tinyauth | `Remote-User` |
+| Authentik | `X-authentik-username` |
+| oauth2-proxy | `X-Auth-Request-User` (with `--set-xauthrequest`) or `X-Forwarded-User` (with `--pass-user-headers`) |
+
+Cloudflare Access (`Cf-Access-Authenticated-User-Email`) works the same way, but only if Access protects every path of the tunnel: a path
+it does not protect passes a header the browser wrote. Cloudflare itself recommends checking its signed token, which Vedetta does not do.
+
+How Vedetta treats it:
+
+- **Only from the proxy.** The header counts only when the connection itself comes from an address in `VEDETTA_TRUSTED_PROXIES`: the
+  address that opened the connection, not one written in `X-Forwarded-For`. From anywhere else it is ignored (the log says it once per
+  address) and the normal login answers.
+- **No start on a risky configuration.** With `VEDETTA_AUTH_HEADER` set, Vedetta does not start unless `VEDETTA_TRUSTED_PROXIES` is written
+  (addresses or networks, no `*`, no `0.0.0.0/0`) or it listens on loopback only (`VEDETTA_BIND: "127.0.0.1"`, for a proxy on the same
+  host). A header that every request may carry anyway (`User-Agent`, `Accept-*`, `X-Forwarded-For`...) is refused as the login header.
+  The mode also needs the start of the image (`docker-run.sh`): with a `command:` or `entrypoint:` that does not run `/docker-run.sh` it is refused, because
+  uvicorn could then take the client from `X-Forwarded-For` before Vedetta sees who connected. `docker logs vedetta` says why.
+- **No session of its own.** The header is checked at every request, so logging out at the proxy, or removing a user there, takes effect
+  at once. The menu has no *Sign out* then: sign out at the proxy.
+- **The password stays.** A request without the header (the proxy bypassed, or misconfigured) gets the normal login, and `vedetta-passwd`
+  still resets the password: nobody is locked out.
+- Every change must still come from the page of Vedetta itself (Origin and the page header), and only your host names are answered.
+
+**The address of the proxy.** Write the address Vedetta sees, which is not always the one you expect: with Vedetta on the host network and
+the proxy in a container, Vedetta sees the address of the proxy container on its Docker network, not the gateway of that network. Give the
+proxy a fixed address there (`ipv4_address` in Compose) and write that one. A whole network is accepted too, but then every container on it
+could write the header: use a network that only the proxy is on. When the header is ignored, the log line names the address that sent it.
+
+**The proxy must remove the header the browser sends.** Otherwise anyone could type `Remote-User: alice` and the proxy would pass it on
+when the forward-auth service does not set it. Traefik (`authResponseHeaders`) and nginx (`proxy_set_header` after `auth_request_set`)
+replace the header with the value of the forward-auth service. In Caddy, remove it before `forward_auth` (`request_header -Remote-User`)
+and copy it back with `copy_headers`. Whatever the proxy: try it once with `curl -H 'Remote-User: someone' https://vedetta.example.org/`
+from another machine, without logging in: you must get the login of the proxy, not Vedetta.
 
 ## Update
 
@@ -121,6 +172,7 @@ Everything Vedetta knows is in `./data`: the devices, their history, the setting
 What the example `docker-compose.yml` does, and why:
 
 - **A login on every page and every call.** No default password: the first one is chosen with the one-time code of the log. Passwords are stored as a scrypt hash (the parameters OWASP recommends), sessions as a digest (a copy of `./data` cannot open one), 12 hours without use or 30 days at most; a new password closes them all. One password check at a time: after five wrong ones from an address each attempt waits longer, up to 15 minutes; all addresses together are slowed down too, but at most 30 seconds, so nobody can keep you out. Only host names of your network are answered (no DNS rebinding).
+- **Or the login of your reverse proxy**, if you set `VEDETTA_AUTH_HEADER`: believed only from the addresses in `VEDETTA_TRUSTED_PROXIES`, checked at every request, no start on a configuration that would let anyone write the header ([details](#login-through-the-reverse-proxy-forward-auth)).
 - **Requests from other sites are refused.** Every change must come from the page of Vedetta itself (Fetch Metadata and Origin, plus a header a form of another site cannot send). Cookies are HttpOnly and SameSite.
 - **Network capabilities only.** `cap_drop: ALL`, then just `NET_RAW` (ping, ARP, nmap) and `NET_BIND_SERVICE` (the passive DHCP listener on port 67). No privileged mode, no Docker socket, `no-new-privileges`. The process runs as root inside the container because Nmap and arp-scan are installed when the container starts (their licences keep them out of the published image), but that root has none of the powers of the host's root.
 - **The host network**, because a network scanner must see the LAN: ARP, mDNS, DHCP and SSDP do not cross Docker's own networks. Vedetta only watches: it never logs in to a device and never tries a password.

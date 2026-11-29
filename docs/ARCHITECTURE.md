@@ -21,7 +21,7 @@ A module may import from its own layer or from a lower one, never from a higher 
 - **layer 3**: `scan/`
 - **layer 4**: `arpview`, `cardlink_cycle`, `ha/`, `identity_upkeep`, `inventory_view`, `maintenance`, `name_origin`, `newdevicewatch`, `routedwatch`, `sentinel_view`, `state_cycle`, `state_support`, `state`
 - **layer 5**: `export/`
-- **layer 6**: `access`, `ingress`, `routes/`
+- **layer 6**: `access`, `forwarded`, `ingress`, `routes/`
 - **layer 7**: `main`
 
 A few modules sit at another layer than their folder (for example `scan/dhcp.py` and `scan/mdns_listener.py` are base modules that import only the standard library); they are listed by name in `tests/check_structure.py`.
@@ -72,6 +72,7 @@ The functions that were restructured have a reference test that was generated fr
 | `eventbus.py` | Delivery of events to the open browsers (and the MQTT bridge): who is listening, and a bounded queue for each. |
 | `external.py` | The functions that reach the internet, and the add-on options that switch them off (config.yaml: internet_*; run.sh turns them into VEDETTA_INTERNET_*). |
 | `formatters.py` | Small text and number formatting shared by the whole app: the length limit of a device name, which web page titles are worth showing (and which are noise), uptime rounded for display, and the quality labels of a Wi-Fi signal and of a LAN link speed. |
+| `forwarded.py` | X-Forwarded-* in Docker mode, inside the app instead of uvicorn (discussion #81). |
 | `frontend_serving.py` | Serving of the front-end of the /ha page: ha.css and the script from their parts, the modules one by one, and the static folder. |
 | `i18n.py` | Internationalization: one folder per language in app/locales/<code>/ with one or more flat JSON files key -> text (server.json for the templates and Python, js.json for the browser). |
 | `identity_changes.py` | Which changes of a card's identity are worth remembering (storage/history_identity.py). |
@@ -122,6 +123,7 @@ The functions that were restructured have a reference test that was generated fr
 | module | what it is for |
 |---|---|
 | `auth/cli.py` | `vedetta-passwd`: sets the password of the page from the host, the way to reset a forgotten one (Docker mode). |
+| `auth/header.py` | The login of a reverse proxy in front of Vedetta (Docker mode, off by default, discussion #81): a forward-auth service (Authelia, Authentik, oauth2-proxy, tinyauth...) logs the person in and the proxy passes the user name in a header. |
 | `auth/passwords.py` | The password of the owner: its rules and its hash. |
 | `auth/setup.py` | The first start: there is no password yet and the page asks to choose one, but only to whoever can read the log of the container. |
 | `auth/store.py` | The password hash and the open sessions, on disk. |
@@ -327,7 +329,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/app.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/core-menu.js` | 277 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/core-ui.js` | 202 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/core.js` | 298 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/core.js` | 299 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/debug.js` | 50 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/deep.js` | 165 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/export-vlan.js` | 109 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

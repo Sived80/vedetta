@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-import { $, BASE, DOCKER, LANG, LANG_KEY, api, esc, goLang, icon, popupMaxHeight, t } from "./core.js";
+import { $, BASE, DOCKER, LANG, LANG_KEY, PROXY_LOGIN, api, esc, goLang, icon, popupMaxHeight, t } from "./core.js";
 import { S } from "./core-ui.js";
 import { openExport } from "./export.js";
 import { deepMenuEl, toggleDeepMenu } from "./deep.js";
@@ -192,7 +192,7 @@ function buildMenu() {
   html += '<button type="button" class="menu-item menu-link next rp" data-inventory="1">' + esc(t("js.ha.inv.menu")) + icon("format-list-bulleted-type") + "</button>";
   // Export for analysis: almost invisible on purpose (small, faded icon).
   html += '<button type="button" class="menu-item menu-link menu-export next rp" data-export="1">' + esc(t("js.ha.export.title")) + icon("download") + "</button>";
-  if (DOCKER) html += '<button type="button" class="menu-item menu-link rp" data-logout="1">' + esc(t("js.ha.menu.logout")) + icon("logout") + "</button>";
+  if (DOCKER && !PROXY_LOGIN) html += '<button type="button" class="menu-item menu-link rp" data-logout="1">' + esc(t("js.ha.menu.logout")) + icon("logout") + "</button>";
   html += menuFoot();
   menuEl.innerHTML = html;
 }

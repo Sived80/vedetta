@@ -2,7 +2,8 @@
 // The page in Docker mode (1.1, the server writes "docker": true in the start data): the menu has «Sign out», which posts a form to
 // /logout (the session ends on the server); a newer version shows the red arrow also outside Home Assistant, and its window gives the
 // two commands of Compose and a link to the release notes (a new tab) instead of asking Home Assistant for its Updates page; every call
-// of the page to the server carries X-Vedetta-Request. Under the Supervisor ("docker": false) there is no «Sign out». Needs jsdom.
+// of the page to the server carries X-Vedetta-Request. Under the Supervisor ("docker": false) there is no «Sign out», nor when a reverse
+// proxy signed the person in ("proxy_login": true, VEDETTA_AUTH_HEADER: there is no session to end here). Needs jsdom.
 // from the vedetta/ folder:  node ../tests/ui/check_docker_ui.js [it|en]
 const fs = require("fs");
 const os = require("os");
@@ -29,9 +30,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
 function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; console.log("FAILED:", msg); } }
 
-function open(docker, update, haLink) {
+function open(docker, update, haLink, proxyLogin) {
   const errors = [], calls = [], posted = [];
-  const html = page.replace(/"docker": (true|false)/, '"docker": ' + docker);
+  const html = page.replace(/"docker": (true|false)/, '"docker": ' + docker).replace(/"proxy_login": (true|false)/, '"proxy_login": ' + (proxyLogin === true));
   const vc = new VirtualConsole();
   vc.on("jsdomError", (e) => errors.push("jsdomError: " + ((e.detail && e.detail.stack) || e.message)));
   vc.on("error", (e) => errors.push("console.error: " + e));
@@ -134,6 +135,17 @@ async function haTile(doc) {
   body = await haTile(p.doc);
   check(!!body && body.textContent.includes(TEXT["js.ha.tile.ha_connected"]) && body.textContent.includes("149") && !body.querySelector(".t-foot [data-open]"),
     "the tile says connected, with its 149 devices");
+  check(p.errors.length === 0, "no error in the page" + (p.errors.length ? ": " + p.errors[0] : ""));
+  p.dom.window.close();
+
+  // 4. Docker, signed in by a reverse proxy: no «Sign out» (the logout is the proxy's), the rest as in Docker
+  p = open(true, { available: true, installed: "1.1.0", latest: "1.1.1" }, undefined, true);
+  await wait(900);
+  doc = p.doc;
+  doc.getElementById("btn-menu").click();
+  await wait(100);
+  check(!doc.querySelector("#menu [data-logout]"), "signed in by the reverse proxy: no «Sign out»");
+  check(!!doc.querySelector("#menu button[data-update]"), "the update arrow is still there");
   check(p.errors.length === 0, "no error in the page" + (p.errors.length ? ": " + p.errors[0] : ""));
   p.dom.window.close();
 

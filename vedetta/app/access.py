@@ -4,7 +4,12 @@ logs the person in and ingress.py answers only the Supervisor.
 
 In Docker the page is on a port of the network, so every request needs the session of the owner (auth/), except:
 - /login and /setup (the forms to get one; /setup only before a password exists);
-- /healthz, and only from the container itself (the healthcheck of Compose): from the network it is 404, it says nothing.
+- /healthz, and only from the container itself (the healthcheck of Compose): from the network it is 404, it says nothing. "From the
+  container" is both the TCP peer kept by forwarded.py and the client after X-Forwarded-For: a proxy on the host itself connects from
+  127.0.0.1 too, and the browser behind it is not the container.
+
+With VEDETTA_AUTH_HEADER (auth/header.py) the user name a trusted reverse proxy sends stands for the session, request by request; a header
+that does not count is just absent, and the normal login answers.
 
 The Host of the request must be an address (IPv4, IPv6), localhost, a local name (.local, .lan, .home.arpa, .internal) or one of
 VEDETTA_ALLOWED_HOSTS: a page of another site that points one of its own names to the LAN address of Vedetta (DNS rebinding) would
@@ -24,10 +29,12 @@ from http.cookies import CookieError, SimpleCookie
 from urllib.parse import quote, urlsplit
 
 from . import runtime
-from .auth import store
+from .auth import header, store
+from .forwarded import client, peer
 from .ingress import security_headers
 
 SESSION_COOKIE = "vedetta_session"
+PROXY_USER = "vedetta.proxy_user"
 SECURE_SESSION_COOKIE = "__Host-vedetta_session"      # a name the browser accepts only with Secure, Path=/ and no Domain (HTTPS)
 PUBLIC = {"/login", "/setup"}
 UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
@@ -129,7 +136,7 @@ def _without_session(scope) -> tuple | None:
     if scope["type"] == "http" and not allowed_host(_header(scope, b"host")):
         return _HOST_REFUSED
     if path == "/healthz":
-        return _APP if (scope.get("client") or ("",))[0] in LOOPBACK else _NOT_FOUND
+        return _APP if peer(scope) in LOOPBACK and client(scope) in LOOPBACK else _NOT_FOUND
     if scope["type"] == "websocket":
         return _CLOSE
     if scope.get("method", "GET") in UNSAFE and not same_origin(scope):
@@ -138,9 +145,17 @@ def _without_session(scope) -> tuple | None:
 
 
 def _with_session(scope) -> tuple:
-    if store.valid(session_id(scope)):
+    if _proxy_user(scope) or store.valid(session_id(scope)):
         return _FORBIDDEN if _api_write_without_header(scope) else _APP
     return _to_login(scope) if _wants_page(scope) else _LOGIN_REQUIRED
+
+
+def _proxy_user(scope) -> bool:
+    """The user name of a trusted reverse proxy (auth/header.py), noted in the scope for the page (no «Sign out» then)."""
+    name = header.user(scope, peer(scope))
+    if name:
+        scope[PROXY_USER] = name
+    return bool(name)
 
 
 def _api_write_without_header(scope) -> bool:

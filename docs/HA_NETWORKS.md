@@ -6,7 +6,7 @@ Vedetta scans the network it is on, and the networks behind the router you write
 
 ## What it does
 
-Menu → **Networks seen by Home Assistant**. Turn the function on (it reads every minute while it is on; **Read now** reads again), tick the devices you want and press **Adopt**. An adopted device becomes a card like the others: a tile in the group of its type, and the same device card with its history, its name, brand and type rows and its *More attributes*. The history starts when you adopt the device: Vedetta had no earlier readings.
+Menu → **General** → **Networks seen by Home Assistant**. Turn the function on (it reads every minute while it is on; **Read now** reads again), tick the devices you want and press **Adopt**. An adopted device becomes a card like the others: a tile in the group of its type, and the same device card with its history, its name, brand and type rows and its *More attributes*. The history starts when you adopt the device: Vedetta had no earlier readings.
 
 What a card of this kind does **not** have, because Vedetta never talks to the device: ports, response time, uptime, the analysis state, *Search in depth*, *Share with HA* and the report flag. Its online or offline state is what Home Assistant says, with the delay of its integration (the UniFi integration, for example, waits 300 seconds by default before it calls a client away).
 

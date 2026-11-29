@@ -1,25 +1,18 @@
 # Changelog
 
 ## 1.1.1 · Approdo
-Vedetta speaks Russian, 3D printers get a place of their own, and fixes from your reports and two code reviews.
+Vedetta speaks Russian, 3D printers get a place of their own, and many fixes that came from you.
 
 - **Русский.** The whole page in Russian, thanks to pcmaster4u (#82).
-- **A short menu, settings in one window.** The language stays first in the menu; theme, view, speed, the switches, the order of the groups and the networks Home Assistant sees moved to *General*, in three sections. The menu is no longer cut off in the macOS app (#83).
-- **MAC on the cards.** *MAC on the cards* in *Settings* shows the MAC of each device under its address (off by default).
-- **3D printers** have their own subgroup inside *Printers*, recognised from the open printer software on the network (OctoPrint, Klipper and Moonraker, Mainsail, Fluidd), never from a brand (#72).
-- **nmap says what a device is.** Switches, access points, cameras and more from nmap's own device type, the maker from the hardware code it reports; slow devices get their services read early (#71).
-- **A device behind a repeater stays one device.** Some repeaters and mesh nodes give their clients a MAC of their own that keeps the last three bytes of the real one: Vedetta now knows it is the same device, so no "new device" alert and the card follows it (#70).
-- **The masked export hides the MAC inside a DHCP client identifier too** (it was readable in one file).
-- **A robot vacuum or mower with a camera** stays a vacuum or mower, not a camera (#84).
-- **No more "SpotifyConnect" as a device name** (#85).
-- **A password change closes every session**, also one being opened at that very moment.
-- **Limits for mDNS.** A device that announces thousands of services no longer makes Vedetta grow without end.
-- **Security rating 7 in Home Assistant** (was 5). The app asks for no extra privilege (NET_ADMIN and NET_RAW gone) and runs inside an AppArmor profile of its own: the same scans.
-- **Docker:** the versions of nmap, nmap-scripts and arp-scan in the log at every start, and a *Derived image* section in the guide (#79).
-- **Known vulnerabilities** are checked at every build, and THIRD_PARTY_NOTICES lists the packages the image really installs.
-- FastAPI 0.165, PyYAML 6.0.4, Home Assistant base image 2026.11.1.
+- **A short menu.** The language stays first; theme, view, speed, the switches and the order of the groups are now in *General*. No more cut menu in the macOS app (#83).
+- **MAC on the cards**, a switch in *General* (off by default).
+- **3D printers** in their own subgroup inside *Printers*, recognised from the printer software on the network, never from a brand (#72).
+- **Better recognition.** The device type and maker from nmap, also for slow devices (#71); a device behind a repeater that changes its MAC stays one device (#70); a robot vacuum with a camera stays a vacuum (#84); no more "SpotifyConnect" as a name (#85).
+- **Safer.** Security rating 7 in Home Assistant (was 5): no extra privilege and an AppArmor profile. A password change closes every session, mDNS has limits, the export also hides the MAC in DHCP client IDs, and every build is checked for known vulnerabilities.
+- **Docker:** the versions of nmap and arp-scan in the log, and a *Derived image* section in the guide (#79).
+- FastAPI 0.165, PyYAML 6.0.4, Home Assistant base 2026.11.1.
 
-**Thank you** to temp for the reports, the export and the review of the Docker setup, to Wyman42 for the export behind #70, to pcmaster4u for the Russian page, and to everyone who asked for the MAC on the card.
+**Thank you** to temp for the reports, the export and the review of the Docker setup, to Wyman42, Djoko-cli and pcmaster4u, and to everyone who asked for the MAC on the cards.
 
 ## 1.1.0 · Approdo
 Vedetta lands outside the App store: **Home Assistant Container** users can run it with Docker. And groups that speak the language of Home Assistant.

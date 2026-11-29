@@ -58,22 +58,25 @@ const unused = (id) => { const t = doc.querySelector('.tile[data-id="' + id + '"
   await wait(800);
   doc.getElementById("btn-menu").click();
   await wait(100);
-  const menu = doc.getElementById("menu");
+  const real = doc.getElementById("menu");
+  check(!real.querySelector("[data-ignored]") && !!real.querySelector("[data-netpanel]"), "i dispositivi ignorati non hanno piu' una voce nel menu: stanno nel pannello Reti");
+  real.querySelector("[data-settings]").click();                // since 1.1.1 the speed lives in the Settings window (#83)
+  await wait(100);
+  const menu = doc.getElementById("settingsdlg");
   const pills = () => Array.from(menu.querySelectorAll("[data-speed]"));
-  check(!menu.hidden && pills().length === 3, "il menu e' aperto e ha i tre tasti di velocita'");
-  check(!menu.querySelector("[data-ignored]") && !!menu.querySelector("[data-netpanel]"), "i dispositivi ignorati non hanno piu' una voce nel menu: stanno nel pannello Reti");
+  check(menu.hasAttribute("open") && pills().length === 3, "la finestra Impostazioni e' aperta e ha i tre tasti di velocita'");
   check(pills().map((p) => p.querySelector(".pill-sub").textContent).join("|") === "10 s|30 s|1 min", "il tempo e' scritto dentro ai tasti: 10 s, 30 s, 1 min (" + pills().map((p) => p.querySelector(".pill-sub").textContent).join("|") + ")");
   check(pills().every((p) => p.querySelector(".pill-main").textContent.length > 0), "e sopra il tempo c'e' il nome");
   const hint = () => menu.querySelector(".menu-hint").textContent;
   pills()[0].click();
   await wait(50);
-  check(!menu.hidden, "scelta una velocita' il menu resta aperto");
+  check(menu.hasAttribute("open"), "scelta una velocita' la finestra resta aperta");
   check(pills()[0].getAttribute("aria-pressed") === "true" && pills().filter((p) => p.getAttribute("aria-pressed") === "true").length === 1, "e il tasto scelto e' acceso subito, uno solo");
   check(/20 s/.test(hint()), "la riga sotto e' leggibile e dice il nuovo tempo (" + hint() + ")");
   check(posted.length === 1 && posted[0].poll_interval === 10 && posted[0].miss_limit === 2, "la scelta e' inviata al server");
   menu.querySelector(".menu-pills:last-of-type, .menu-pills").dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));   // a tap in the gap between the buttons
   await wait(50);
-  check(!menu.hidden && pills().filter((p) => p.getAttribute("aria-pressed") === "true").length === 1, "un tocco tra i tasti non spegne e non chiude niente");
+  check(menu.hasAttribute("open") && pills().filter((p) => p.getAttribute("aria-pressed") === "true").length === 1, "un tocco tra i tasti non spegne e non chiude niente");
   pills()[2].click();
   await wait(50);
   check(pills()[2].getAttribute("aria-pressed") === "true" && /5 min/.test(hint()), "cambiando velocita' si accende quella nuova e la riga cambia (" + hint() + ")");

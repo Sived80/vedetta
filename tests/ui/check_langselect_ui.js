@@ -60,12 +60,14 @@ const unused = (id) => { const t = doc.querySelector('.tile[data-id="' + id + '"
   await wait(800);
   const w = dom.window;
   const langs = w.VEDETTA_LANGS || [];
-  doc.getElementById("btn-menu").click();
+  doc.getElementById("btn-menu").click();                     // since 1.1.1 the language lives in the Settings window (#83)
   await wait(100);
-  const menu = doc.getElementById("menu");
+  doc.querySelector("#menu [data-settings]").click();
+  await wait(100);
+  const menu = doc.getElementById("settingsdlg");
   const btn = () => doc.getElementById("lang-btn");
   const list = () => doc.querySelector(".sel-list");
-  check(!!btn() && !!btn().querySelector("svg, .mdi") && btn().getAttribute("aria-haspopup") === "listbox", "il menu ha un solo campo lingua con il globo");
+  check(!!btn() && !!btn().querySelector("svg, .mdi") && btn().getAttribute("aria-haspopup") === "listbox", "la finestra Impostazioni ha un solo campo lingua con il globo");
   check(!menu.querySelector("[data-lang]"), "e non ci sono piu' le pillole delle lingue");
   btn().click();
   await wait(30);
@@ -83,7 +85,7 @@ const unused = (id) => { const t = doc.querySelector('.tile[data-id="' + id + '"
   check(act() === 0, "Inizio va alla prima");
   key("Escape");
   await wait(20);
-  check(!list() && !menu.hidden && btn().getAttribute("aria-expanded") === "false", "Esc chiude solo l'elenco, il menu resta aperto");
+  check(!list() && menu.hasAttribute("open") && btn().getAttribute("aria-expanded") === "false", "Esc chiude solo l'elenco, la finestra resta aperta");
   btn().click();
   await wait(30);
   doc.body.dispatchEvent(new w.Event("pointerdown", { bubbles: true }));

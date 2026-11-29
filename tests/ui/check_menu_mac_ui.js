@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-// The switch "MAC on the cards" in the menu (1.1.1, setting "tile_mac", asked by a user): it sits right under the view (cards or list), shows
+// The switch "MAC on the cards" in the Settings window (1.1.1, setting "tile_mac", asked by a user): it sits right under the view (cards or list), shows
 // the value the server has, a tap posts the new value and the menu stays open; on, every card with a MAC shows it under its address, in the
 // same box as the address (so the list view needs no new column); off, no card shows a MAC and the address line is the address alone.
 // Needs jsdom (see check_evidence_ui.js).   from the vedetta/ folder:  node ../tests/ui/check_menu_mac_ui.js [it|en]
@@ -68,11 +68,13 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   const one = tiles().find((el) => withMac.some((d) => d.id === el.dataset.id));
   const dev = one && withMac.find((d) => d.id === one.dataset.id);
   check(!!one && one.querySelector(".tile-ip").textContent === dev.ip, "spento, la riga dell'indirizzo e' l'indirizzo e basta: " + (one && one.querySelector(".tile-ip").textContent));
-  doc.getElementById("btn-menu").click();
+  doc.getElementById("btn-menu").click();                     // since 1.1.1 the switch lives in the Settings window (#83)
   await wait(100);
-  const menu = doc.getElementById("menu");
+  doc.querySelector("#menu [data-settings]").click();
+  await wait(100);
+  const menu = doc.getElementById("settingsdlg");
   const sw = () => menu.querySelector("[data-tilemac]");
-  check(!menu.hidden && !!sw(), "il menu ha l'interruttore del MAC sulle card");
+  check(menu.hasAttribute("open") && !!sw(), "la finestra Impostazioni ha l'interruttore del MAC sulle card");
   if (!sw()) { console.log("FAILED: " + (failed + 1)); process.exit(1); }
   check(sw().classList.contains("rv-switch") && sw().getAttribute("role") === "switch", "e' l'interruttore gia' usato nella pagina (rv-switch)");
   const row = sw().closest(".al-row"), view = menu.querySelector("[data-view]");
@@ -82,7 +84,7 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   check(sw().getAttribute("aria-checked") === "false" && !sw().classList.contains("on"), "mostra il valore del server: spento");
   sw().click();
   await wait(100);
-  check(!menu.hidden, "toccato l'interruttore il menu resta aperto");
+  check(menu.hasAttribute("open"), "toccato l'interruttore la finestra resta aperta");
   check(posted.length === 1 && posted[0].tile_mac === true && Object.keys(posted[0]).length === 1, "il nuovo valore e' inviato al server: " + JSON.stringify(posted));
   check(sw().getAttribute("aria-checked") === "true" && sw().classList.contains("on"), "e l'interruttore e' acceso subito");
   const shown = macShown();

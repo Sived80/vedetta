@@ -77,15 +77,18 @@ const order = () => rows().map((r) => r.getAttribute("data-go-row"));
   check(!doc.querySelector('#groups section.group[data-type="climate"]'), "no group climate on the page");
   check(sections().join() === "phone,camera,router,iot", "the groups follow the order of the server, the unknown name left out: " + sections().join());
 
-  doc.getElementById("btn-menu").click();
+  doc.getElementById("btn-menu").click();                     // since 1.1.1 the entry lives in the Settings window (#83)
   await wait(80);
-  const entry = doc.querySelector("#menu [data-grouporder]");
-  check(!!entry && entry.textContent.indexOf(LOCALE["js.ha.order.menu"]) >= 0, "the menu has the entry «" + LOCALE["js.ha.order.menu"] + "»");
+  doc.querySelector("#menu [data-settings]").click();
+  await wait(80);
+  const entry = doc.querySelector("#settingsdlg [data-grouporder]");
+  check(!!entry && entry.textContent.indexOf(LOCALE["js.ha.order.menu"]) >= 0, "the Settings window has the entry «" + LOCALE["js.ha.order.menu"] + "»");
   if (!entry) { console.log("FAILED: " + (failed + 1)); process.exit(1); }
   entry.click();
   await wait(60);
   const dlg = doc.getElementById("orderdlg");
-  check(dlg && dlg.hasAttribute("open") && doc.getElementById("menu").hidden, "the entry closes the menu and opens the panel");
+  check(dlg && dlg.hasAttribute("open") && doc.getElementById("menu").hidden && !doc.getElementById("settingsdlg").hasAttribute("open"),
+    "the entry closes the menu and the settings and opens the panel");
   check(order().join() === "phone,camera,router,iot", "the panel lists only the groups with devices, in the saved order: " + order().join());
   check(rows().every((r) => r.textContent.indexOf(LOCALE["js.ha.type." + r.getAttribute("data-go-row")]) >= 0), "each row has the name of its group");
   const up = (r) => r.querySelector("[data-go-up]"), down = (r) => r.querySelector("[data-go-down]"), top = (r) => r.querySelector("[data-go-top]");

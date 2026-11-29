@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-import { $, api, esc, t } from "./core.js";
+import { $, api, esc, popupMaxHeight, t } from "./core.js";
 import { S, fmtLeft, pauseLeft, snack } from "./core-ui.js";
 import { closePopups, menuGroup, pill } from "./core-menu.js";
 import { onPoll } from "./live.js";
@@ -29,7 +29,7 @@ export function togglePause(open) {
     var r = liveEl.getBoundingClientRect(), place = pausePlacement(r, $("card-network").getBoundingClientRect(), window.innerWidth);
     pauseEl.style.top = Math.round(r.bottom + 4) + "px";
     pauseEl.style.right = "auto";
-    pauseEl.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 16) + "px";
+    pauseEl.style.maxHeight = popupMaxHeight(Math.round(r.bottom + 4)) + "px";
     pauseEl.style.width = place.width + "px";                // centred on the button and inside the card (see pause-place.js)
     pauseEl.style.left = place.left + "px";
     pauseEl.style.transformOrigin = place.originX + "px top";

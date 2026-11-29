@@ -268,6 +268,7 @@
   "js.ha.menu.speed_saver": "Бережная",
   "js.ha.menu.speed_hint": "Устройство считается не в сети примерно через {t}.",
   "js.ha.log.flap": "состояние менялось {n} раз · сейчас {state}",
+  "js.ha.settings.title": "Настройки",
   "js.ha.menu.flows": "Способы поиска",
   "js.ha.menu.update_tip": "Доступна Vedetta {latest}. Открывает страницу обновлений Home Assistant (сначала появится объяснение).",
   "js.ha.update.title": "Доступно обновление",

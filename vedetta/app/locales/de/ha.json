@@ -272,6 +272,7 @@
   "js.ha.menu.tile_mac": "MAC auf den Karten",
   "js.ha.menu.tile_mac_hint": "Zeigt die MAC jedes Geräts unter seiner Adresse",
   "js.ha.log.flap": "{n}-mal den Zustand gewechselt · jetzt {state}",
+  "js.ha.settings.title": "Einstellungen",
   "js.ha.menu.flows": "Suchmethoden",
   "js.ha.menu.update_tip": "Update verfügbar: Vedetta {latest}. Öffnet die Update-Seite von Home Assistant (zuerst wird erklärt, was passiert).",
   "js.ha.menu.about": "Über Vedetta",

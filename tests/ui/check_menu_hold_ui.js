@@ -58,21 +58,23 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
 
 (async () => {
   await wait(800);
-  doc.getElementById("btn-menu").click();
+  doc.getElementById("btn-menu").click();                     // since 1.1.1 the options live in the Settings window (#83)
   await wait(100);
-  const menu = doc.getElementById("menu");
+  doc.querySelector("#menu [data-settings]").click();
+  await wait(100);
+  const menu = doc.getElementById("settingsdlg");
   const sw = () => menu.querySelector("[data-hold]");
-  check(!menu.hidden && !!sw(), "il menu ha l'interruttore dei telefoni addormentati");
+  check(menu.hasAttribute("open") && !!sw(), "la finestra Impostazioni ha l'interruttore dei telefoni addormentati");
   if (!sw()) { console.log("FAILED: " + (failed + 1)); process.exit(1); }
   check(sw().classList.contains("rv-switch") && sw().getAttribute("role") === "switch", "e' l'interruttore gia' usato nella pagina (rv-switch)");
   const row = sw().closest(".al-row"), hint = menu.querySelector(".menu-hint");
   check(!!row && !!hint && (hint.compareDocumentPosition(row) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING) &&
-    (row.compareDocumentPosition(menu.querySelector("[data-flows]")) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING), "sta subito sotto la velocita' del controllo");
+    (row.compareDocumentPosition(menu.querySelector("[data-grouporder]")) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING), "sta subito sotto la velocita' del controllo");
   check(row.querySelector(".al-lbl").textContent.length > 0 && row.querySelector(".al-hint").textContent.length > 0, "ha un nome e una riga che spiega");
   check(sw().getAttribute("aria-checked") === "false" && !sw().classList.contains("on"), "mostra il valore del server: spento");
   sw().click();
   await wait(50);
-  check(!menu.hidden, "toccato l'interruttore il menu resta aperto");
+  check(menu.hasAttribute("open"), "toccato l'interruttore la finestra resta aperta");
   check(posted.length === 1 && posted[0].phone_hold_ha === true && Object.keys(posted[0]).length === 1, "il nuovo valore e' inviato al server: " + JSON.stringify(posted));
   check(sw().getAttribute("aria-checked") === "true" && sw().classList.contains("on"), "e l'interruttore e' acceso subito");
   sw().click();

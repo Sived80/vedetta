@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-import { $, COMPACT, I, LANG, ago, api, debounce, esc, fmtClock, icon, nowSec, t, typeIcon, typeLabel } from "./core.js";
+import { $, COMPACT, I, LANG, ago, api, debounce, esc, fmtClock, icon, nowSec, popupMaxHeight, t, typeIcon, typeLabel } from "./core.js";
 import { S } from "./core-ui.js";
 import { closePopups, menuGroup, pill } from "./core-menu.js";
 import { renderHbar } from "./tile.js";
@@ -99,6 +99,7 @@ export function toggleLogMenu(open) {
     buildLogMenu();
     var r = btn.getBoundingClientRect();
     logMenuEl.style.top = Math.round(r.bottom + 4) + "px";
+    logMenuEl.style.maxHeight = popupMaxHeight(Math.round(r.bottom + 4)) + "px";
     logMenuEl.style.left = "auto";
     logMenuEl.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + "px";
   }

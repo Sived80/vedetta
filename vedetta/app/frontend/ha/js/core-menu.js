@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-import { $, BASE, DOCKER, LANG, LANG_KEY, ROOT, api, esc, goLang, icon, t } from "./core.js";
+import { $, BASE, DOCKER, api, esc, icon, popupMaxHeight, t } from "./core.js";
 import { S } from "./core-ui.js";
 import { openExport } from "./export.js";
 import { deepMenuEl, toggleDeepMenu } from "./deep.js";
@@ -7,14 +7,13 @@ import { pauseEl, togglePause } from "./network.js";
 import { openFlows } from "./flows.js";
 import { openAlerts } from "./alerts.js";
 import { openInventory } from "./inventory.js";
-import { openOrder } from "./group-order.js";
 import { inHomeAssistant, openUpdate } from "./update.js";
 import { openAbout } from "./about.js";
 import { logMenuEl, toggleLogMenu } from "./log.js";
 import { netsCount, openNets } from "./ha-networks.js";
 import { openNetPanel } from "./netpanel.js";
 import { onOpenNetworks } from "./net-rotator.js";
-import { redrawTiles } from "./live.js";
+import { openSettings } from "./settings.js";
 onOpenNetworks(openNetPanel);                          // the tile of a proposed or paused network opens this panel (net-rotator.js)
 
 // ----------------------------------------------------------------- guided typing
@@ -48,6 +47,11 @@ export function guidedKey(e, field, kind) {
 
 // ----------------------------------------------------------------- menu
 export var menuEl = $("menu"), menuBtn = $("btn-menu");
+// The popup menus live in <body>, not next to their buttons: the buttons sit in the network card, inside the side column, which scrolls
+// (overflow) and sticks (position: sticky), and WebKit (Safari, the Home Assistant app on macOS) cuts a fixed menu at the edge of such a
+// column (issue #83). Each one is placed by its own code relative to the window, so where it lives in the page does not matter.
+var POPUPS = ["menu", "pause-menu", "deep-menu", "log-menu"];
+POPUPS.forEach(function (id) { const el = $(id); if (el && el.parentNode !== document.body) document.body.appendChild(el); });
 // Button menu: each setting is a group with a title and a row of round
 // buttons (large for language and theme, small for numeric values).
 export function menuGroup(label, buttons) {
@@ -57,15 +61,7 @@ export function pill(size, attr, value, on, text, title) {
   return '<button type="button" class="menu-item pill ' + size + ' rp" data-' + attr + '="' + esc(value) + '" aria-pressed="' + on +
     '"' + (title ? ' title="' + esc(title) + '" aria-label="' + esc(title) + '"' : "") + ">" + esc(text) + "</button>";
 }
-// "Responsiveness": a single choice for the user; the combination of check
-// interval and offline threshold is decided here (values accepted by the server).
-var SPEEDS = [
-  { id: "fast", poll: 10, miss: 2 },
-  { id: "normal", poll: 30, miss: 3 },
-  { id: "saver", poll: 60, miss: 5 }
-];
 export function span(secs) { return secs < 120 ? secs + " s" : Math.round(secs / 60) + " min"; }
-function everyLabel(secs) { return secs < 60 ? secs + " s" : Math.round(secs / 60) + " min"; }      // how often: 10 s, 30 s, 1 min
 // The one-time invitation to star the project: a small star on the menu button, and, the first time the menu is opened, its first
 // entry (a link to GitHub). The server remembers that it was shown, so it never comes back (storage/starhint.py).
 var STAR_URL = "https://github.com/Sived80/vedetta/tree/main#readme";       // an address nobody else links to: the visits to it in the repository statistics are the clicks from here (the app sends nothing)
@@ -103,20 +99,21 @@ function starEntry() {
 // not fit), closes on a pick, Escape, Tab, a click outside, a scroll or a resize, and works with the keyboard (arrows, Home, End,
 // Enter, Space, first letter).
 var selEl = null, selBtn = null;
-function closeSelect(refocus) {
+export function closeSelect(refocus) {
   if (!selEl) return;
   const b = selBtn;
   selEl.parentNode.removeChild(selEl); selEl = null; selBtn = null;
   if (b) { b.setAttribute("aria-expanded", "false"); if (refocus) b.focus(); }
 }
-function themedSelect(btn, options, current, onPick) {
+export function themedSelect(btn, options, current, onPick) {
+  if (selEl && selBtn === btn) { closeSelect(false); return; }      // a second tap on the field closes its list
   closeSelect(false);
   let list = document.createElement("ul"), idx = Math.max(0, options.map(function (o) { return o[0]; }).indexOf(current));
   list.className = "sel-list"; list.setAttribute("role", "listbox"); list.tabIndex = -1; list.setAttribute("aria-label", btn.getAttribute("aria-label") || "");
   list.innerHTML = options.map(function (o) {
     return '<li class="sel-li" role="option" data-v="' + esc(o[0]) + '" aria-selected="' + (o[0] === current) + '"><span>' + esc(o[1]) + "</span>" + icon("check") + "</li>";
   }).join("");
-  document.body.appendChild(list);
+  (btn.closest("dialog") || document.body).appendChild(list);       // inside a window it must open in the window (the top layer), not under it
   selEl = list; selBtn = btn; btn.setAttribute("aria-expanded", "true");
   let r = btn.getBoundingClientRect(), h;
   list.style.left = Math.round(r.left) + "px"; list.style.width = Math.round(r.width) + "px"; list.style.top = Math.round(r.bottom + 4) + "px";
@@ -150,23 +147,6 @@ function themedSelect(btn, options, current, onPick) {
 document.addEventListener("pointerdown", function (e) { if (selEl && !selEl.contains(e.target) && !(selBtn && selBtn.contains(e.target))) closeSelect(false); }, true);
 window.addEventListener("resize", function () { closeSelect(false); });
 
-// The language: one choice among those the server offers (window.VEDETTA_LANGS = [[code, name in its own language], ...]).
-function langName(code) {
-  const hit = (window.VEDETTA_LANGS || []).find(function (l) { return l[0] === code; });
-  return hit ? hit[1] : code;
-}
-function pickLang(code) {
-  const auto = code === "auto";
-  if (auto ? window.VEDETTA_LANG_AUTO : (code === LANG && !window.VEDETTA_LANG_AUTO)) return;
-  try { if (auto) localStorage.removeItem(LANG_KEY); else localStorage.setItem(LANG_KEY, code); } catch (err) { /* ignore */ }
-  api("/api/lang/" + encodeURIComponent(code), { method: "POST" }).catch(function () {}).then(function () { goLang(auto ? "" : code); });
-}
-function langGroup() {
-  return '<div class="menu-group"><div class="menu-label">' + esc(t("js.ha.menu.language")) + '</div><button type="button" class="sel-btn rp" id="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="' +
-    esc(t("js.ha.menu.language")) + '">' + icon("earth", "sel-ic") + '<span class="sel-val">' +
-    esc((window.VEDETTA_LANG_AUTO ? t("js.ha.menu.lang_auto") + " · " : "") + langName(LANG)) + "</span>" + icon("chevron-down", "sel-chev") + "</button></div>";
-}
-
 // The foot of the menu: "About Vedetta" on the left (the window of the GPL-3.0 notices and the link to GitHub, about.js; the running version is in the
 // title of the Network card) and, only while Home Assistant has a newer version, the red arrow on the right, in line with the icons of the rows above.
 // The arrow needs the page to be inside Home Assistant (that is where the Updates page is).
@@ -190,44 +170,10 @@ function netsCountHtml() {
   const n = netsCount();
   return n > 0 ? ' <span class="menu-count">' + n + "</span>" : "";
 }
-// The presence held by Home Assistant (setting phone_hold_ha): the switch of the page (.rv-switch with the .al-* row, as in Alerts), under the
-// speed because it also decides when a device is called offline.
-function holdRow() {
-  const on = !!S.phoneHold;
-  return '<div class="al-row menu-switch"><div class="al-txt"><div class="al-lbl">' + esc(t("js.ha.menu.phone_hold")) + '</div><div class="al-hint">' +
-    esc(t("js.ha.menu.phone_hold_hint")) + '</div></div><button type="button" class="rv-switch' + (on ? " on" : "") + '" data-hold="1" role="switch" aria-checked="' + on +
-    '" aria-label="' + esc(t("js.ha.menu.phone_hold")) + '"></button></div>';
-}
-// The MAC on the cards (setting tile_mac): the same switch, under the view because it changes what the cards show.
-function macRow() {
-  const on = !!S.tileMac;
-  return '<div class="al-row menu-switch"><div class="al-txt"><div class="al-lbl">' + esc(t("js.ha.menu.tile_mac")) + '</div><div class="al-hint">' +
-    esc(t("js.ha.menu.tile_mac_hint")) + '</div></div><button type="button" class="rv-switch' + (on ? " on" : "") + '" data-tilemac="1" role="switch" aria-checked="' + on +
-    '" aria-label="' + esc(t("js.ha.menu.tile_mac")) + '"></button></div>';
-}
+// The menu holds the actions; what the page looks like and how it checks lives in the Settings window (settings.js, issue #83).
 function buildMenu() {
-  let html = starEntry() + langGroup();
-  const theme = ROOT.getAttribute("data-theme") || "auto";
-  html += menuGroup(t("js.ha.menu.theme"), ["auto", "light", "dark"].map(function (v) {
-    return pill("md", "theme", v, v === theme, t("js.ha.menu.theme_" + v));
-  }).join(""));
-  const view = ROOT.getAttribute("data-view") === "list" ? "list" : "tiles";
-  html += menuGroup(t("js.ha.menu.view"), ["tiles", "list"].map(function (v) {
-    return pill("md", "view", v, v === view, t("js.ha.menu.view_" + v));
-  }).join("")) + macRow();
-  const pollNow = Math.round((S.poll.interval || 30000) / 1000);
-  // The chosen speed is the one that matches what the server runs; right after a choice the server has not told the new
-  // interval yet, so the choice made here stands in until it does (otherwise no button would look chosen).
-  const cur = SPEEDS.filter(function (s) { return s.poll === pollNow && s.miss === S.missLimit; })[0] ||
-    SPEEDS.filter(function (s) { return s.id === S.speedId; })[0] || null;
-  const pills = SPEEDS.map(function (s) {
-    return '<button type="button" class="menu-item pill md speed rp" data-speed="' + s.id + '" aria-pressed="' + (s === cur) + '">' +
-      '<span class="pill-main">' + esc(t("js.ha.menu.speed_" + s.id)) + '</span><span class="pill-sub">' + esc(everyLabel(s.poll)) + "</span></button>";
-  }).join("");
-  const secs = cur ? cur.poll * cur.miss : pollNow * S.missLimit;
-  html += menuGroup(t("js.ha.menu.speed"), pills) +
-    '<div class="menu-hint">' + esc(t("js.ha.menu.speed_hint", { t: span(secs) })) + "</div>" + holdRow();
-  html += '<button type="button" class="menu-item menu-link rp" data-grouporder="1">' + esc(t("js.ha.order.menu")) + icon("format-list-numbered") + "</button>";
+  let html = starEntry();
+  html += '<button type="button" class="menu-item menu-link next rp" data-settings="1">' + esc(t("js.ha.settings.title")) + icon("tune-variant") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-flows="1">' + esc(t("js.ha.menu.flows")) + icon("cog") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-alerts="1">' + esc(t("js.ha.alerts.menu")) + icon("bell-outline") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-netpanel="1">' + esc(t("js.networks.ui.title")) + icon("router-network") + "</button>";
@@ -251,12 +197,12 @@ function toggleMenu(open) {
       api("/api/ha/star", { method: "POST" }).catch(function () { /* the next summary says again if it was not saved */ });
     }
     buildMenu();
-    // The menu sits inside a card that clips whatever goes past its edges: it is
-    // positioned relative to the window, below the button, with a maximum height.
-    var r = menuBtn.getBoundingClientRect();
-    menuEl.style.top = Math.round(r.bottom + 4) + "px";
+    // The menu lives in <body> (see POPUPS) and is placed relative to the window, below the button, never taller than the part of the
+    // window that can be seen: past that it scrolls itself.
+    var r = menuBtn.getBoundingClientRect(), top = Math.round(r.bottom + 4);
+    menuEl.style.top = top + "px";
     menuEl.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + "px";
-    menuEl.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 16) + "px";
+    menuEl.style.maxHeight = popupMaxHeight(top) + "px";
   }
   menuEl.hidden = !open;
   menuBtn.setAttribute("aria-expanded", String(open));
@@ -273,62 +219,17 @@ menuEl.addEventListener("click", function (e) {
     setTimeout(function () { toggleMenu(false); }, 0);
     return;
   }
-  const sb = e.target.closest("#lang-btn");
-  if (sb) {
-    if (selBtn === sb) { closeSelect(false); return; }
-    themedSelect(sb, [["auto", t("js.ha.menu.lang_auto")]].concat((window.VEDETTA_LANGS || []).map(function (l) { return [l[0], l[1]]; })),
-      window.VEDETTA_LANG_AUTO ? "auto" : LANG, pickLang);
-    return;
-  }
+  if (e.target.closest("[data-settings]")) { toggleMenu(false); openSettings(); return; }
   if (e.target.closest("[data-nets]")) { toggleMenu(false); openNets(); return; }
   if (e.target.closest("[data-netpanel]")) { toggleMenu(false); openNetPanel(); return; }
   if (e.target.closest("[data-export]")) { toggleMenu(false); openExport(); return; }
   if (e.target.closest("[data-alerts]")) { toggleMenu(false); openAlerts(); return; }
   if (e.target.closest("[data-inventory]")) { toggleMenu(false); openInventory(); return; }
-  if (e.target.closest("[data-grouporder]")) { toggleMenu(false); openOrder(); return; }
   if (e.target.closest("[data-update]")) { toggleMenu(false); openUpdate(); return; }
   if (e.target.closest("[data-about]")) { toggleMenu(false); openAbout(); return; }
   if (e.target.closest("[data-logout]")) { logout(); return; }
-  if (e.target.closest("[data-tilemac]")) {
-    S.tileMac = !S.tileMac;
-    api("/api/settings", { method: "POST", json: { tile_mac: S.tileMac } }).catch(function () {});
-    redrawTiles();
-    buildMenu();      // the menu stays open, like the switch of the phones
-    menuEl.querySelector("[data-tilemac]").focus();
-    return;
-  }
-  if (e.target.closest("[data-hold]")) {
-    S.phoneHold = !S.phoneHold;
-    api("/api/settings", { method: "POST", json: { phone_hold_ha: S.phoneHold } }).catch(function () {});
-    buildMenu();      // the menu stays open, like after a speed: the switch shows the new state at once
-    menuEl.querySelector("[data-hold]").focus();
-    return;
-  }
-  const item = e.target.closest(".menu-item");
-  if (!item) return;
-  if (item.dataset.theme) {
-    ROOT.setAttribute("data-theme", item.dataset.theme);
-    try { localStorage.setItem("vedetta-ha-theme", item.dataset.theme); } catch (err) { /* ignore */ }
-    toggleMenu(false);
-  } else if (item.dataset.view) {
-    // Same elements, different layout (CSS): updates, filters and windows do not change.
-    if (item.dataset.view === "list") ROOT.setAttribute("data-view", "list"); else ROOT.removeAttribute("data-view");
-    try { localStorage.setItem("vedetta-ha-view", item.dataset.view); } catch (err) { /* ignore */ }
-    toggleMenu(false);
-  } else if (item.dataset.flows) {
-    toggleMenu(false);
-    openFlows();
-  } else if (item.dataset.speed) {
-    var sp = SPEEDS.filter(function (s) { return s.id === item.dataset.speed; })[0];
-    if (sp) {
-      S.missLimit = sp.miss;
-      S.speedId = sp.id;
-      api("/api/settings", { method: "POST", json: { poll_interval: sp.poll, miss_limit: sp.miss } }).catch(function () {});
-    }
-    buildMenu();      // the menu stays open: the chosen button lights up at once and the line under it (when a device is called offline) can be read
-  } else {
-    toggleMenu(false);
-  }
+  if (e.target.closest("[data-flows]")) { toggleMenu(false); openFlows(); return; }
+  if (e.target.closest(".menu-item")) toggleMenu(false);
 });
 document.addEventListener("click", function (e) {
   // A click inside the menu that redraws it leaves its target outside the page: the path recorded at the click says where it was.

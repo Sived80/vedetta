@@ -67,11 +67,9 @@ function open(starHint) {
   check(entry() && menu.firstElementChild === entry(), "aprendo il menu, la prima voce e' l'invito");
   check(entry().getAttribute("href") === "https://github.com/Sived80/vedetta/tree/main#readme" && entry().target === "_blank" && /noopener/.test(entry().rel), "e' un link a GitHub che si apre in un'altra scheda");
   check(a.posts.length === 1 && a.posts[0] === "POST", "il server viene avvisato subito che e' stata mostrata (una sola volta)");
-  // a choice inside the menu rebuilds it: the entry stays while this menu is open, and the server is not asked again
-  const speed = menu.querySelector("[data-speed]");
-  speed.click();
+  // since 1.1.1 the menu holds no choice that redraws it (the options are in the Settings window): the entry stays and the server is not asked again
   await wait(50);
-  check(entry() && a.posts.length === 1, "scegliendo una velocita' l'invito resta e non c'e' un secondo avviso al server");
+  check(entry() && a.posts.length === 1, "l'invito resta finche' il menu e' aperto e non c'e' un secondo avviso al server");
   // click on it: gone at once, then the menu closes and the star is gone
   entry().click();
   check(!entry() || entry().style.display === "none", "cliccando 'Accendi una stella' la voce sparisce subito");

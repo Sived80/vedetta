@@ -100,7 +100,10 @@ function shut(dlg) { if (dlg.hasAttribute("open")) dlg.close(); }
   headRule("Inventario", q("#invdlg .mi-header"));
   shut(q("#invdlg"));
 
-  await fromMenu("[data-grouporder]");
+  await fromMenu("[data-settings]");                       // since 1.1.1 the options live in the Settings window (#83)
+  headRule("Impostazioni", q("#settingsdlg .mi-header"));
+  q("#settingsdlg [data-grouporder]").click();
+  await wait(250);
   headRule("Ordine dei gruppi", q("#orderdlg .mi-header"));
   shut(q("#orderdlg"));
 

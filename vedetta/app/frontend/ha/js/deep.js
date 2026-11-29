@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-import { $, REDUCED, api, dlg, esc, t } from "./core.js";
+import { $, REDUCED, api, dlg, esc, popupMaxHeight, t } from "./core.js";
 import { S, snack } from "./core-ui.js";
 import { closePopups } from "./core-menu.js";
 import { schedule } from "./live.js";
@@ -130,6 +130,7 @@ export function toggleDeepMenu(open) {
     var targetLeft = Math.round(cx - mw / 2);
     var left = Math.max(8, Math.min(window.innerWidth - mw - 8, targetLeft));
     deepMenuEl.style.top = Math.round(r.bottom + 6) + "px";
+    deepMenuEl.style.maxHeight = popupMaxHeight(Math.round(r.bottom + 6)) + "px";
     deepMenuEl.style.left = left + "px";
     deepMenuEl.style.right = "auto";
     moveDeepBadge(true);

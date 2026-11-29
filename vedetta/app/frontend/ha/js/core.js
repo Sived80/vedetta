@@ -134,6 +134,13 @@ export function esc(s) {
   });
 }
 export function icon(name, cls) { return I.svg(name, cls); }
+// The height of the part of the window that can be seen: an on-screen keyboard or a short app window make it smaller than innerHeight
+// (visualViewport says so where it exists). A popup menu that opens at `top` is never taller than what is left of it, so it scrolls itself.
+export function visibleHeight() {
+  const v = window.visualViewport, inner = window.innerHeight || 0;
+  return Math.round(v && v.height ? (inner ? Math.min(inner, v.height) : v.height) : inner);
+}
+export function popupMaxHeight(top) { return Math.max(160, visibleHeight() - top - 16); }
 export function typeIcon(type) { return I.typeIcon[type] || I.typeIcon.generic; }
 // Device icon: the best-fitting one chosen by the server (MDI name) if we know it,
 // otherwise the one for its category.

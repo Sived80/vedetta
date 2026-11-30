@@ -14,7 +14,9 @@ export var SKIP_DEEP_KEY = "vedetta-ha-skip-deep";
 export function skipDeepConfirm() { try { return localStorage.getItem(SKIP_DEEP_KEY) === "1"; } catch (err) { return false; } }
 // Devices never analyzed in depth: scanned_at is written only by the deep search ("Last deep search"). Only the ones online now: an
 // offline device cannot be analysed, and the badge kept asking for it (an offline printer, 17/11); it counts again when it answers.
-function deepPending() { return Array.from(S.devices.values()).filter(function (d) { return !d.scanned_at && !d.deep_empty_at && d.online && d.deep_ok !== false; }); }   // deep_ok false: a "presence only" network, never searched
+// deep_ok false: a "presence only" network or a device only watched, never searched. The same rule for the badge and the «To analyse» filter (#90).
+export function isPending(d) { return !d.scanned_at && !d.deep_empty_at && d.online && d.deep_ok !== false; }
+function deepPending() { return Array.from(S.devices.values()).filter(isPending); }
 var deepFlying = new Set();       // the devices whose search THIS page started and whose request is still open (a second device is queued by the server, not dropped)
 function deepBusy() { return deepFlying.size > 0; }               // the top buttons wait until every request of this page is over
 // Why the deep search is off for a device (deep_ok false): only watched (#86), or its network checks presence only.

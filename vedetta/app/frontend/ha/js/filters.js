@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
 import { $, FAMILY_MIN, REDUCED, api, esc, familiesOf, familyIcon, familyLabel, familyOf, icon, t } from "./core.js";
 import { S, animateNumber, renderLive, snack } from "./core-ui.js";
-import { syncDeepBusy, updateDeepBadge } from "./deep.js";
+import { isPending, syncDeepBusy, updateDeepBadge } from "./deep.js";
 import { mountHealth } from "./health-card.js";
 import { newEl, renderNew } from "./new-devices.js";
 import { netsEl } from "./ha-networks.js";
@@ -11,7 +11,9 @@ import { logoHTML, movingIcon } from "./net-icons.js";
 import { mountTile, onSharedFilter, paintTile, sampleCycle, tileHTMLShell } from "./net-rotator.js";
 
 // ------------------------------------------------------------ filters
-// Chosen from the badges of the "Network" card (All, Online, Offline, Mobile), from the segments of its circle (type) and from the MQTT tile (shared with Home Assistant).
+// Chosen from the badges of the "Network" card (All, Online, Offline, Mobile), from the segments of its circle (type), from the MQTT tile (shared
+// with Home Assistant), from the chips «Flagged» and «To analyse» (mark) and from the legend of the brands (#90, #93). They all combine.
+const CARD_MARKS = { focus: function (d) { return !!d.focus; }, pending: isPending };
 export function matches(d) {
   const f = S.filter;
   if (f.status === "online" && !d.online) return false;
@@ -20,6 +22,8 @@ export function matches(d) {
   if (f.type && d.type !== f.type) return false;
   if (f.family && familyOf(d) !== f.family) return false;
   if (f.shared && !d.ha_share) return false;
+  if (f.mark && !CARD_MARKS[f.mark](d)) return false;
+  if (f.brand && d.brand !== f.brand) return false;
   if (f.q && d._hay.indexOf(f.q) < 0) return false;
   return true;
 }
@@ -33,8 +37,10 @@ function counts() {
   return c;
 }
 function setFilter(kind, value) {
-  if (kind === "status") { S.filter.status = value; if (value === "all") S.filter.shared = false; }      // "All" shows all again
+  if (kind === "status") { S.filter.status = value; if (value === "all") { S.filter.shared = false; S.filter.mark = null; } }      // "All" shows all again
   else if (kind === "shared") S.filter.shared = !S.filter.shared;
+  else if (kind === "mark") S.filter.mark = S.filter.mark === value ? null : value;
+  else if (kind === "brand") S.filter.brand = S.filter.brand === value ? null : value;
   else if (kind === "family") S.filter.family = S.filter.family === value ? null : value;
   else if (value !== "_other") { S.filter.type = S.filter.type === value ? null : value; S.filter.family = null; }      // «Others» of the ring is not a group
   S.dirty.layout = true;
@@ -80,6 +86,7 @@ export function buildNetwork() {
     '<div class="hero-row"><div class="gauge-col"><div class="gauge" id="gauge" role="group">' + gaugeHTML() + '</div><div class="gauge-side">' + scanButtonsHTML() + '</div></div>' +
     '<div class="tile-col" id="tile-col">' + tileHTMLShell() + '</div></div>' +
     '<div class="fam-chips" id="fam-chips" role="group" hidden></div>' +           // under the ring that chooses the smart home group
+    '<div class="fam-chips" id="mark-chips" role="group" hidden></div>' +          // «Flagged» and «To analyse»: only while some device is one of them
     '<div class="badges" id="badges">' + badgesHTML() + '</div>' +
     '<div class="brands" id="brands"></div></div>';
   // The devices to add open between the badges and the brands (the panel survives the rebuild of the card).
@@ -105,11 +112,24 @@ export function buildNetwork() {
     const chip = e.target.closest("[data-family]");
     if (chip) setFilter("family", chip.dataset.family);
   });
+  $("mark-chips").addEventListener("click", function (e) {
+    const chip = e.target.closest("[data-mark]");
+    if (chip) setFilter("mark", chip.dataset.mark);
+  });
   onSharedFilter(function () { setFilter("shared"); });
   mountTile();
   mountHealth();                                       // a second screen with the network health
-  // Brands: the list opens on hover (CSS) and, on touch screens, with a tap on the block (.expanded).
-  $("brands").addEventListener("click", function () { this.classList.toggle("expanded"); });
+  // Brands: the list opens on hover (CSS) and, on touch screens, with a tap on the block (.expanded). A brand of the open list filters the cards,
+  // a second click clears it; «Other» shows the remaining brands, so one of them can be chosen too (#93).
+  $("brands").addEventListener("click", function (e) {
+    const row = e.target.closest("[data-brand]");
+    if (!row) { this.classList.toggle("expanded"); return; }
+    if (row.hasAttribute("data-rest")) { brandsAll = !brandsAll; renderBrands(); return; }
+    setFilter("brand", row.dataset.brand);
+  });
+  $("brands").addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.hasAttribute && e.target.hasAttribute("data-brand")) { e.preventDefault(); e.target.click(); }
+  });
 }
 
 // The "+N" dot leads to the card of the new devices.
@@ -135,6 +155,7 @@ export function updateNetwork() {
   paintNewDot();
   paintBadges(c);
   paintFamilyChips();
+  paintMarkChips();
   paintTile(false);
   renderBrands();
 }
@@ -173,6 +194,33 @@ export function chipText(d) {
 export function batteryTitle(d) {
   return t("js.ha.battery.yes") + (d.battery_source ? " · " + t("js.ha.battery.src_" + d.battery_source) : "");
 }
+// «Flagged» (for the report) and «To analyse» (never searched in depth): a chip each, only while some device is one of them, or while it is
+// chosen (it can always be turned off).
+function paintMarkChips() {
+  const el = $("mark-chips");
+  if (!el) return;
+  const n = { focus: 0, pending: 0 };
+  S.list.forEach(function (d) { if (CARD_MARKS.focus(d)) n.focus++; if (CARD_MARKS.pending(d)) n.pending++; });
+  const shown = [["focus", "flag", "js.ha.badge.flagged"], ["pending", "magnify", "js.ha.tile.to_analyze"]].filter(function (m) { return n[m[0]] || S.filter.mark === m[0]; });
+  el.hidden = !shown.length;
+  const sig = shown.map(function (m) { return m[0] + n[m[0]] + (S.filter.mark === m[0] ? "*" : ""); }).join();
+  if (el._sig === sig) return;
+  el._sig = sig;
+  el.innerHTML = shown.map(function (m) {
+    const on = S.filter.mark === m[0];
+    return '<button type="button" class="chip rp' + (on ? " on" : "") + '" data-mark="' + m[0] + '" aria-pressed="' + on + '">' + icon(m[1]) +
+      '<span class="chip-l">' + esc(t(m[2])) + "</span> <em>" + n[m[0]] + "</em></button>";
+  }).join("");
+}
+
+var BRAND_OTHER = "\u0000other";
+var brandsAll = false;        // «Other» opened: every brand has its own row
+function brandLabel(name) { return name === BRAND_OTHER ? t("js.ha.brands.other") : name; }
+function brandItem(r, cls, on) {
+  const tip = brandLabel(r.name) + ": " + r.n;
+  return '<li role="button" tabindex="0" data-brand="' + (r.name === BRAND_OTHER ? '" data-rest="1' : esc(r.name)) + '"' + (on ? ' class="on"' : "") + ' aria-pressed="' + on + '" title="' + esc(tip) + '">' +
+    '<span class="dot ' + cls + '"></span><span class="b-name">' + esc(brandLabel(r.name)) + '</span><span class="b-n">' + r.n + "</span></li>";
+}
 function renderBrands() {
   const el = $("brands");
   if (!el) return;
@@ -185,23 +233,24 @@ function renderBrands() {
   });
   const rows = Object.keys(map).map(function (k) { return { name: k, n: map[k] }; });
   rows.sort(function (a, b) { return b.n - a.n || a.name.localeCompare(b.name); });
-  const shown = rows.slice(0, BRAND_COLORS);
-  const rest = rows.slice(BRAND_COLORS).reduce(function (s, r) { return s + r.n; }, 0);
-  if (rest) shown.push({ name: "\u0000other", n: rest });
-  const total = rows.length;
-  const sig = JSON.stringify(shown);
+  const shown = rows.slice(0, BRAND_COLORS), restRows = rows.slice(BRAND_COLORS);
+  const rest = restRows.reduce(function (s, r) { return s + r.n; }, 0);
+  if (rest) shown.push({ name: BRAND_OTHER, n: rest });
+  const picked = S.filter.brand;
+  const open = rest > 0 && (brandsAll || restRows.some(function (r) { return r.name === picked; }));      // the chosen brand is always in sight
+  const sig = JSON.stringify([shown, open ? restRows : 0, picked]);
   if (el._sig === sig) return;
   el._sig = sig;
-  if (!total) { el.innerHTML = ""; return; }
+  el.classList.toggle("picked", !!picked);
+  if (!rows.length) { el.innerHTML = ""; return; }
   let bar = "", legend = "";
   shown.forEach(function (r, i) {
-    const label = r.name === "\u0000other" ? t("js.ha.brands.other") : r.name;
-    const cls = r.name === "\u0000other" ? "c-other" : "c" + (i + 1);
-    const tip = label + ": " + r.n;
-    bar += '<i class="' + cls + '" style="flex-grow:' + r.n + '" title="' + esc(tip) + '"></i>';
-    legend += '<li title="' + esc(tip) + '"><span class="dot ' + cls + '"></span><span class="b-name">' + esc(label) + '</span><span class="b-n">' + r.n + "</span></li>";
+    const cls = r.name === BRAND_OTHER ? "c-other" : "c" + (i + 1);
+    bar += '<i class="' + cls + '" style="flex-grow:' + r.n + '" title="' + esc(brandLabel(r.name) + ": " + r.n) + '"></i>';
+    legend += brandItem(r, cls, r.name === BRAND_OTHER ? open : r.name === picked);
   });
-  el.innerHTML = '<div class="brands-title">' + esc(t("js.ha.brands.title")) + '</div><div class="brand-bar">' + bar + "</div><ul class=\"brands-list\">" + legend + "</ul>";
+  if (open) restRows.forEach(function (r) { legend += brandItem(r, "c-other", r.name === picked); });
+  el.innerHTML = '<div class="brands-title">' + esc(t("js.ha.brands.title")) + '</div><div class="brand-bar">' + bar + '</div><ul class="brands-list' + (open ? " all" : "") + '">' + legend + "</ul>";
 }
 
 // Search state: the circle's ring (see net-gauge.js), the real-time pill and the buttons.

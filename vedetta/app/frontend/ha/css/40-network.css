@@ -276,7 +276,15 @@
     .brands:hover .brand-bar { height: 10px; filter: brightness(1.08); }
     .brands:hover .brands-list { max-height: 220px; opacity: 1; margin-top: 12px; pointer-events: auto; }
   }
-  .brands li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brands li { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 -6px; padding: 2px 6px; border-radius: 6px; }
+  /* A brand filters the cards (#93): the chosen one is marked and the list stays open while it is chosen; «Other» open = every brand, scrolling. */
+  .brands.picked .brand-bar { height: 10px; }
+  .brands.picked .brands-list { max-height: 220px; opacity: 1; margin-top: 12px; pointer-events: auto; }
+  .brands-list.all { overflow-y: auto; }
+  .brands li.on { background: color-mix(in srgb, var(--primary-color) 16%, transparent); color: var(--primary-color); }
+  .brands li.on .b-n { color: var(--primary-color); }
+  .brands li:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+  @media (hover: hover) { .brands li:hover { background: var(--ha-hover); } .brands li.on:hover { background: color-mix(in srgb, var(--primary-color) 22%, transparent); } }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .b-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .b-n { color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }

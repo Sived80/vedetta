@@ -36,6 +36,7 @@
   "js.ha.badge.online": "Online",
   "js.ha.badge.offline": "Offline",
   "js.ha.badge.mobile": "Mobil",
+  "js.ha.badge.flagged": "Markiert",
   "js.ha.badge.new": "Neu",
   "js.ha.gauge.of": "von {n}",
   "js.ha.gauge.aria": "{online} von {total} Geräten online",

@@ -354,6 +354,8 @@ function clearFilters() {
   S.filter.status = "all";
   S.filter.type = null;
   S.filter.family = null;
+  S.filter.mark = null;
+  S.filter.brand = null;
   S.filter.q = "";
   searchEl.value = "";
   searchClear.hidden = true;

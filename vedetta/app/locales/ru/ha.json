@@ -35,6 +35,7 @@
   "js.ha.badge.online": "В сети",
   "js.ha.badge.offline": "Не в сети",
   "js.ha.badge.mobile": "Мобильные",
+  "js.ha.badge.flagged": "Отмеченные",
   "js.ha.badge.new": "Новое",
   "js.ha.gauge.of": "of {n}",
   "js.ha.gauge.aria": "В сети {online} из {total} устройств",

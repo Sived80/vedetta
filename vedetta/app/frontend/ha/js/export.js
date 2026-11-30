@@ -115,10 +115,17 @@ function xpDone() {
   return '<div class="xp-res"><div class="xp-rt"><span class="ok">' + icon("check-circle") + "</span><div><b>" + esc(t(me ? "js.ha.export.step_ready" : "js.ha.export.done_title")) + '</b><span class="xp-sub">' + esc(sub) + "</span></div></div></div>" +
     (extra.length ? '<div class="xp-sub">' + esc(extra.join(" ")) + "</div>" : "") + (me ? '<div class="xp-sub">' + esc(t("js.ha.export.done_me_note")) + "</div>" : "");
 }
+// The flagged devices by name, not only how many (#90): the first ones, then "+N".
+var XP_NAMES = 6;
 function xpFocusLine() {
-  let n = 0;
-  S.devices.forEach(function (x) { if (x.focus) n++; });
-  return n ? '<div class="xp-flag">' + icon("flag") + "<span><b>" + esc(t("js.ha.export.focus_title", { n: n })) + "</b> " + esc(t("js.ha.export.focus_text")) + "</span></div>" : "";
+  const names = [];
+  S.devices.forEach(function (x) { if (x.focus) names.push(x.name || x.ip || x.id); });
+  const n = names.length;
+  if (!n) return "";
+  names.sort(function (a, b) { return String(a).localeCompare(String(b)); });
+  const list = names.slice(0, XP_NAMES).join(", ") + (n > XP_NAMES ? " +" + (n - XP_NAMES) : "");
+  return '<div class="xp-flag">' + icon("flag") + "<span><b>" + esc(t("js.ha.export.focus_title", { n: n })) + '</b> <span class="xp-names">' + esc(list) + "</span> " +
+    esc(t("js.ha.export.focus_text")) + "</span></div>";
 }
 function xpView() {
   const title = '<div class="mi-header"><button type="button" class="icon-btn touch rp" data-xp="close" aria-label="' + esc(t("js.ha.more.close")) + '">' + icon("close") + '</button><div class="mi-titles"><h2 class="mi-title" id="exportdlg-title">' + esc(t("js.ha.export.title")) + "</h2></div></div>";

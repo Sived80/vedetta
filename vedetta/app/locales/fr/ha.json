@@ -36,6 +36,7 @@
   "js.ha.badge.online": "En ligne",
   "js.ha.badge.offline": "Hors ligne",
   "js.ha.badge.mobile": "Mobile",
+  "js.ha.badge.flagged": "Signalés",
   "js.ha.badge.new": "Nouveau",
   "js.ha.gauge.of": "sur {n}",
   "js.ha.gauge.aria": "{online} appareils en ligne sur {total}",

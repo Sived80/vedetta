@@ -140,6 +140,17 @@ const emit = (rescanning) => sources[sources.length - 1].emit("activity", { type
   const before = sent().length;
   if (blocked) { blocked.click(); await wait(40); }
   check(sent().length === before, "nessuna richiesta che il server rifiuterebbe");
+
+  // --- a device that is only watched (deep_why "watch": printing or control port, or the user's choice, #86): off, and it does not talk of Ports
+  const w = a, wd = Object.assign({}, D.find((d) => d.id === a), { deep_ok: false, deep_why: "watch" });
+  doc.querySelector("dialog[open]") && doc.querySelector("dialog[open]").close();
+  sources[sources.length - 1].emit("device", { type: "device", device: wd });
+  await wait(60);
+  await openSheet(w);
+  const watched = doc.querySelector('dialog[open] [data-act="deep"]');
+  check(watched && watched.disabled, "dispositivo solo osservato: il pulsante della ricerca e' spento");
+  check(watched && !watched.title.includes(IT ? "Porte" : "Ports") && watched.title.includes(IT ? "osserva" : "watches"),
+    "e dice che Vedetta lo osserva soltanto, non di accendere 'Porte': " + (watched && watched.title));
   check(errors.length === 0, "nessun errore nella pagina: " + errors.join(" | ").slice(0, 200));
   console.log(failed ? "FAILED: " + failed : "ALL OK");
   process.exit(failed ? 1 : 0);

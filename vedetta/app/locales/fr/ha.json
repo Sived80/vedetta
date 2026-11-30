@@ -581,6 +581,7 @@
   "js.ha.export.focus_text": "Le rapport inclut leur carte, leur historique et votre note.",
   "js.ha.deep.busy": "Une recherche approfondie est en cours : attendez qu'elle se termine.",
   "js.ha.deep.presence_only": "Ce réseau ne vérifie que la présence : activez Ports pour lui dans Réseaux afin d'analyser ses appareils en profondeur.",
+  "js.ha.deep.watch_only": "Vedetta ne fait qu'observer cet appareil (un port d'impression ou de contrôle, ou votre choix) : il n'est jamais soumis à une recherche approfondie.",
   "js.ha.deep.already": "Cet appareil est déjà en cours d'analyse.",
   "js.ha.export.dest_q": "À qui est destiné cet export ?",
   "js.ha.export.dev_title": "Pour le développeur",

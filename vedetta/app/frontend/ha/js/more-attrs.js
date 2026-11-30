@@ -2,7 +2,7 @@
 import { $, ago, api, canOpen, esc, familiesOf, familyLabel, familyOf, icon, t, typeLabel } from "./core.js";
 import { S } from "./core-ui.js";
 import { DEBUG } from "./debug.js";
-import { deepOneBusy } from "./deep.js";
+import { deepOffText, deepOneBusy } from "./deep.js";
 import { batteryTitle, chipText } from "./filters.js";
 import { viaText } from "./tile.js";
 import { IP_MISS } from "./net-rotator.js";
@@ -197,8 +197,9 @@ export function miActions(d) {
   const watchTip = esc(t(watchOn ? "js.ha.watch.remove" : "js.ha.watch.add"));
   const bell = '<button type="button" class="icon-btn small mi-watch rp' + (watchOn ? " on" : "") + '" data-act="watch" title="' + watchTip + '" aria-label="' + watchTip + '" aria-pressed="' + watchOn + '">' +
     icon(watchOn ? "bell-ring" : "bell-outline") + "</button>";
-  // deep_ok false: a network behind the router set to "presence only", the server refuses its devices: the button is off and says what to do
-  const deepTip = d && d.deep_ok === false ? t("js.ha.deep.presence_only") : deepOneBusy(d && d.id) ? t("js.ha.deep.busy") : "";
+  // deep_ok false: a network behind the router set to "presence only", or a device only watched (deep_why "watch", #86): the server never
+  // searches it, the button is off and says why
+  const deepTip = d && d.deep_ok === false ? deepOffText(d) : deepOneBusy(d && d.id) ? t("js.ha.deep.busy") : "";
   el.innerHTML = flag + bell + html + '<button type="button" class="btn tonal rp" data-act="deep"' + (deepTip ? ' disabled title="' + esc(deepTip) + '"' : "") + ">" + icon("magnify") + "<span>" + esc(t("js.ha.deep.title")) + "</span></button>";
   if (d && !d.online) relinkOffer(d.id, el);
 }

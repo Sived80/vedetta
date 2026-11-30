@@ -163,7 +163,7 @@ def build_zip() -> bytes:
     data_dir = paths.DATA_DIR
     manifest = _new_manifest()
     anon = _collect(state.sorted_devices())
-    _describe_service(manifest, _never_analysed())
+    _describe_service(manifest, maintenance.never_analysed())
     manifest["notes"].append("anonymised: IP addresses (same last number), MAC addresses (same manufacturer prefix), names (numbered labels)")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -278,14 +278,6 @@ def _save_mapping(anon: anonymize.Anonymizer) -> None:
 def _new_manifest() -> dict:
     return {"omitted": [], "lines_removed": [], "created": time.strftime("%Y-%m-%d %H:%M:%S"), "version": mqtt_ha.version(),
             "python": platform.python_version(), "platform": platform.platform(), "files": {}, "notes": [], "format": 1}
-
-
-def _never_analysed():
-    """How many devices never had a deep search (None when it cannot be told)."""
-    try:
-        return sum(1 for d in devices_config.load_devices() if not maintenance.last_deep_attempt(d))
-    except Exception:
-        return None
 
 
 def step_counts() -> dict:

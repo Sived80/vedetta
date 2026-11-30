@@ -22,7 +22,7 @@ from ..export import inventory
 from ..ha import analysis_view, ha_data, ha_tz, ha_update, health_view, passive_view
 from ..ha.device_debug import device_debug
 from ..storage import firststart, health_hidden, journal, passive_store, starhint
-from ..scan import latency
+from ..scan import latency, touch_policy
 from ..recognition import oui_update, roles
 from ..storage.history import history
 from ..ingress import template_context
@@ -359,12 +359,18 @@ async def api_ha_history(device_id: str, request: Request, hours: int = 24):
     return {"device_id": device_id, "hours": hours, **window, "latency": series}
 
 
-def with_deep(cards: list[dict]) -> list[dict]:
+def with_deep(cards: list[dict], cfg: dict[str, dict] | None = None) -> list[dict]:
     """The cards with "deep_ok": whether the deep search may ask the device (registry.allowed would keep its address). A device of a network
-    behind the router set to "presence only" never is: the badge of the page must not count it, or its number never goes down. Unmarked
-    while the main network is not known yet."""
+    behind the router set to "presence only" never is, nor one that is only watched (touch_policy, #86): the badge of the page must not count
+    them, or its number never goes down. The address is unmarked while the main network is not known yet; the touch policy is always known."""
+    cfg = ha_data.config_map() if cfg is None else cfg
     ok = registry.deep_allowed_now([c.get("ip") for c in cards if c.get("ip")])
-    return cards if ok is None else [{**c, "deep_ok": c.get("ip") in ok} for c in cards]
+
+    def mark(card: dict) -> dict:
+        if not touch_policy.may_touch(cfg.get(card.get("id")) or card):
+            return {**card, "deep_ok": False, "deep_why": "watch"}     # the page says so, not "turn on Ports"
+        return card if ok is None else {**card, "deep_ok": card.get("ip") in ok}
+    return [mark(c) for c in cards]
 
 
 def localize(event: dict, cfg: dict[str, dict]) -> dict:
@@ -373,7 +379,7 @@ def localize(event: dict, cfg: dict[str, dict]) -> dict:
     if event["type"] == "device" and "device" in event:
         device = event["device"]
         return {**{k: v for k, v in event.items() if k != "device"},
-                "device": with_deep([ha_data.compact_device(device, cfg.get(device["id"]))])[0]}
+                "device": with_deep([ha_data.compact_device(device, cfg.get(device["id"]))], cfg)[0]}
     if event["type"] == "alert" and "key" in event:
         rest = {k: v for k, v in event.items() if k != "params"}
         return {**rest, "message": i18n.t(event["key"], **event.get("params", {}))}

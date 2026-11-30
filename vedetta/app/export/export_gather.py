@@ -73,10 +73,7 @@ def _fill_manifest_header(p):
     m = p.manifest
     m.update({"omitted": [], "lines_removed": [], "created": time.strftime("%Y-%m-%d %H:%M:%S"), "version": mqtt_ha.version(),
               "python": platform.python_version(), "platform": platform.platform(), "files": {}, "notes": [], "dest": p.dest, "format": FORMAT})
-    try:
-        pending = sum(1 for d in devices_config.load_devices() if not maintenance.last_deep_attempt(d))
-    except Exception:
-        pending = None
+    pending = maintenance.never_analysed()
     m["time"] = {"utc_offset": ha_tz.now().strftime("%z"), "from_home_assistant": ha_tz._state["zone"] is not None, "night_hour": maintenance.night_hour()}
     m["deep_search"] = {"never_analysed": pending, "devices": len(state.devices)}
     try:

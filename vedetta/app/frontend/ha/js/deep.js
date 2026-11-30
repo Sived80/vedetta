@@ -17,6 +17,8 @@ export function skipDeepConfirm() { try { return localStorage.getItem(SKIP_DEEP_
 function deepPending() { return Array.from(S.devices.values()).filter(function (d) { return !d.scanned_at && !d.deep_empty_at && d.online && d.deep_ok !== false; }); }   // deep_ok false: a "presence only" network, never searched
 var deepFlying = new Set();       // the devices whose search THIS page started and whose request is still open (a second device is queued by the server, not dropped)
 function deepBusy() { return deepFlying.size > 0; }               // the top buttons wait until every request of this page is over
+// Why the deep search is off for a device (deep_ok false): only watched (#86), or its network checks presence only.
+export function deepOffText(d) { return t(d && d.deep_why === "watch" ? "js.ha.deep.watch_only" : "js.ha.deep.presence_only"); }
 export function deepOneBusy(id) { return !!id && (S.activity.rescanning.has(id) || deepFlying.has(id)); }   // a device already being searched cannot be started again
 export function syncDeepBusy() {
   const busy = deepBusy(), btn = $("btn-deepmenu");
@@ -27,7 +29,7 @@ export function syncDeepBusy() {
     if (sheetBtn) {
       var open = S.devices.get(S.open), presence = !!(open && open.deep_ok === false), one = deepOneBusy(S.open);
       sheetBtn.disabled = presence || one;
-      sheetBtn.title = presence ? t("js.ha.deep.presence_only") : one ? t("js.ha.deep.busy") : "";
+      sheetBtn.title = presence ? deepOffText(open) : one ? t("js.ha.deep.busy") : "";
     }
   }
 }

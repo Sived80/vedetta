@@ -31,6 +31,15 @@ def last_deep_attempt(device: dict) -> float:
     return max(info.get("scanned_at", 0) or 0, info.get("deep_empty_at", 0) or 0)
 
 
+def never_analysed() -> int | None:
+    """How many devices that may be searched never had a deep search (None when it cannot be told); one only watched never will (#86).
+    The number of both exports."""
+    try:
+        return sum(1 for d in touch_policy.touchable(devices_config.load_devices()) if not last_deep_attempt(d))
+    except Exception:
+        return None
+
+
 async def run_nightly() -> None:
     """Rescan devices with data older than STALE_DAYS (or never
     scanned), one at a time so as not to compete for the container's CPU."""
@@ -53,7 +62,7 @@ async def _stale_local_devices() -> list[dict]:
     """The configured devices whose last deep search is older than STALE_DAYS and that are on the local network."""
     cutoff = time.time() - STALE_DAYS * 86400
     stale = [
-        d for d in devices_config.load_devices()
+        d for d in touch_policy.touchable(devices_config.load_devices())     # one that is only watched is never searched (#86)
         if last_deep_attempt(d) < cutoff
     ]
     local = set(await registry.allowed([d["ip"] for d in stale])) if stale else set()

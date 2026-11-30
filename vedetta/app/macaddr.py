@@ -22,6 +22,15 @@ def is_device_mac(mac: str | None) -> bool:
     return not (octets[0] & 0x01) and any(octets)
 
 
+def is_local_mac(mac: str | None) -> bool:
+    """U/L bit (0x02 of the FIRST octet, IEEE 802-2014 section 8.2): a locally administered address, the "private" MAC of phones and
+    laptops, also of virtual machines. Colons, dashes or twelve digits with no separator; anything unreadable is not local."""
+    try:
+        return isinstance(mac, str) and bool(int(re.split(r"[:-]", mac.strip())[0][:2], 16) & 0x02)
+    except ValueError:
+        return False
+
+
 def device_mac(mac: str | None, source: str) -> bool:
     """is_device_mac, and a log line the first time a well-formed MAC is dropped (`source`: where it came from)."""
     if is_device_mac(mac):

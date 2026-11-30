@@ -16,7 +16,7 @@ from ..atomic import write_atomic
 from ..paths import DATA_DIR as CONFIG_DIR
 from . import scan_common
 import contextlib
-from ..macaddr import device_mac
+from ..macaddr import device_mac, is_local_mac
 
 logger = logging.getLogger("dashboard")
 
@@ -215,10 +215,7 @@ def _load() -> None:
 def is_private_mac(mac: str | None) -> bool:
     """U/L bit (second least significant bit of the first byte) = locally
     assigned address: it is the "private MAC" of iOS/Android/Windows."""
-    try:
-        return bool(int(mac.split(":")[0], 16) & 0x02)
-    except (AttributeError, ValueError):
-        return False
+    return is_local_mac(mac)
 
 
 # What a system asks for in option 55 tells which system it is: the first family whose options are ALL asked for (after the Apple rule, which is the most specific).

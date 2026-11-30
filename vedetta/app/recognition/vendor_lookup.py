@@ -10,6 +10,7 @@ from .brands import normalize_brand, resolve
 OUI_PATH = Path(__file__).resolve().parent.parent / "data" / "oui-ieee.txt"
 # Copy downloaded from the web (oui_update.py): it lives in config/ because a deploy
 # replaces app/. If it exists it takes precedence over the one bundled with the app.
+from ..macaddr import is_local_mac
 from ..paths import data_path
 USER_OUI_PATH = data_path("oui-ieee.txt")
 
@@ -61,10 +62,7 @@ def oui_stats() -> dict:
 def is_private_mac(mac: str | None) -> bool:
     """U/L bit of the first byte: locally assigned address ("private" or
     random MAC of phones and laptops, but also of virtual machines)."""
-    try:
-        return bool(int(mac.replace("-", ":").split(":")[0], 16) & 0x02)
-    except (AttributeError, ValueError):
-        return False
+    return is_local_mac(mac)
 
 
 def lookup_registrant(mac: str | None) -> str | None:

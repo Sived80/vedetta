@@ -194,18 +194,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "audio",
 "pts": 2,
 "source": "parola nel testo"
@@ -275,12 +263,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "router",
 "pts": 8,
 "source": "parola nel testo"
@@ -347,12 +329,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "cast",
@@ -465,12 +441,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -699,12 +669,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -1172,18 +1136,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -1300,12 +1252,6 @@
 "source": "porta 9100"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "cast",
 "group": "media",
 "pts": 8,
@@ -1347,12 +1293,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "upnp:InternetGatewayDevice",
@@ -1703,12 +1643,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 2,
 "source": "parola nel testo"
@@ -1785,12 +1719,6 @@
 {
 "family": "words",
 "group": "iot",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "printer",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -2336,12 +2264,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 2,
 "source": "parola nel testo"
@@ -2447,12 +2369,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -2900,12 +2816,6 @@
 "source": "porta 8883"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "ha",
 "group": "phone",
 "pts": 8,
@@ -2967,12 +2877,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -3047,12 +2951,6 @@
 {
 "family": "words",
 "group": "iot",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -3643,12 +3541,6 @@
 "source": "porta 554"
 },
 {
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "platform",
 "group": "iot",
 "pts": 2,
@@ -3700,12 +3592,6 @@
 "group": "media",
 "pts": 1,
 "source": "porta 8009"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -3914,12 +3800,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -3981,12 +3861,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "upnp:InternetGatewayDevice",
@@ -4149,12 +4023,6 @@
 "source": "porta 9100"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "upnp:InternetGatewayDevice",
 "group": "router",
 "pts": 8,
@@ -4197,12 +4065,6 @@
 "group": "server",
 "pts": 1,
 "source": "porta 22"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -4405,12 +4267,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "media",
 "pts": 8,
 "source": "parola nel testo"
@@ -4528,12 +4384,6 @@
 "source": "porta 9100"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "platform",
 "group": "iot",
 "pts": 3,
@@ -4567,12 +4417,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "ha_entities",
@@ -4716,12 +4560,6 @@
 {
 "family": "words",
 "group": "iot",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "printer",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -4871,12 +4709,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -5110,12 +4942,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -5238,12 +5064,6 @@
 "family": "words",
 "group": "iot",
 "pts": 8,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
 "source": "parola nel testo"
 },
 {
@@ -5437,12 +5257,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "media",
 "pts": 3,
 "source": "parola: streaming"
@@ -5511,12 +5325,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "media",
 "pts": 8,
 "source": "parola nel testo"
@@ -5564,12 +5372,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "cast",
@@ -5620,12 +5422,6 @@
 "group": "iot",
 "pts": 1,
 "source": "porta 1883"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -5688,12 +5484,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -5845,12 +5635,6 @@
 "source": "porta 445"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "ha",
 "group": "media",
 "pts": 8,
@@ -5934,12 +5718,6 @@
 {
 "family": "words",
 "group": "iot",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -6169,12 +5947,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -6274,18 +6046,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -6411,18 +6171,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "upnp:MediaRenderer",
@@ -6787,12 +6535,6 @@
 "source": "parola nel testo"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "upnp:InternetGatewayDevice",
 "group": "router",
 "pts": 8,
@@ -6859,12 +6601,6 @@
 "group": "iot",
 "pts": 1,
 "source": "porta 8883"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -7123,12 +6859,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "audio",
 "pts": 2,
 "source": "parola nel testo"
@@ -7285,12 +7015,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "camera",
 "pts": 2,
 "source": "parola nel testo"
@@ -7369,12 +7093,6 @@
 "group": "server",
 "pts": 1,
 "source": "porta 445"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -7526,12 +7244,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -7738,18 +7450,6 @@
 "group": "camera",
 "pts": 8,
 "source": "modello dichiarato"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -8153,18 +7853,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -8591,12 +8279,6 @@
 "source": "porta 1883"
 },
 {
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "platform",
 "group": "iot",
 "pts": 3,
@@ -8707,12 +8389,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "audio",
 "pts": 2,
 "source": "parola nel testo"
@@ -8800,12 +8476,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "router",
 "pts": 4,
 "source": "parola: hub"
@@ -8853,12 +8523,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -9339,12 +9003,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -9671,12 +9329,6 @@
 "source": "porta 1883"
 },
 {
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "upnp:InternetGatewayDevice",
 "group": "router",
 "pts": 8,
@@ -9811,12 +9463,6 @@
 {
 "family": "words",
 "group": "media",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -10234,12 +9880,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -10352,12 +9992,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -10548,12 +10182,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "router",
 "pts": 8,
 "source": "parola nel testo"
@@ -10623,12 +10251,6 @@
 {
 "family": "words",
 "group": "media",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -10863,12 +10485,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -11051,12 +10667,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "upnp:InternetGatewayDevice",
@@ -11242,12 +10852,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "pc",
 "pts": 8,
 "source": "parola nel testo"
@@ -11343,12 +10947,6 @@
 {
 "family": "words",
 "group": "media",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -11513,12 +11111,6 @@
 "group": "media",
 "pts": 1,
 "source": "porta 8009"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -11770,12 +11362,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 2,
 "source": "parola nel testo"
@@ -11853,12 +11439,6 @@
 "group": "iot",
 "pts": 1,
 "source": "porta 1883"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "upnp:Printer",
@@ -11940,12 +11520,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "platform",
@@ -12567,12 +12141,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "media",
 "pts": 2,
 "source": "parola nel testo"
@@ -12924,12 +12492,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "router",
 "pts": 4,
 "source": "parola: hub"
@@ -12988,12 +12550,6 @@
 "group": "server",
 "pts": 1,
 "source": "porta 22"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -13058,20 +12614,8 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "media",
 "pts": 8,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
 "source": "parola nel testo"
 },
 {
@@ -13262,12 +12806,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 }
 ],
 "kinds": {}
@@ -13461,12 +12999,6 @@
 "group": "server",
 "pts": 1,
 "source": "porta 22"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 }
 ],
 "kinds": {}
@@ -13662,12 +13194,6 @@
 "source": "porta 1883"
 },
 {
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "cast",
 "group": "media",
 "pts": 8,
@@ -13815,12 +13341,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -14190,12 +13710,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "audio",
 "pts": 8,
 "source": "parola nel testo"
@@ -14398,12 +13912,6 @@
 "source": "porta 9100"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "platform",
 "group": "iot",
 "pts": 3,
@@ -14478,12 +13986,6 @@
 {
 "family": "words",
 "group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -14662,12 +14164,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "printer",
 "pts": 3,
 "source": "parola: printer"
@@ -14765,12 +14261,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "cast",
@@ -14873,12 +14363,6 @@
 {
 "family": "words",
 "group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -15168,19 +14652,7 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "media",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -15283,12 +14755,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "platform",
@@ -15403,12 +14869,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 8,
 "source": "parola nel testo"
@@ -15471,18 +14931,6 @@
 "group": "server",
 "pts": 1,
 "source": "porta 445"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -15584,12 +15032,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -15967,12 +15409,6 @@
 "source": "porta 9100"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "cast",
 "group": "media",
 "pts": 8,
@@ -16208,12 +15644,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -16337,12 +15767,6 @@
 "group": "iot",
 "pts": 2,
 "source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 }
 ],
 "kinds": {}
@@ -16384,12 +15808,6 @@
 "group": "iot",
 "pts": 1,
 "source": "porta 8883"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -16596,12 +16014,6 @@
 {
 "family": "words",
 "group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -16822,12 +16234,6 @@
 {
 "family": "words",
 "group": "media",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -17180,18 +16586,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "ha",
@@ -18094,12 +17488,6 @@
 "source": "porta 8883"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "upnp:InternetGatewayDevice",
 "group": "router",
 "pts": 8,
@@ -18455,18 +17843,6 @@
 "source": "porta 1883"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "ha",
 "group": "router",
 "pts": 8,
@@ -18694,12 +18070,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "router",
 "pts": 2,
 "source": "parola nel testo"
@@ -18778,12 +18148,6 @@
 "family": "words",
 "group": "iot",
 "pts": 8,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
 "source": "parola nel testo"
 },
 {
@@ -18905,12 +18269,6 @@
 "group": "server",
 "pts": 1,
 "source": "porta 445"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "platform",
@@ -19934,12 +19292,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -20087,12 +19439,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -20260,12 +19606,6 @@
 "source": "porta 445"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "upnp:InternetGatewayDevice",
 "group": "router",
 "pts": 8,
@@ -20295,12 +19635,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "platform",
@@ -20390,12 +19724,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "pc",
 "pts": 2,
 "source": "parola nel testo"
@@ -20464,12 +19792,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "router",
 "pts": 4,
 "source": "parola: hub"
@@ -20516,12 +19838,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "upnp:MediaRenderer",
@@ -20600,12 +19916,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "pc",
 "pts": 2,
 "source": "parola nel testo"
@@ -20666,12 +19976,6 @@
 "group": "server",
 "pts": 1,
 "source": "porta 445"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "platform",
@@ -20780,12 +20084,6 @@
 "source": "porta 5683"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "ha_entities",
 "group": "media",
 "pts": 4,
@@ -20834,12 +20132,6 @@
 "group": "camera",
 "pts": 1,
 "source": "porta 554"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -21023,12 +20315,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 2,
 "source": "parola nel testo"
@@ -21100,12 +20386,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "ha_entities",
@@ -21227,12 +20507,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "audio",
 "pts": 2,
 "source": "parola nel testo"
@@ -21288,12 +20562,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -21387,12 +20655,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "router",
 "pts": 3,
 "source": "parola: accesspoint"
@@ -21466,12 +20728,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -21596,12 +20852,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -21764,12 +21014,6 @@
 "source": "porta 5683"
 },
 {
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "ha",
 "group": "iot",
 "pts": 8,
@@ -21825,18 +21069,6 @@
 "group": "server",
 "pts": 1,
 "source": "porta 22"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "ha_entities",
@@ -21984,12 +21216,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "router",
 "pts": 8,
 "source": "parola: accesspoint"
@@ -22070,12 +21296,6 @@
 "source": "porta 554"
 },
 {
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "upnp:InternetGatewayDevice",
 "group": "router",
 "pts": 8,
@@ -22124,12 +21344,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "ha_entities",
@@ -22198,12 +21412,6 @@
 "group": "iot",
 "pts": 1,
 "source": "porta 5683"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "cast",
@@ -22291,12 +21499,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -22426,12 +21628,6 @@
 "source": "porta 8883"
 },
 {
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "ha",
 "group": "media",
 "pts": 8,
@@ -22478,12 +21674,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -22519,12 +21709,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "words",
@@ -22856,12 +22040,6 @@
 "source": "parola nel testo"
 },
 {
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
 "family": "ha",
 "group": "media",
 "pts": 8,
@@ -22970,18 +22148,6 @@
 "group": "printer",
 "pts": 1,
 "source": "porta 9100"
-},
-{
-"family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "ha",
@@ -23203,12 +22369,6 @@
 },
 {
 "family": "words",
-"group": "printer",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -23335,12 +22495,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "server",
 "pts": 3,
 "source": "parola: raspberrypi"
@@ -23391,12 +22545,6 @@
 {
 "family": "words",
 "group": "media",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
-"group": "camera",
 "pts": 2,
 "source": "parola nel testo"
 },
@@ -23577,12 +22725,6 @@
 },
 {
 "family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
-},
-{
-"family": "words",
 "group": "pc",
 "pts": 2,
 "source": "parola nel testo"
@@ -23641,12 +22783,6 @@
 "group": "iot",
 "pts": 1,
 "source": "porta 5683"
-},
-{
-"family": "words",
-"group": "camera",
-"pts": 2,
-"source": "parola nel testo"
 },
 {
 "family": "upnp:MediaRenderer",

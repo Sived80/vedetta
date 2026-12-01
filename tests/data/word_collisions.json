@@ -13,10 +13,6 @@
    "meaning": "multi",
    "note": "printers and cameras: a weak prior"
   },
-  "dell": {
-   "meaning": "multi",
-   "note": "computers, but also phones, servers and monitors: a weak prior"
-  },
   "epson": {
    "meaning": "same",
    "note": "makes printers (and copiers): the word printer and the maker point to the same thing"

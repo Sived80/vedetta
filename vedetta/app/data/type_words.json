@@ -27,7 +27,7 @@
   },
   "pc": {
    "subs": ["windows", "macbook", "laptop", "desktop", "imac", "thinkpad", "surface", "macos", "mac mini", "latitude", "inspiron", "pavilion"],
-   "toks": ["dell", "lenovo", "mac"]
+   "toks": ["lenovo", "mac"]
   },
   "server": {
    "subs": ["proxmox", "synology", "qnap", "truenas", "unraid", "docker", "ubuntu", "debian", "openmediavault"],

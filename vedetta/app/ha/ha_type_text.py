@@ -14,13 +14,17 @@ _MERGED_GROUPS = {group: "iot" for group in HOME_GROUPS}
 
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+# Elided articles and prepositions of Italian and French (written before a vowel with an apostrophe): not words of the name ("dell'ufficio" is not
+# the maker of computers). No word of the tables has an apostrophe, so dropping them changes nothing else.
+_ELISION_RE = re.compile(r"\b(?:dell|dall|nell|sull|all|coll|pell|quell|quest|bell|l|d|un|qu|j|n|s|c)['’](?=[a-z])")
 
 
 def fold(text: str) -> str:
-    """Lowercase text without accents ("Umidità" -> "umidita"): the words of the tables and the text of the device are compared in this form, so an
-    accent written or left out on either side does not change the word (the tokenizer keeps only a-z and 0-9)."""
+    """Lowercase text without accents ("Umidità" -> "umidita") and without elided articles ("dell'", "l'", "d'"): the words of the tables and the
+    text of the device are compared in this form, so an accent written or left out on either side does not change the word (the tokenizer keeps
+    only a-z and 0-9)."""
     decomposed = unicodedata.normalize("NFKD", text.lower())     # lower() first: a value that is not text fails as it always did (AttributeError)
-    return "".join(c for c in decomposed if not unicodedata.combining(c)).lower()
+    return _ELISION_RE.sub(" ", "".join(c for c in decomposed if not unicodedata.combining(c)).lower())
 
 
 _PORT_RE = re.compile(r"^\s*(\d+)")
@@ -69,15 +73,16 @@ def _blob_extra_texts(device: dict) -> list:
 
 
 def _blob_port_labels(device: dict) -> tuple[list, set[int]]:
-    """Labels of the scanned ports (in order, empty ones included) and the port numbers that start those labels."""
+    """Labels of the scanned ports (in order, empty ones included) and the port numbers that start those labels. The name of a port nmap did not
+    probe is its guess from the number (its table of services: "7 · echo" is the echo protocol, not a smart speaker): only the number stays."""
     labels: list = []
     ports: set[int] = set()
     for p in device.get("scanned_ports") or []:
         label = p.get("label") or ""
-        labels.append(label)
         m = _PORT_RE.match(label)
         if m:
             ports.add(int(m.group(1)))
+        labels.append(label if p.get("confirmed") or not m else m.group(1))
     return labels, ports
 
 

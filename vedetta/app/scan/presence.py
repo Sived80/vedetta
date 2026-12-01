@@ -32,10 +32,17 @@ def _not_this_card(device: dict, host: dict) -> bool:
 
 
 def _mac_here(device: dict, host: dict) -> str | None:
-    """The MAC the answer gives the card: its own link when it is among the answers (also the second of a double answer), else the first."""
+    """The MAC the answer gives the card: its own link when it is among the answers (also the second of a double answer); without a link the MAC
+    it had last when that one answered too (a host with two interfaces on one network answers each address with both, and the first answer
+    changes from sweep to sweep: ARP flux); else the first."""
     link = device.get("link")
     if link and macpresence.at_address(link, host, macverdict.shared) == "mine" and mac_key(host.get("mac")) != mac_key(link):
         return link
+    last = mac_key(device.get("last_mac"))
+    if not link and last:
+        kept = next((m for m in host.get("also") or () if mac_key(m) == last), None)
+        if kept:
+            return kept
     return host.get("mac")
 
 

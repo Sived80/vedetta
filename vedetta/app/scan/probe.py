@@ -94,13 +94,20 @@ def _probe_device_signal(result, device):
     return signal_kind, signal_value, signal_label, signal_color
 
 
+def _identity_mac(mac, device, ip):
+    """The MAC the memories (brand, DHCP, Home Assistant) are asked with: this cycle's or the last one; None when it is the router's MAC at an
+    address the router answers for (roles.answered_by_router: a VPN client), which says nothing of the device there."""
+    identity_mac = mac or device.get("last_mac")
+    return None if roles.answered_by_router(ip, identity_mac) else identity_mac
+
+
 def _read_facts(device, ip, port, result) -> Facts:
     """Everything the later decisions need to know: what the search and Bonjour remember (the announced names and the declared services are added to `extra`), the MAC the
     memories are asked with, what DHCP and Home Assistant say about it."""
     mac, extra, scan_info, accessories = _merge_remembered_mdns_info(result, ip, device)
     _add_announced_name_extras(extra, scan_info, device)
     key = _add_declared_service_extras(extra, scan_info)
-    identity_mac = mac or device.get("last_mac")
+    identity_mac = _identity_mac(mac, device, ip)
     dhcp_entry = dhcp.seen.get((identity_mac or "").lower())
     dhcp_name = (dhcp_entry or {}).get("hostname")
     dhcp_class = (dhcp_entry or {}).get("vendor_class")

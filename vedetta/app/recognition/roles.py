@@ -195,7 +195,22 @@ def is_gateway(ip: str | None, mac: str | None) -> bool:
     if ip and "gateway" in roles_for(ip):
         return True
     own = _rt.roles.get("gateway_mac")
-    return bool(own) and normalize_mac(mac) == own
+    return bool(own) and normalize_mac(mac) == own and not answered_by_router(ip, mac)
+
+
+def answered_by_router(ip: str | None, mac: str | None) -> bool:
+    """Another address of the router's own network answering with the router's MAC: the router answers for a client it reaches another way
+    (proxy ARP, RFC 1027: a VPN client given an address of the house), so the MAC says nothing of the device there. False while the network
+    is not known yet."""
+    own = _rt.roles.get("gateway_mac")
+    gateway = next((a for a, r in _rt.roles["by_ip"].items() if (r or {}).get("gateway")), None)
+    if not (own and gateway and ip and ip != gateway and normalize_mac(mac) == own and netutil.last_network):
+        return False
+    try:
+        net = ipaddress.ip_network(netutil.last_network, strict=False)
+        return ipaddress.ip_address(ip) in net and ipaddress.ip_address(gateway) in net
+    except ValueError:
+        return False
 
 
 def upnp_types(ip: str | None) -> list[str]:

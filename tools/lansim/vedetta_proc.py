@@ -12,8 +12,9 @@ from tools.lansim.lan import SUBNET, _ns
 PORT = 8765
 ADDRESS = SUBNET + ".2"
 PYTHON = "/opt/vedetta-venv/bin/python"
-# What the Home Assistant app passes to the real one: no calls to the internet from the simulator.
-ENV = {"VEDETTA_IFACE": "e0", "VEDETTA_INTERNET_PUBLIC_IP": "false", "VEDETTA_INTERNET_PATH": "false", "VEDETTA_INTERNET_MAC_DB": "false", "VEDETTA_LOG_LEVEL": "info"}
+# What the Home Assistant app passes to the real one: no calls to the internet from the simulator. Since 1.1.0 an app outside the Supervisor runs as
+# Docker, with a login of its own: the simulator runs it as the Home Assistant app, whose API it reads.
+ENV = {"VEDETTA_MODE": "addon", "VEDETTA_IFACE": "e0", "VEDETTA_INTERNET_PUBLIC_IP": "false", "VEDETTA_INTERNET_PATH": "false", "VEDETTA_INTERNET_MAC_DB": "false", "VEDETTA_LOG_LEVEL": "info"}
 
 
 class VedettaProcess:

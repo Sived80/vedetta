@@ -79,7 +79,11 @@ const close = () => doc.dispatchEvent(new dom.window.KeyboardEvent("keydown", { 
   check(TEXT.settling.test(mark("d3", "br").title), "d3: il testo dell'assestamento");
   check(!shown(mark("d2", "tr")) && !shown(mark("d2", "br")), "d2 identificato: nessun segno");
   check(mark("d1", "tr").querySelector("svg").outerHTML !== mark("d3", "br").querySelector("svg").outerHTML, "le due forme sono diverse (non solo il colore)");
-  const lensHtml = mark("d1", "tr").querySelector("svg").outerHTML;       // the lens, kept to compare the other shapes with it
+  // #96: the sign under analysis is an eye ("Vedetta is watching"), not the lens of the deep search
+  const pathOf = (el) => el.querySelector("svg path").getAttribute("d");
+  const P = dom.window.VedettaIcons.paths;
+  check(pathOf(mark("d1", "tr")) === P.eye && pathOf(mark("d1", "tr")) !== P.magnify, "d1 in analisi: il segno e' un occhio, non la lente della ricerca approfondita (#96)");
+  const lensHtml = mark("d1", "tr").querySelector("svg").outerHTML;       // the eye, kept to compare the other shapes with it
 
   // --- the tile has the sign and NO words: its state row is what it always was (online / offline), and nothing moves
   const tileState = (id) => tile(id).querySelector(".tile-state");

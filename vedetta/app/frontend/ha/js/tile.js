@@ -62,9 +62,9 @@ export function viaText(ip, short) {
   var name = v.name || v.ip;
   return short ? t("js.ha.via.short", { name: name }) : name + " (" + v.ip + ")";
 }
-// Signs on the corners of the icon, from the server's choice (analysis/badges.py): a lens when the card is under analysis, a clock while it settles. Never colour alone: a shape and a text too.
+// Signs on the corners of the icon, from the server's choice (analysis/badges.py): an eye when the card is under analysis (the lens is the deep search), a clock while it settles. Never colour alone: a shape and a text too.
 // The words of the state (analisi in corso...) are NOT on the tile: they live in the head of the open card, beside online/offline (more-info.js); here only the sign on the icon and, for the screen reader, the aria-label.
-var MARKS = { analysing: ["magnify", "js.ha.an.analysing.tip"], settling: ["clock-outline", "js.ha.an.settling.tip"], unresolved: ["help-circle-outline", "js.ha.an.unresolved.tip"] };
+var MARKS = { analysing: ["eye", "js.ha.an.analysing.tip"], settling: ["clock-outline", "js.ha.an.settling.tip"], unresolved: ["help-circle-outline", "js.ha.an.unresolved.tip"] };
 function paintMarks(r, info) {
   const by = {};
   ((info && info.badges) || []).forEach(function (b) { if (MARKS[b.id]) by[b.corner] = b.id; });

@@ -6,6 +6,7 @@ Presence by MAC (1.0 step P5): every probe is told the card's usable link and th
 a linked card left offline whose MAC answered alone at another address in THIS cycle is online there (macpresence.elsewhere), and the move is
 planned for the end of the cycle. A silent phone that a router tracker of Home Assistant says is at home stays online (ha/tracker_hold, 1.0.3)."""
 import asyncio
+from collections import Counter
 import time
 
 from . import identity_changes, linkview, macpresence, macverdict, netutil, sentinel_view
@@ -89,21 +90,38 @@ async def poll_once(state) -> None:
     state.ready.set()
 
 
+# the kinds of the verdict whose MAC is one device: a card without a usable link follows such a MAC of its own (#97)
+_ONE_DEVICE = frozenset({"normal", "private"})
+
+
+def _followed_macs(inputs: list[dict]) -> list[str | None]:
+    """The MAC each card follows to another address: its usable link; else (#97) its last MAC when the verdict calls it one device and no other
+    card had it last (an old duplicate follows nothing); else none."""
+    lasts = Counter(str(i.get("last_mac") or "").lower() for i in inputs if not i["link"])
+    out = []
+    for i in inputs:
+        last = str(i.get("last_mac") or "").lower()
+        mine = not i["link"] and last and lasts[last] == 1 and macverdict.kind(last) in _ONE_DEVICE
+        out.append(i["link"] or (i["last_mac"] if mine else None))
+    return out
+
+
 async def _found_elsewhere(state, inputs: list[dict], results: list, arp_task, started: float) -> dict[str, str]:
-    """The linked cards the probes left offline whose MAC answered alone at one other address in this cycle: online there, by their MAC (the
-    result is changed in place), and the move planned (card id -> address). Nothing is asked of the network: the view of this cycle is read."""
-    waiting = [k for k, (i, r) in enumerate(zip(inputs, results)) if i["link"] and isinstance(r, dict) and not r.get("online")]
+    """The cards the probes left offline whose MAC (_followed_macs) answered alone at one other address in this cycle: online there, by their MAC
+    (the result is changed in place), and the move planned (card id -> address). Nothing is asked of the network: the view of this cycle is read."""
+    follows = _followed_macs(inputs)
+    waiting = [k for k, r in enumerate(results) if follows[k] and isinstance(r, dict) and not r.get("online")]
     if not waiting:
         return {}
     view = await _arp_of(arp_task)
     answers = state._view.answered_since(started)
     moves = {}
     for k in waiting:
-        if macpresence.at_address(inputs[k]["link"], view.get(inputs[k]["ip"]), macverdict.shared) == "other":
+        if inputs[k]["link"] and macpresence.at_address(inputs[k]["link"], view.get(inputs[k]["ip"]), macverdict.shared) == "other":
             linkview.note("other_at_address")
-        where = macpresence.elsewhere(inputs[k]["link"], answers)
+        where = macpresence.elsewhere(follows[k], answers)
         if where is not None:
-            results[k] = {**results[k], "online": True, "mac": inputs[k]["link"]}
+            results[k] = {**results[k], "online": True, "mac": follows[k]}
             moves[inputs[k]["id"]] = where
             linkview.note("found_elsewhere")
     return moves

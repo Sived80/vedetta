@@ -6,29 +6,49 @@ Since 1.0 step P5 the probe is told the card's usable link (linkview: a link sta
   - a linked card is online by ITS MAC (macpresence.at_address): another MAC at its address is not this card; a MAC the verdict calls lent or
     virtual (a repeater answering for the clients behind it) keeps the rule of before; whether its MAC answers elsewhere is decided after the
     probes, by the cycle (state_cycle);
-  - a card without a usable link is online when somebody answers at its address, unless that MAC is another card's usable link (one guard,
-    decision 3A of 12/11).
+  - a card without a usable link is online when somebody answers at its address, unless that MAC is another card's usable link (decision 3A
+    of 12/11) or, by elimination, another device (#97): a device MAC other than the card's own, when neither of the two names no single device
+    (lent, virtual, on two addresses, in a conflict) and they are not two private MACs (a phone that rotates them). A burnt-in MAC the verdict
+    does not know yet is not taken: a card off for a few minutes harms nobody, a card that took another device does.
 The machine the app runs on is never in the ARP view (nobody asks itself "who has this IP?"): its own address answers by itself.
 Pure but for the verdict it asks (macverdict, in memory) and the MAC of this computer's interface (scan_arp.own_answer)."""
 import asyncio
 
-from .. import macpresence, macverdict
+from .. import macaddr, macpresence, macverdict
 from ..networks import registry
 from . import scan_arp, touch_policy
 from .adapters import ping
+
+
+# the kinds of the verdict whose MAC names no single device: the card keeps the rule of the address
+_NO_SINGLE_DEVICE = frozenset({"lender", "virtual", "multi_address", "conflict"})
 
 
 def mac_key(mac) -> str:
     return str(mac or "").strip().lower()
 
 
+def _another_device(last, macs: list[str]) -> bool:
+    """By elimination (#97): the answers at the address are another device's than the card's own MAC `last`. Not when its MAC is among them
+    (a host with two interfaces), when either MAC names no single device, when the card never had a device MAC, or when both are private (a
+    phone that rotates its private MAC). A burnt-in MAC without a verdict yet counts as another device."""
+    first = macs[0] if macs else None
+    if not (macaddr.is_device_mac(last) and macaddr.is_device_mac(first)) or mac_key(last) in macs:
+        return False
+    if macverdict.kind(last) in _NO_SINGLE_DEVICE or macverdict.kind(first) in _NO_SINGLE_DEVICE:
+        return False
+    return not (macaddr.is_local_mac(last) and macaddr.is_local_mac(first))
+
+
 def _not_this_card(device: dict, host: dict) -> bool:
     """The answer at the address is positively another device's: for a linked card any MAC but its own (lent ones excepted), for the others the
-    usable link of another card."""
+    usable link of another card, or another device by elimination (_another_device)."""
     link = device.get("link")
     if link:
         return macpresence.at_address(link, host, macverdict.shared) == "other"
-    return mac_key(host.get("mac")) in (device.get("links_of_others") or ())
+    if mac_key(host.get("mac")) in (device.get("links_of_others") or ()):
+        return True
+    return _another_device(device.get("last_mac"), [mac_key(m) for m in (host.get("mac"), *(host.get("also") or ())) if m])
 
 
 def _mac_here(device: dict, host: dict) -> str | None:

@@ -1,7 +1,17 @@
 # Changelog
 
-## 1.1.2 · Approdo (in progress)
-- **The versions of nmap and arp-scan are in the start log of the Home Assistant app too** (the line was empty there, #83).
+## 1.1.2 · Approdo
+Fixes from your reports.
+
+- **An eye for "Under analysis"**, so it no longer looks like the deep search (#96).
+- **The deep search counts only what it may touch:** printers and other devices Vedetta never touches are no longer "to analyse" (#86).
+- **A VPN address the router answers for is not a second router** (#95).
+- **A device on cable and Wi-Fi at once keeps one MAC** instead of changing it every half minute (#95).
+- **Fewer wrong types:** a guessed port name ("echo") or an elided Italian article is not a word of the type (#95).
+- **Private MACs are read in every writing**, also without separators (#92).
+- **Home Assistant app:** the versions of nmap and arp-scan in the start log (#83).
+
+**Thank you** to ros-ste and temp for the reports and the exports.
 
 ## 1.1.1 · Approdo
 Vedetta speaks Russian, 3D printers get a place of their own, and many fixes that came from you.

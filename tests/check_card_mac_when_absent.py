@@ -17,7 +17,7 @@ roles.upnp_types = lambda ip: []
 REMEMBERED = "F8:54:B8:00:00:C1"     # a prefix whose maker is a product brand (role "brand" in the tables), the rest invented
 
 
-def card(adapter_result, arp):
+def card(adapter_result, arp, remembered=REMEMBERED):
     """The page's card after one check: the adapter answers `adapter_result`, the ARP view is `arp` (no network is touched)."""
     async def adapter(ip, port):
         return dict(adapter_result)
@@ -27,7 +27,7 @@ def card(adapter_result, arp):
 
     async def run():
         probe.ADAPTERS = {"generic": adapter}
-        dev = {"id": "c57", "name": "192.0.2.57", "ip": "192.0.2.57", "port": 80, "adapter": "generic", "scan_info": {}, "last_mac": REMEMBERED}
+        dev = {"id": "c57", "name": "192.0.2.57", "ip": "192.0.2.57", "port": 80, "adapter": "generic", "scan_info": {}, "last_mac": remembered}
         return await probe.probe_device(dev, asyncio.ensure_future(arp_view()))
     return ha_data.compact_device(asyncio.run(run()))
 
@@ -43,9 +43,10 @@ c = card({"online": True}, {})
 assert c["online"] and c["brand_source"] == "oui", c
 assert c["mac"] == REMEMBERED, ("online card, brand from the MAC prefix, no MAC", c["mac"])
 
-# the MAC of this check's answer still wins over the remembered one (a rotating private MAC shows the current one)
-c = card({"online": False}, {"192.0.2.57": {"ip": "192.0.2.57", "mac": "F8:54:B8:00:00:C2", "vendor": None}})
-assert c["online"] and c["mac"] == "F8:54:B8:00:00:C2", c["mac"]
+# the MAC of this check's answer still wins over the remembered one (a rotating private MAC shows the current one). Two different burnt-in
+# MACs are two devices since #97 (check_presence_mac_is_device.py): the rotation is the one of two private MACs
+c = card({"online": False}, {"192.0.2.57": {"ip": "192.0.2.57", "mac": "FA:54:B8:00:00:C2", "vendor": None}}, remembered="FA:54:B8:00:00:C1")
+assert c["online"] and c["mac"] == "FA:54:B8:00:00:C2", c["mac"]
 
 # a card that never had a MAC (behind the router) stays without one
 probe.ADAPTERS = {}

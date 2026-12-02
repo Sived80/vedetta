@@ -236,7 +236,7 @@ class IdentityUpkeep:
         await self._merge_cards(keep=older, drop=newer, now=now)
         outcome["merged"] += 1
 
-    def _card_mac(self, card: dict) -> str | None:
+    def _mac_behind(self, card: dict) -> str | None:
         """The MAC behind a card: the one answering now, else the last one seen; None when neither is a device's MAC (macaddr)."""
         mac = card.get("mac") or self._last_mac.get(card.get("id"))
         return str(mac).strip().lower().replace("-", ":") if macaddr.is_device_mac(mac) else None
@@ -245,7 +245,7 @@ class IdentityUpkeep:
         """Two cards of one name are one phone only when privacy tells their MACs apart (#97): the same MAC, or two private MACs (a phone
         rotates them). A burnt-in MAC on either card with a different MAC on the other is two devices whatever the names say: the merge would
         delete the card of one of them. A card with no device MAC known keeps the rule of before."""
-        macs = [self._card_mac(c) for c in cards]
+        macs = [self._mac_behind(c) for c in cards]
         if None in macs or macs[0] == macs[1]:
             return True
         return all(macaddr.is_local_mac(m) for m in macs)

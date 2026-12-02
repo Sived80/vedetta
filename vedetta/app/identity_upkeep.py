@@ -10,7 +10,7 @@ import asyncio
 import logging
 import time
 
-from . import linkview, macpresence, macverdict, netutil, twins
+from . import linkview, macaddr, macpresence, macverdict, netutil, twins
 from .networks import host_read, registry
 from .recognition import brands, naming
 from .scan import router_arp
@@ -225,6 +225,9 @@ class IdentityUpkeep:
         if not any(c.get("online") for c in cards):
             outcome["both_offline"] += 1
             return
+        if not self._one_device_by_mac(cards):
+            outcome["burnt_in_macs"] += 1
+            return
         older, newer, overlap, first_seen = await self._older_and_newer(cards, now)
         if overlap > MERGE_MAX_OVERLAP_S:
             outcome["online_together"] += 1
@@ -233,15 +236,29 @@ class IdentityUpkeep:
         await self._merge_cards(keep=older, drop=newer, now=now)
         outcome["merged"] += 1
 
+    def _card_mac(self, card: dict) -> str | None:
+        """The MAC behind a card: the one answering now, else the last one seen; None when neither is a device's MAC (macaddr)."""
+        mac = card.get("mac") or self._last_mac.get(card.get("id"))
+        return str(mac).strip().lower().replace("-", ":") if macaddr.is_device_mac(mac) else None
+
+    def _one_device_by_mac(self, cards: list[dict]) -> bool:
+        """Two cards of one name are one phone only when privacy tells their MACs apart (#97): the same MAC, or two private MACs (a phone
+        rotates them). A burnt-in MAC on either card with a different MAC on the other is two devices whatever the names say: the merge would
+        delete the card of one of them. A card with no device MAC known keeps the rule of before."""
+        macs = [self._card_mac(c) for c in cards]
+        if None in macs or macs[0] == macs[1]:
+            return True
+        return all(macaddr.is_local_mac(m) for m in macs)
+
     async def merge_duplicate_phones(self) -> None:
         """A phone that changes IP and private MAC leaves an offline card and gets a new one. When exactly two mobile
         cards have the same distinctive name, at least one is online now and they were never online together for
-        long, they are the same device: the older card (it keeps the choices made by hand and the history) takes the
+        long, and their MACs differ only as private MACs do, they are the same device: the older card (it keeps the choices made by hand and the history) takes the
         address of the one that answers, the other disappears and its history goes with it. Nothing is done if it is
         not clear (three cards, same name online together)."""
         groups = self._phone_groups()
         now = time.time()
-        outcome = {"merged": 0, "three_or_more": 0, "both_offline": 0, "online_together": 0}
+        outcome = {"merged": 0, "three_or_more": 0, "both_offline": 0, "online_together": 0, "burnt_in_macs": 0}
         for cards in groups.values():
             await self._merge_group(cards, now, outcome)
         # counts only (for the export): they explain a merge that did not happen without any name

@@ -868,6 +868,7 @@
   "js.ha.alerts.title": "Upozornění",
   "js.ha.alerts.sub": "Mimo tuto stránku",
   "js.ha.alerts.events": "Události v Home Assistantu",
+  "js.ha.alerts.events_ask": "Bez událostí přestanou fungovat automatizace a blueprinty v Home Assistantu, které spouští Vedetta.",
   "js.ha.alerts.events_hint": "Pro automatizace a blueprinty",
   "js.ha.alerts.notify": "Komu psát",
   "js.ha.alerts.no_services": "V Home Assistantu není žádná služba oznámení",

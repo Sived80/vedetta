@@ -9,6 +9,7 @@ import { raiseSnacks, snack, snacksEl } from "./core-ui.js";
 // of each one is shown. «Send a test» sends the test event and a test message to the whole line. Saves on every change.
 var alDlg = $("alertsdlg");
 var AL_DELAYS = [0, 30, 60, 120, 300, 600];
+var alEvAsk = false;
 var al = { cfg: { ha_events: false, notify_order: [] }, services: [], last: {}, waiting: 0, test: null, busy: false, trying: {} };
 function closeAlerts() {
   alCloseMenu();
@@ -162,6 +163,9 @@ function renderAlerts() {
     '<section class="al-card al-row"><div class="al-txt"><div class="al-lbl">' + esc(t("js.ha.alerts.events")) + '</div><div class="al-hint">' + esc(t("js.ha.alerts.events_hint")) +
     '</div></div><button type="button" class="rv-switch' + (al.cfg.ha_events ? " on" : "") + '" data-al="events" role="switch" aria-checked="' + !!al.cfg.ha_events +
     '" aria-label="' + esc(t("js.ha.alerts.events")) + '"></button></section>' +
+    // turning the events off stops the automations and blueprints that start from them: said first, the switch stays on until then
+    (alEvAsk ? '<div class="fl-ask" role="alert"><p>' + esc(t("js.ha.alerts.events_ask")) + '</p><div class="fl-ask-b"><button type="button" class="btn text rp" data-al="events-keep">' +
+      esc(t("js.flows.ask_keep")) + '</button><button type="button" class="btn filled rp" data-al="events-off">' + esc(t("js.flows.ask_off")) + "</button></div></div>" : "") +
     '<section class="al-card al-sec"><h3 class="al-what">' + esc(t("js.ha.alerts.notify")) + '</h3><p class="al-hint">' + esc(t("js.ha.alerts.order_hint")) + "</p>" + testLine() + alTable() + "</section>" +
     '<p class="al-hint al-watch">' + icon("bell-outline") + "<span>" + esc(t("js.ha.alerts.watch_hint")) + "</span></p></div>";
   alDlg.scrollTop = top;
@@ -206,7 +210,7 @@ function alTryOne(svc) {
 }
 // any scroll closes the menu (the page, or the table sideways on a phone: the menu would float away from its button), but not one inside the menu
 alDlg.addEventListener("scroll", function (e) { if (alMenu && !alMenu.contains(e.target)) alCloseMenu(); }, true);
-alDlg.addEventListener("close", function () { alPending = null; });
+alDlg.addEventListener("close", function () { alPending = null; alEvAsk = false; });
 alDlg.addEventListener("cancel", function (e) { if (alMenu) { e.preventDefault(); alCloseMenu(); } });       // Esc closes the menu first, then the page
 alDlg.addEventListener("click", function (e) {
   const wait = e.target.closest("[data-al-wait]");
@@ -215,7 +219,12 @@ alDlg.addEventListener("click", function (e) {
   if (dd) return alOpenMenu(dd);
   if (alMenu && !e.target.closest(".al-menu")) alCloseMenu();
   if (e.target.closest('[data-al="close"]')) return closeAlerts();
-  if (e.target.closest('[data-al="events"]')) return save({ ha_events: !al.cfg.ha_events });
+  if (e.target.closest('[data-al="events"]')) {
+    if (al.cfg.ha_events) { alEvAsk = !alEvAsk; return renderAlerts(); }
+    return save({ ha_events: true });
+  }
+  if (e.target.closest('[data-al="events-keep"]')) { alEvAsk = false; return renderAlerts(); }
+  if (e.target.closest('[data-al="events-off"]')) { alEvAsk = false; return save({ ha_events: false }); }
   const b = e.target.closest("[data-al-on], [data-al-up], [data-al-down], [data-al-try]");
   if (b && !b.disabled) {
     if (b.hasAttribute("data-al-on")) return alToggle(b.getAttribute("data-al-on"));

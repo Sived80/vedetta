@@ -6,7 +6,8 @@ import asyncio
 from fastapi import APIRouter, HTTPException, Request
 
 from ..scan import dhcp, mdns_listener
-from ..storage import blocklist, journal, newdevices
+from ..storage import blocklist, devices_config, ignored_cards, journal, newdevices
+from ..state import state
 from ..storage.history import history
 from .. import i18n
 from .bodies import json_dict
@@ -68,8 +69,19 @@ async def api_ignored_remove(item_id: str, request: Request):
     if not await asyncio.to_thread(blocklist.remove, item_id):
         raise HTTPException(404, i18n.t("ignored.error.not_found"))
     logger.info("Dispositivo ignorato ripristinato: %s", item_id)
+    await _restore_cards(item_id)
     journal.add("normal", "journal.unignored", icon="eye-off", name=item_id)
     return {"items": await asyncio.to_thread(blocklist.list_items)}
+
+
+async def _restore_cards(item_id: str) -> None:
+    """The cards ignored through the entry come back as they were, each read again at once; one whose address is taken now stays out (the device
+    comes back as a new device)."""
+    cards = await asyncio.to_thread(ignored_cards.take, item_id)
+    back = [c for c in cards if await asyncio.to_thread(devices_config.restore_card, c)]
+    if back:
+        logger.info("Schede ripristinate: %s", ", ".join(c["id"] for c in back))
+    await asyncio.gather(*(state.refresh_device(c["id"]) for c in back))
 
 
 def _forget_mac(mac: str) -> bool:
@@ -138,6 +150,7 @@ async def _forget_listed_item(item_id: str) -> str:
     if not item:
         raise HTTPException(404, i18n.t("ignored.error.not_found"))
     await asyncio.to_thread(blocklist.remove, item["id"])
+    await asyncio.to_thread(ignored_cards.take, item["id"])        # forgotten: the copy of its card goes too
     if item["kind"] == "mac":
         await asyncio.to_thread(_forget_mac, item["value"])
     elif item["kind"] == "ip" and mdns_listener.by_ip.pop(item["value"], None) is not None:

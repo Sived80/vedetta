@@ -34,6 +34,18 @@ assert [d["ip"] for d in dc.load_devices()][0] == "10.0.0.50" and dc.load_device
 dc.update_device(b["id"], "10.0.0.2")                            # a name that is the address itself follows the address
 assert dc.update_ip(b["id"], "10.0.0.60") == "10.0.0.2" and [d for d in dc.load_devices() if d["id"] == b["id"]][0]["name"] == "10.0.0.60"
 
+# saving the name the card already shows makes it the user's: an automatic name confirmed by hand is no longer replaced (03/12)
+(t,) = dc.add_devices([{"ip": "10.0.0.70"}])
+assert dc.update_auto_name(t["id"], "Tuya", "mdns") is True
+dc.update_device(t["id"], "Tuya")
+assert [d for d in dc.load_devices() if d["id"] == t["id"]][0]["name_source"] == "user", "the same name saved again is a choice"
+assert dc.update_auto_name(t["id"], "wlan0", "dhcp", force=True) is False, "a confirmed name stays"
+(u,) = dc.add_devices([{"ip": "10.0.0.71"}])
+dc.update_device(u["id"], "10.0.0.71")                          # the bare address saved is not a choice
+assert [d for d in dc.load_devices() if d["id"] == u["id"]][0].get("name_source") != "user"
+assert dc.update_auto_name(u["id"], "Plug", "mdns") is True
+assert dc.remove_device(t["id"]) and dc.remove_device(u["id"])
+
 # automatic names: a user's name is never replaced; a better source wins; the same name is not a change
 assert dc.update_auto_name(r["id"], "Phone", "mdns") is False, "the user named it"
 assert dc.update_auto_name(r["id"], "Phone", "mdns", force=True) is False, "not even when forced"

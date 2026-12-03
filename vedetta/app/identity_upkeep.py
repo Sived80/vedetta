@@ -324,6 +324,7 @@ class IdentityUpkeep:
         if not ok:
             return
         if not await self._keep_address(keep_id, address, old_ip):
+            await asyncio.to_thread(devices_config.restore_card, configs[drop_id])     # a merge that cannot finish leaves both cards as they were
             return
         await self._carry_over(keep_id, configs[keep_id], choices, newer_scan)
         await asyncio.to_thread(history.reassign_device, drop_id, keep_id)

@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "vedetta"))
 from app import identity_upkeep  # noqa: E402
 from app.identity_upkeep import IdentityUpkeep  # noqa: E402
+from app.storage import devices_config  # noqa: E402
 
 GOLDEN = Path(__file__).parent / "golden" / "identity_upkeep.json"
 N = 3200
@@ -59,7 +60,7 @@ WORLD: dict = {}
 
 
 class FakeConfig:
-    CHOICE_FIELDS = ("brand_user", "type_user", "family_user", "wol_ok", "ha_share", "focus", "focus_note", "watch", "mobile")
+    CHOICE_FIELDS = devices_config.CHOICE_FIELDS
 
     @staticmethod
     def choices_of(card):
@@ -68,6 +69,10 @@ class FakeConfig:
     @staticmethod
     def inherit_choices(device_id, choices):      # the scenarios have no choices made by hand: never called (the golden did not change)
         LOG.append(["inherit_choices", device_id, ser(choices)])
+
+    @staticmethod
+    def restore_card(card):
+        LOG.append(["restore_card", card.get("id")])
 
     @staticmethod
     def load_devices():
@@ -114,6 +119,15 @@ class FakeHistory:
 
 identity_upkeep.time = FakeTime
 identity_upkeep.devices_config = FakeConfig
+
+
+class FakeHA:              # the kind of a card: none known (the cards of the scenarios carry no type), not read from the data folder
+    config_map = staticmethod(lambda: {})
+    effective_type = staticmethod(lambda d, cfg=None: "generic")
+    effective_kind = staticmethod(lambda d, cfg=None, group=None: None)
+
+
+identity_upkeep.ha_data = FakeHA
 identity_upkeep.history = FakeHistory
 
 

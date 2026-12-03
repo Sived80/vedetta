@@ -189,6 +189,27 @@ def set_override(device_id: str, field: str, value: str | None) -> dict | None:
     return _edit_card(device_id, change)
 
 
+# The choices made by hand on a card: the overrides and the mobile choice (update_device).
+CHOICE_FIELDS = OVERRIDE_FIELDS + ("mobile",)
+
+
+def choices_of(card: dict) -> dict:
+    """The choices made by hand on a card (CHOICE_FIELDS)."""
+    return {k: v for k, v in card.items() if k in CHOICE_FIELDS}
+
+
+@_locked
+def inherit_choices(device_id: str, choices: dict) -> dict | None:
+    """The card takes the choices made by hand on another card of the same device (two cards of one phone merged), only those it has none of:
+    its own stay. The card, or None when nothing was missing or there is no such card."""
+    def change(d: dict):
+        missing = {k: v for k, v in choices.items() if k in CHOICE_FIELDS and k not in d}
+        if not missing:
+            return False
+        d.update(missing)
+    return _edit_card(device_id, change)
+
+
 @_locked
 def update_ip(device_id: str, new_ip: str) -> str | None:
     """Move the device to a new IP (same appliance that changed address).

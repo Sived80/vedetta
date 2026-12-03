@@ -271,7 +271,7 @@ class IdentityUpkeep:
         """A phone that changes IP and private MAC leaves an offline card and gets a new one. When exactly two mobile
         cards have the same distinctive name, at least one is online now and they were never online together for
         long, their MACs differ only as private MACs do and nothing says they are two kinds of device, they are the same device: the older card (it keeps the choices made by hand and the history) takes the
-        address of the one that answers, the other disappears and its history goes with it. Nothing is done if it is
+        address of the one that answers and its history, the other disappears; the choices made by hand on it that the older card lacks move too. Nothing is done if it is
         not clear (three cards, same name online together)."""
         groups = self._phone_groups()
         now = time.time()
@@ -302,6 +302,13 @@ class IdentityUpkeep:
         self.emit_alert(f"{label}: schede unite (stesso telefono) {drop_id} -> {keep_id}", "alert.duplicate_merged",
                         label=label, old=old_ip if address != old_ip else new_ip, new=address)
 
+    async def _carry_over(self, keep_id: str, keep_config: dict, choices: dict, newer_scan: dict) -> None:
+        """What the card that goes leaves to the kept one: the choices made by hand it lacks, and its scan when it is newer."""
+        if choices:
+            await asyncio.to_thread(devices_config.inherit_choices, keep_id, choices)
+        if self._scan_is_newer(newer_scan, keep_config):
+            await asyncio.to_thread(devices_config.update_scan_info, keep_id, newer_scan)
+
     async def _merge_cards(self, keep: dict, drop: dict, now: float) -> None:
         keep_id, drop_id = keep["id"], drop["id"]
         old_ip, new_ip = keep["ip"], drop["ip"]
@@ -311,13 +318,14 @@ class IdentityUpkeep:
         if keep_id not in configs or drop_id not in configs:
             return
         newer_scan = (configs[drop_id].get("scan_info") or {})
+        # the choices made by hand on the card that goes (shared with Home Assistant, the bell...) would go with it: the kept card takes those it lacks
+        choices = devices_config.choices_of(configs[drop_id])
         ok = await asyncio.to_thread(devices_config.remove_device, drop_id)
         if not ok:
             return
         if not await self._keep_address(keep_id, address, old_ip):
             return
-        if self._scan_is_newer(newer_scan, configs[keep_id]):
-            await asyncio.to_thread(devices_config.update_scan_info, keep_id, newer_scan)
+        await self._carry_over(keep_id, configs[keep_id], choices, newer_scan)
         await asyncio.to_thread(history.reassign_device, drop_id, keep_id)
         self._move_last_mac(drop_id, keep_id)
         linkview.release(keep_id)            # the kept card's link was the other private MAC: released, deleted by the one writer

@@ -240,6 +240,7 @@
   "js.ha.rename.mobile_hint": "Mobile devices are counted separately and don't trigger offline notices.",
   "js.ha.ignore.title": "Ignore {name}?",
   "js.ha.ignore.shared": "It is shared with Home Assistant: its entities disappear there too, and the automations that use them stop working.",
+  "js.ha.ignore.text_passive": "The device is taken off the dashboard. You can add it again from Networks seen by Home Assistant.",
   "js.ha.ignore.text": "The device is removed from the dashboard and added to the ignored devices. You can restore it from Networks → Ignored devices.",
   "js.ha.badge.all": "All",
   "js.ha.toast.open_blocked": "Your browser blocked opening the page. The link was copied.",

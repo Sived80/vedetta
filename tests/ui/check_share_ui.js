@@ -29,6 +29,7 @@ function openPage(mqtt, failSave) {
   const errors = [], posts = [];
   const local = JSON.parse(JSON.stringify(data));          // each page has its own copy: a click that saves would change the data of the next page
   for (const d of local.devices.devices) if (d.id === "d2") d.ha_share = false;
+  for (const d of local.devices.devices) if (d.id === "d3") d.passive = true;      // a card only Home Assistant sees
   const vc = new VirtualConsole();
   vc.on("jsdomError", (e) => errors.push("jsdomError: " + ((e.detail && e.detail.stack) || e.message)));
   vc.on("error", (e) => errors.push("console.error: " + e));
@@ -115,6 +116,19 @@ function openPage(mqtt, failSave) {
   await wait(200);
   const ignoreText = on.dom.window.document.querySelector("#more .confirm p");
   check(!!ignoreText && ignoreText.textContent.includes(words["js.ha.ignore.shared"]), "ignorare una card condivisa dice che sparisce anche da Home Assistant");
+  // a card only Home Assistant sees is not put among the ignored devices: the text says where it comes back from
+  on.dom.window.document.querySelector('#more [data-act="back"]').click();
+  await wait(100);
+  on.dom.window.document.querySelector('#more [data-act="close"]').click();
+  await wait(100);
+  on.dom.window.document.querySelector('.tile[data-id="d3"]').click();
+  await wait(400);
+  on.dom.window.document.querySelector('#more [data-act="card-menu"]').click();
+  await wait(100);
+  on.dom.window.document.querySelector('#more [data-act="ignore"]').click();
+  await wait(200);
+  const passiveText = on.dom.window.document.querySelector("#more .confirm p");
+  check(!!passiveText && passiveText.textContent === words["js.ha.ignore.text_passive"], "una card vista solo da Home Assistant: l'avviso dice da dove si riaggiunge, non «Dispositivi ignorati»");
   on.dom.window.close();
 
   // --- the save fails: the error is told, and the success message is NOT shown as well

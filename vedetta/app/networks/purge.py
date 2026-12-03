@@ -59,6 +59,7 @@ def run(network: Network) -> list:
     passive_store.forget_many(adopted)
     blocklist.remove_many(ignored)
     ignored_cards.forget_many(ignored)
+    ignored_cards.forget_where(lambda copy: registry.holds(network, copy.get("ip") or ""))     # also cards ignored by name
     _history(network, ids, True, () if written else (newdevices.BASELINE_KEY,))
     if written:
         network_store.remove(network.id)

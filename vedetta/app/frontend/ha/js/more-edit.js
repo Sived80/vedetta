@@ -174,7 +174,8 @@ export function renderUnshare(d) {
 }
 export function renderIgnore(d) {
   // a card shared with Home Assistant leaves it too: its automations must not stop working by surprise
-  const text = t("js.ha.ignore.text") + (d.ha_share ? " " + t("js.ha.ignore.shared") : "");
+  // a card only Home Assistant sees is only taken off the page (passive_routes): it is added again from Networks seen by Home Assistant
+  const text = d.passive ? t("js.ha.ignore.text_passive") : t("js.ha.ignore.text") + (d.ha_share ? " " + t("js.ha.ignore.shared") : "");
   dlg.innerHTML = '<div class="mi">' + miHeader(null, t("js.ha.ignore.title", { name: d.name }), true) +
     '<div class="mi-body"><div class="confirm"><span class="confirm-ic">' + icon("eye-off") + "</span><p>" + esc(text) + "</p></div></div>" +
     '<div class="mi-actions"><button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + "</button>" +

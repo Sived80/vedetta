@@ -240,6 +240,7 @@
   "js.ha.rename.mobile_hint": "I dispositivi mobili sono contati a parte e non generano avvisi quando vanno offline.",
   "js.ha.ignore.title": "Ignorare {name}?",
   "js.ha.ignore.shared": "È condiviso con Home Assistant: anche lì le sue entità spariscono, e le automazioni che le usano smettono di funzionare.",
+  "js.ha.ignore.text_passive": "Il dispositivo viene tolto dalla dashboard. Puoi aggiungerlo di nuovo da Reti viste da Home Assistant.",
   "js.ha.ignore.text": "Il dispositivo viene tolto dalla dashboard e aggiunto ai dispositivi ignorati. Puoi ripristinarlo da Reti → Dispositivi ignorati.",
   "js.ha.badge.all": "Tutti",
   "js.ha.toast.open_blocked": "Il browser ha bloccato l'apertura della pagina. Il link e' stato copiato.",

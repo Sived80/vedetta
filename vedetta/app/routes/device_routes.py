@@ -303,7 +303,7 @@ async def api_device_delete(device_id: str, ignore: bool = False):
 
 async def _remember_ignored(device_id: str) -> None:
     """Before deleting it: what we know about the device is needed to recognize it later."""
-    known = state.devices.get(device_id) or {}
+    known = state.devices.get(device_id) or next((d for d in devices_config.load_devices() if d["id"] == device_id), None) or {}   # not read yet (a restart)
     name = None if known.get("name") == known.get("ip") else known.get("name")
     mac = known.get("mac") or state._last_mac.get(device_id)
     if known.get("ip"):

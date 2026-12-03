@@ -101,8 +101,55 @@ assert "Scrivania Ufficio" in ignored_cards.PATH.read_text(encoding="utf-8"), "a
 ignored_cards.forget_many([item])
 assert "Scrivania Ufficio" not in ignored_cards.PATH.read_text(encoding="utf-8"), "forget_many: the copy goes"
 
-# never exported
+# a card the state does not know yet (right after a restart) is ignored all the same, with its copy
+fresh = card("10.0.0.14", "AA:BB:CC:00:00:14", "Lettore Cantina")
+state.devices.pop(fresh)
+item = ignore(fresh)
+assert blocklist.matches(mac=None, ip="10.0.0.14", name="Lettore Cantina"), "in the ignored list"
+assert c.delete(f"/api/ignored/{item}").status_code == 200 and fresh in cards(), "and restored as it was"
+
+# two restores at once (the panel finishes every pending row when it is left): the second copy must not be lost on the way
+one = card("10.0.0.11", "AA:BB:CC:00:00:11", "Stampante Sala")
+two = card("10.0.0.12", "AA:BB:CC:00:00:12", "Tablet Cucina")
+item_one, item_two = ignore(one), ignore(two)
+blocklist.remove(item_one)
+blocklist.remove(item_two)                 # both entries are gone before either copy is taken
+assert [c["id"] for c in ignored_cards.take(item_one)] == [one], "the first copy"
+assert [c["id"] for c in ignored_cards.take(item_two)] == [two], "the second copy is still there"
+
+# a restore answers at once and is not undone by a check that fails afterwards
+three = card("10.0.0.13", "AA:BB:CC:00:00:13", "Sensore Garage")
+item = ignore(three)
+
+
+async def failing_refresh(device_id, force=False):
+    raise RuntimeError("the check failed")
+
+
+state.refresh_device = failing_refresh
+r = c.delete(f"/api/ignored/{item}")
+assert r.status_code == 200 and three in cards(), ("restored, and said so", r.status_code)
+state.refresh_device = fake_refresh
+
+# deleting a network drops the copies of its cards, also of a card ignored by name (a phone with a private MAC)
+ignored_cards.keep("byname", {"id": "scan-10-0-5-20", "ip": "10.0.5.20", "name": "Telefono Ospite"})
+ignored_cards.keep("byname", {"id": "scan-10-0-0-21", "ip": "10.0.0.21", "name": "Telefono Casa"})
+ignored_cards.forget_where(lambda copy: copy.get("ip", "").startswith("10.0.5."))
+text = ignored_cards.PATH.read_text(encoding="utf-8")
+assert "Telefono Ospite" not in text and "Telefono Casa" in text, "only the copies inside the network go"
+
+# a damaged file of copies does not break a restore
+ignored_cards.PATH.write_text('{"broken": 5}', encoding="utf-8")
+assert ignored_cards.take("broken") == [], "a damaged entry gives nothing back"
+
+# never exported, nor its temporary file, nor counted in the size of an export
 f = tmp / "ignored_cards.json"
 f.write_text("{}", encoding="utf-8")
+part = tmp / ".ignored-cards-k3j2.tmp"
+part.write_text("{}", encoding="utf-8")
 assert export_zip._skip_data_file(f) and export_gather._is_skipped_data_file(f), "the copies of the ignored cards are not exported"
+assert export_zip._skip_data_file(part) and export_gather._is_skipped_data_file(part), "nor the file being written"
+from app.export import export_estimate  # noqa: E402
+f.write_text("x" * 5000, encoding="utf-8")
+assert export_estimate._settings_files_size(tmp) < 5000, "the copies do not count in the size of an export"
 print("ALL OK")

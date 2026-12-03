@@ -240,6 +240,7 @@
   "js.ha.rename.mobile_hint": "Mobile Geräte werden getrennt gezählt und lösen keine Offline-Meldungen aus.",
   "js.ha.ignore.title": "{name} ignorieren?",
   "js.ha.ignore.shared": "Es ist mit Home Assistant geteilt: Auch dort verschwinden seine Entitäten, und Automationen, die sie nutzen, funktionieren nicht mehr.",
+  "js.ha.ignore.text_passive": "Das Gerät wird aus dem Dashboard entfernt. Du kannst es unter Von Home Assistant gesehene Netzwerke wieder hinzufügen.",
   "js.ha.ignore.text": "Das Gerät wird aus dem Dashboard entfernt und zu den ignorierten Geräten hinzugefügt. Du kannst es unter Netzwerke → Ignorierte Geräte wiederherstellen.",
   "js.ha.badge.all": "Alle",
   "js.ha.toast.open_blocked": "Dein Browser hat das Öffnen der Seite blockiert. Der Link wurde kopiert.",

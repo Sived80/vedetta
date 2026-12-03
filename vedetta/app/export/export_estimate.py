@@ -2,7 +2,7 @@
 """export_estimate: moved out of export_engine.py (see tools/split_module.py)."""
 from pathlib import Path
 from datetime import datetime, timedelta
-from ..storage import devices_config
+from ..storage import devices_config, ignored_cards
 from ..ha import ha_tz
 import json
 from .. import paths
@@ -217,7 +217,8 @@ def _settings_files_size(data_dir) -> int:
     """The size of the settings files (.json and .yaml, not the database) of the data folder."""
     if not data_dir.exists():
         return 0
-    return sum(f.stat().st_size for f in data_dir.iterdir() if f.is_file() and f.suffix in (".json", ".yaml") and not f.name.startswith("vedetta.db"))
+    return sum(f.stat().st_size for f in data_dir.iterdir()
+               if f.is_file() and f.suffix in (".json", ".yaml") and not f.name.startswith("vedetta.db") and f.name != ignored_cards.PATH.name)     # the copies are not exported
 
 
 def _cache_estimate_result(daily, base, key) -> dict:

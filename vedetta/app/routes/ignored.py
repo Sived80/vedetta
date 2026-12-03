@@ -66,22 +66,40 @@ async def api_ignored_hosts(request: Request):
 @router.delete("/api/ignored/{item_id}")
 async def api_ignored_remove(item_id: str, request: Request):
     i18n.use_request(request)
+    cards = await asyncio.to_thread(ignored_cards.take, item_id)         # before the entry goes: a copy never waits without its entry
     if not await asyncio.to_thread(blocklist.remove, item_id):
+        for card in cards:
+            await asyncio.to_thread(ignored_cards.keep, item_id, card)
         raise HTTPException(404, i18n.t("ignored.error.not_found"))
     logger.info("Dispositivo ignorato ripristinato: %s", item_id)
-    await _restore_cards(item_id)
+    await _restore_cards(cards)
     journal.add("normal", "journal.unignored", icon="eye-off", name=item_id)
     return {"items": await asyncio.to_thread(blocklist.list_items)}
 
 
-async def _restore_cards(item_id: str) -> None:
-    """The cards ignored through the entry come back as they were, each read again at once; one whose address is taken now stays out (the device
-    comes back as a new device)."""
-    cards = await asyncio.to_thread(ignored_cards.take, item_id)
+async def _restore_cards(cards: list[dict]) -> None:
+    """The cards ignored through the entry come back as they were, each read again behind the answer (a check takes seconds, and one that fails
+    does not undo the restore); one whose address is taken now stays out (the device comes back as a new device)."""
     back = [c for c in cards if await asyncio.to_thread(devices_config.restore_card, c)]
     if back:
         logger.info("Schede ripristinate: %s", ", ".join(c["id"] for c in back))
-    await asyncio.gather(*(state.refresh_device(c["id"]) for c in back))
+    for card in back:
+        _bg(state.refresh_device(card["id"]))
+
+
+_bg_tasks: set = set()
+
+
+def _bg(coro) -> None:
+    """Runs a coroutine behind the answer, keeping it alive and logging its failure."""
+    task = asyncio.create_task(coro)
+    _bg_tasks.add(task)
+
+    def done(t):
+        _bg_tasks.discard(t)
+        if not t.cancelled() and t.exception():
+            logger.error("Lettura della scheda ripristinata non riuscita: %s", t.exception())
+    task.add_done_callback(done)
 
 
 def _forget_mac(mac: str) -> bool:
@@ -149,8 +167,8 @@ async def _forget_listed_item(item_id: str) -> str:
     item = next((i for i in await asyncio.to_thread(blocklist.list_items) if i["id"] == item_id), None)
     if not item:
         raise HTTPException(404, i18n.t("ignored.error.not_found"))
-    await asyncio.to_thread(blocklist.remove, item["id"])
     await asyncio.to_thread(ignored_cards.take, item["id"])        # forgotten: the copy of its card goes too
+    await asyncio.to_thread(blocklist.remove, item["id"])
     if item["kind"] == "mac":
         await asyncio.to_thread(_forget_mac, item["value"])
     elif item["kind"] == "ip" and mdns_listener.by_ip.pop(item["value"], None) is not None:

@@ -240,6 +240,7 @@
   "js.ha.rename.mobile_hint": "Les appareils mobiles sont comptés à part et ne déclenchent pas d'avis de passage hors ligne.",
   "js.ha.ignore.title": "Ignorer {name} ?",
   "js.ha.ignore.shared": "Il est partagé avec Home Assistant : ses entités y disparaissent aussi, et les automatisations qui les utilisent ne fonctionnent plus.",
+  "js.ha.ignore.text_passive": "L'appareil est retiré du tableau de bord. Vous pouvez l'ajouter de nouveau depuis Réseaux vus par Home Assistant.",
   "js.ha.ignore.text": "L'appareil est retiré du tableau de bord et ajouté aux appareils ignorés. Vous pouvez le restaurer depuis Réseaux → Appareils ignorés.",
   "js.ha.badge.all": "Tous",
   "js.ha.toast.open_blocked": "Votre navigateur a bloqué l'ouverture de la page. Le lien a été copié.",

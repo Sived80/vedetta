@@ -14,7 +14,7 @@ from itertools import chain
 from pathlib import Path
 
 from . import anonymize, export_db, export_names
-from ..storage import journal, network_store, passive_store, settings
+from ..storage import ignored_cards, journal, network_store, passive_store, settings
 from ..scan import dhcp, mdns_listener
 from ..recognition import evidence, roles
 from ..ha import ha_registry, ha_tz, mqtt_ha
@@ -325,7 +325,12 @@ def _put_data_files(z: _Zip, data_dir: Path) -> None:
 
 def _skip_data_file(f: Path) -> bool:
     """Not a file to export: directories, the database, the mapping, anything whose name hints at credentials."""
-    return not f.is_file() or f.name.startswith("vedetta.db") or f.name == MAPPING_FILE or f.name in KEPT_OUT or login_file(f.name) or any(w in f.name.lower() for w in SKIP_WORDS)
+    return not f.is_file() or f.name.startswith("vedetta.db") or f.name == MAPPING_FILE or kept_out(f.name) or login_file(f.name) or any(w in f.name.lower() for w in SKIP_WORDS)
+
+
+def kept_out(name: str) -> bool:
+    """A file never exported (KEPT_OUT), or the temporary file of its write."""
+    return name in KEPT_OUT or name.startswith(ignored_cards.TEMP_PREFIX)
 
 
 def login_file(name: str) -> bool:

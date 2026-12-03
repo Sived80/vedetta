@@ -248,6 +248,7 @@
   "js.ha.rename.mobile_hint": "Mobilní zařízení se počítají odděleně a nespouštějí upozornění na odpojení.",
   "js.ha.ignore.title": "Ignorovat {name}?",
   "js.ha.ignore.shared": "Je sdílené s Home Assistantem: i tam jeho entity zmizí a automatizace, které je používají, přestanou fungovat.",
+  "js.ha.ignore.text_passive": "Zařízení bude odstraněno z hlavního panelu. Znovu ho můžete přidat v nabídce Sítě viditelné pro Home Assistant.",
   "js.ha.ignore.text": "Zařízení bude odstraněno z hlavního panelu a přidáno mezi ignorovaná zařízení. Obnovit jej můžete v nabídce Sítě → Ignorovaná zařízení.",
   "js.ha.badge.all": "Vše",
   "js.ha.toast.open_blocked": "Váš prohlížeč zablokoval otevření stránky. Odkaz byl zkopírován.",

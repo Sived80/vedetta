@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.3 · Approdo
+A card stays with its device.
+
+- **A card follows the MAC of its device, not its address:** with short DHCP leases, the device that gets an address no longer takes the card of the one that had it, and a card follows its device to its new address (#97).
+- **Two cards with one name are one phone only when their MACs are private:** a tablet and a phone, or a phone and a bike computer, stay two devices and keep their cards (#97).
+- **"This is a new device" brings the card back at once**, no longer after ten minutes (#97).
+- uvicorn 0.55.0, httpx 0.29.0.
+
+**Thank you** to Ekomak for the clear report and the export.
+
 ## 1.1.2 · Approdo
 Fixes from your reports.
 

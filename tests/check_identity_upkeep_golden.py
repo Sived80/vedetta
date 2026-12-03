@@ -59,6 +59,16 @@ WORLD: dict = {}
 
 
 class FakeConfig:
+    CHOICE_FIELDS = ("brand_user", "type_user", "family_user", "wol_ok", "ha_share", "focus", "focus_note", "watch", "mobile")
+
+    @staticmethod
+    def choices_of(card):
+        return {k: v for k, v in card.items() if k in FakeConfig.CHOICE_FIELDS}
+
+    @staticmethod
+    def inherit_choices(device_id, choices):      # the scenarios have no choices made by hand: never called (the golden did not change)
+        LOG.append(["inherit_choices", device_id, ser(choices)])
+
     @staticmethod
     def load_devices():
         LOG.append(["load_devices"])

@@ -18,7 +18,9 @@ export function renderRename(d) {
     ["auto", "yes", "no"].map(function (m) {
       return '<button type="button" role="radio" class="rp" data-mode="' + m + '" aria-checked="' + (m === mode) + '" aria-pressed="' + (m === mode) + '">' + esc(t("js.ha.rename.mode_" + m)) + "</button>";
     }).join("") + '</div><div class="field-hint">' + esc(t("js.ha.rename.mobile_hint")) + "</div></div>") +
-    '<div class="mi-actions"><button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + '</button>' +
+    // A name chosen by hand (also by saving this window only for "Mobile device") can go back to the automatic one (#100).
+    '<div class="mi-actions">' + (!d.passive && d.name_source === "user" ? '<button type="button" class="btn text rp rn-auto" data-act="rename-auto">' +
+    esc(t("js.ha.rename.auto_name")) + "</button>" : "") + '<button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + '</button>' +
     '<button type="submit" class="btn filled rp">' + esc(t("js.ha.save")) + "</button></div></form></div>";
   const input = $("rn-name");
   if (input) { input.focus(); input.select(); }
@@ -163,9 +165,18 @@ export function renderDeep(d) {
     '<div class="mi-actions"><button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + "</button>" +
     '<button type="button" class="btn filled rp" data-act="deep-confirm">' + esc(t("js.ha.deep.start")) + "</button></div></div>";
 }
+// Removing a shared card from Home Assistant takes its entities away there: the automations and dashboards that use them stop working. Asked first.
+export function renderUnshare(d) {
+  dlg.innerHTML = '<div class="mi">' + miHeader(null, t("js.ha.share.remove_title", { name: d.name }), true) +
+    '<div class="mi-body"><div class="confirm"><span class="confirm-ic">' + icon("home-assistant") + "</span><p>" + esc(t("js.ha.share.remove_text")) + "</p></div></div>" +
+    '<div class="mi-actions"><button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + "</button>" +
+    '<button type="button" class="btn filled danger rp" data-act="unshare-confirm">' + esc(t("js.ha.share.remove")) + "</button></div></div>";
+}
 export function renderIgnore(d) {
+  // a card shared with Home Assistant leaves it too: its automations must not stop working by surprise
+  const text = t("js.ha.ignore.text") + (d.ha_share ? " " + t("js.ha.ignore.shared") : "");
   dlg.innerHTML = '<div class="mi">' + miHeader(null, t("js.ha.ignore.title", { name: d.name }), true) +
-    '<div class="mi-body"><div class="confirm"><span class="confirm-ic">' + icon("eye-off") + "</span><p>" + esc(t("js.ha.ignore.text")) + "</p></div></div>" +
+    '<div class="mi-body"><div class="confirm"><span class="confirm-ic">' + icon("eye-off") + "</span><p>" + esc(text) + "</p></div></div>" +
     '<div class="mi-actions"><button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + "</button>" +
     '<button type="button" class="btn filled danger rp" data-act="ignore-confirm">' + esc(t("js.ha.act.ignore")) + "</button></div></div>";
 }
@@ -307,8 +318,16 @@ dlg.addEventListener("click", function (e) {
       S.mi.view = "main"; closeMore(); break;
     case "wake": if (d) wakeDevice(d.id); break;
     case "relink": if (d) relinkDevice(d.id, act); break;
+    case "rename-auto": if (d) renameAuto(d, act); break;
     case "watch": if (d) { const watch = !d.watch; saveOverride(d, { watch: watch }, true).then(function (saved) { if (saved) watchSaid(watch); }); } break;
-    case "share": if (d) { const share = !d.ha_share; saveOverride(d, { ha_share: share }, true).then(function (saved) { if (saved) snack(t(share ? "js.ha.share.added" : "js.ha.share.removed"), { kind: "success" }); }); } break;
+    case "share":
+      if (d && d.ha_share) { S.mi.view = "unshare"; renderMore(); break; }
+      if (d) saveOverride(d, { ha_share: true }, true).then(function (saved) { if (saved) snack(t("js.ha.share.added"), { kind: "success" }); });
+      break;
+    case "unshare-confirm":
+      S.mi.view = "main";
+      if (d) saveOverride(d, { ha_share: false }, true).then(function (saved) { renderMore(); if (saved) snack(t("js.ha.share.removed"), { kind: "success" }); });
+      break;
     case "ignore-confirm": if (d) ignoreDevice(d, act); break;
   }
 });
@@ -356,6 +375,21 @@ dlg.addEventListener("submit", function (e) {
     snack(err.message && err.message.indexOf("HTTP") !== 0 ? err.message : t("js.ha.toast.save_failed"), { kind: "error" });
   });
 });
+// The address saved as the name gives the card back to the automatic names (devices_config.update_device); the mobile choice stays.
+function renameAuto(d, btn) {
+  btn.disabled = true;
+  const body = { name: d.ip };
+  if (d.mobile_mode === "yes") body.mobile = true;
+  else if (d.mobile_mode === "no") body.mobile = false;
+  api("/api/devices/" + encodeURIComponent(d.id) + "/rename", { method: "POST", json: body }).then(function () {
+    snack(t("js.ha.rename.auto_done"), { kind: "success" });
+    S.mi.view = "main";
+    renderMore();
+  }).catch(function (err) {
+    btn.disabled = false;
+    snack(err.message && err.message.indexOf("HTTP") !== 0 ? err.message : t("js.ha.toast.save_failed"), { kind: "error" });
+  });
+}
 function ignoreDevice(d, btn) {
   btn.disabled = true;
   api("/api/devices/" + encodeURIComponent(d.id) + "?ignore=true", { method: "DELETE" }).then(function () {

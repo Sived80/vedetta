@@ -151,6 +151,49 @@ const click = (el) => el.dispatchEvent(new dom.window.MouseEvent("click", { bubb
   const resetDeep = qa('.fl-sw[data-p="deep"]').filter((x) => x.checked).map((x) => x.dataset.step).sort();
   check(resetDeep.length === payload.flows.deep.steps.length + payload.steps.filter((x) => x.locked_in.includes("deep") && !payload.flows.deep.steps.includes(x.id)).length, "e lo schermo mostra i predefiniti");
 
+  // "Home Assistant data" off in the last search that uses it: the switch stays on until the user confirms, and says what is lost (the names stay)
+  const haSw = (p) => qa('.fl-sw[data-p="' + p + '"]').find((i) => i.dataset.step === "ha_registry");
+  click(q('[data-fl="reset"]'));
+  await wait(150);
+  click(q('[data-fl-tab="associative"]'));
+  qa(".fl-grp-h").forEach((g) => { if (g.getAttribute("aria-expanded") !== "true") click(g); });
+  let hs = haSw("associative");
+  hs.checked = false; hs.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  await wait(120);
+  check(!q(".fl-ask"), "spenta in una ricerca sola (la approfondita la usa ancora): nessun avviso");
+  check(serverFlows && !serverFlows.associative.includes("ha_registry"), "e si salva subito");
+  click(q('[data-fl-tab="deep"]'));
+  qa(".fl-grp-h").forEach((g) => { if (g.getAttribute("aria-expanded") !== "true") click(g); });
+  const savedBefore = posts.length;
+  hs = haSw("deep");
+  hs.checked = false; hs.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  await wait(120);
+  const ask = q(".fl-ask");
+  check(!!ask && ask.getAttribute("role") === "alert", "spenta nell'ultima ricerca che la usa: compare l'avviso");
+  check(haSw("deep").checked, "l'interruttore resta acceso finche' l'utente non conferma");
+  check(posts.length === savedBefore, "e niente viene salvato");
+  check(!!ask && ask.querySelector("p").textContent.length > 60 && !/js\.flows/.test(ask.textContent) && ask.querySelectorAll("button").length === 2, "l'avviso spiega cosa succede e ha due bottoni");
+  click(q('[data-fl="ask-keep"]'));
+  await wait(100);
+  check(!q(".fl-ask") && haSw("deep").checked && posts.length === savedBefore, "Lascia acceso: l'avviso sparisce, la funzione resta accesa, niente salvato");
+  hs = haSw("deep");
+  hs.checked = false; hs.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  await wait(100);
+  click(q('[data-fl="ask-off"]'));
+  await wait(150);
+  check(!q(".fl-ask") && !haSw("deep").checked, "Spegni: la funzione si spegne");
+  check(serverFlows && !serverFlows.deep.includes("ha_registry") && !serverFlows.associative.includes("ha_registry"), "e si salva spenta");
+  hs = haSw("deep");
+  hs.checked = true; hs.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  await wait(120);
+  check(!q(".fl-ask") && serverFlows.deep.includes("ha_registry"), "riaccenderla non chiede niente");
+  hs = haSw("deep");
+  hs.checked = false; hs.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  await wait(60);
+  click(q('[data-fl-tab="initial"]'));
+  click(q('[data-fl-tab="deep"]'));
+  check(!q(".fl-ask") && haSw("deep").checked, "cambiare scheda chiude l'avviso senza spegnere");
+
   // arrow keys move between the tabs
   q('[data-fl-tab="deep"]').dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
   check(q('[role="tab"][aria-selected="true"]').dataset.flTab === "initial", "freccia destra: dall'ultima alla prima");

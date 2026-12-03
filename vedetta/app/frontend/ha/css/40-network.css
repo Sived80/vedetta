@@ -385,6 +385,11 @@
   .fl-sw:checked::after { transform: translateX(18px); background: var(--primary-color); border-color: var(--primary-color); }
   .fl-sw:disabled { opacity: 0.5; }
   .fl-sw:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 4px; }
+  /* What switching a function off costs, asked before it happens (flows.js FL_ASK). */
+  .fl-ask { margin: 0 0 8px; padding: 12px; border-radius: 10px; display: grid; gap: 8px; font-size: 13px;
+    background: color-mix(in srgb, var(--warning-color, #ff9800) 12%, transparent); }
+  .fl-ask p { margin: 0; }
+  .fl-ask-b { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 
   /* Risk levels of the search methods: green non-invasive, orange invasive, red risky. */
   .risk { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; font-size: 12px; line-height: 18px;

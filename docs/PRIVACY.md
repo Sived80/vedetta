@@ -39,6 +39,8 @@ Then you choose **which days** to include: tap the first and the last day on the
 
 For *For me* there is no masking and no check: only the fields that look like a credential (a password, a token, a key) are still replaced, so a file handed over by mistake does not carry them.
 
+Neither export holds the copies of the cards you ignored (kept only so that *Restore* gives them back as they were): they are deleted when you restore or forget the device, or delete its network.
+
 **Flag the device you are reporting.** Open the device sheet and press *Flag this device*, optionally with a short note ("turns on by itself at 3 am"). The export then has a section with that device's card, the reasons behind its name, brand and type, its last 14 days of history and your note, so the report says where to look. Up to 5 devices. The note is masked like the rest (a word that belongs to a device name is replaced too), but **do not write personal data in it**.
 
 How it is encrypted: the file is sealed with the public key in [`vedetta/app/data/report_key.pub`](../vedetta/app/data/report_key.pub) (fingerprint `84ba-bfcc-4706-163d`), and only the private key, which never leaves the author’s computer, can open it. The table that says which placeholder is which device stays in your own `/data`. If the encryption is not available in your version, Vedetta tells you and exports nothing: it never falls back to a plain file by mistake. The author opens the file with [`tools/open_report.py`](../tools/open_report.py).

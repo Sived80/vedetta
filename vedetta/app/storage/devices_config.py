@@ -153,8 +153,12 @@ def update_device(device_id: str, new_name: str, new_port: int | None = None, mo
     based only on keywords in the name, which is lost as soon as the device has
     a generic name/IP instead of one with "iPhone"/"Pixel"/etc.)."""
     def change(d: dict) -> None:
-        if new_name != d.get("name"):
-            d["name_source"] = "user"  # chosen by hand: scans no longer touch it
+        # chosen by hand: scans no longer touch it. Saving the name the card already shows counts too (the user confirmed an automatic
+        # name, from Home Assistant or the network): left automatic, the next check could replace it. Only the bare address is not a choice.
+        if new_name != d.get("ip"):
+            d["name_source"] = "user"
+        else:
+            d.pop("name_source", None)   # back to the address: the next check may name it again
         d["name"] = new_name
         if new_port is not None:
             d["port"] = new_port

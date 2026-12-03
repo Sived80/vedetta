@@ -75,6 +75,7 @@
   "js.flows.ask_ha_registry": "Ohne die Daten von Home Assistant bleiben die schon übernommenen Namen, aber neue Geräte bekommen Name, Modell und Bereich nicht mehr von Home Assistant, und eine Umbenennung dort kommt nicht mehr bei Vedetta an.",
   "js.flows.ask_off": "Ausschalten",
   "js.flows.ask_keep": "Eingeschaltet lassen",
+  "js.flows.ask_reset": "Alle Einstellungen der drei Suchen kehren zum Anfang zurück: Funktionen, die du ausgeschaltet hast, gehen wieder an, auch die invasiven und riskanten.",
   "js.flows.reset": "Standard wiederherstellen",
   "js.flows.short_initial": "Erstsuche",
   "js.flows.short_associative": "Zuordnend",

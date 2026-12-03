@@ -25,7 +25,7 @@ const payload = JSON.parse(fs.readFileSync(path.join(__dirname, "flows_payload_"
 delete payload.ui;
 
 const errors = [];
-let serverFlows = null, inflight = 0, maxInflight = 0;
+let serverFlows = null, inflight = 0, maxInflight = 0, resets = 0;
 const posts = [];
 const vc = new VirtualConsole();
 vc.on("jsdomError", (e) => errors.push("jsdomError: " + ((e.detail && e.detail.stack) || e.message)));
@@ -43,6 +43,7 @@ const dom = new JSDOM(html, {
       if (url.startsWith("/api/flows")) {
         if (opts && opts.method === "POST") {
           if (url.startsWith("/api/flows/reset")) {
+            resets++;
             inflight++; maxInflight = Math.max(maxInflight, inflight);
             return new Promise((res) => setTimeout(() => {
               inflight--; serverFlows = { initial: payload.flows.initial.steps.slice(), associative: payload.flows.associative.steps.slice(), deep: payload.flows.deep.steps.slice() };
@@ -73,6 +74,12 @@ const dom = new JSDOM(html, {
 const doc = dom.window.document;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
+// "Reset to defaults", confirmed when the page asks (the choices differ from the defaults)
+function resetNow() {
+  click(q('[data-fl="reset"]'));
+  const go = q('[data-fl="reset-go"]');
+  if (go) click(go);
+}
 function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; console.log("FAILED:", msg); } }
 const dlg = () => doc.getElementById("flows");
 const q = (s) => dlg().querySelector(s);
@@ -143,7 +150,7 @@ const click = (el) => el.dispatchEvent(new dom.window.MouseEvent("click", { bubb
   for (let k = 0; k < 12; k++) {
     const sw1 = qa('.fl-sw[data-p="deep"]:not(:disabled)')[k % 3];
     sw1.checked = !sw1.checked; sw1.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
-    click(q('[data-fl="reset"]'));
+    resetNow();
     await wait(200);
     if (JSON.stringify(serverFlows.deep.slice().sort()) !== want) stale++;
   }
@@ -153,7 +160,7 @@ const click = (el) => el.dispatchEvent(new dom.window.MouseEvent("click", { bubb
 
   // "Home Assistant data" off in the last search that uses it: the switch stays on until the user confirms, and says what is lost (the names stay)
   const haSw = (p) => qa('.fl-sw[data-p="' + p + '"]').find((i) => i.dataset.step === "ha_registry");
-  click(q('[data-fl="reset"]'));
+  resetNow();
   await wait(150);
   click(q('[data-fl-tab="associative"]'));
   qa(".fl-grp-h").forEach((g) => { if (g.getAttribute("aria-expanded") !== "true") click(g); });
@@ -198,9 +205,25 @@ const click = (el) => el.dispatchEvent(new dom.window.MouseEvent("click", { bubb
   q('[data-fl-tab="deep"]').dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
   check(q('[role="tab"][aria-selected="true"]').dataset.flTab === "initial", "freccia destra: dall'ultima alla prima");
 
-  // reset
+  // reset: it turns back on what the user turned off, also the invasive and risky functions, in all three searches: it asks first
+  const resetPosts = () => resets;
+  const rBefore = resetPosts();
   click(q('[data-fl="reset"]'));
   await wait(100);
+  const rAsk = q('.card-actions .fl-ask[role="alert"]');
+  check(!!rAsk && resetPosts() === rBefore, "ripristina con scelte diverse dai predefiniti: chiede prima, niente ancora ripristinato");
+  check(!!rAsk && rAsk.querySelector("p").textContent.length > 60 && !/js\.flows/.test(rAsk.textContent), "e dice che le funzioni spente si riaccendono");
+  click(q('[data-fl="reset-keep"]'));
+  await wait(100);
+  check(!q(".card-actions .fl-ask") && resetPosts() === rBefore, "Annulla: niente ripristinato");
+  click(q('[data-fl="reset"]'));
+  await wait(50);
+  click(q('[data-fl="reset-go"]'));
+  await wait(100);
+  check(resetPosts() === rBefore + 1 && !q('.card-actions .fl-ask'), "confermato: ripristinato");
+  click(q('[data-fl="reset"]'));
+  await wait(100);
+  check(!q('.card-actions .fl-ask') && resetPosts() === rBefore + 2, "con i predefiniti gia' scelti non chiede niente");
   click(q('[data-fl-tab="deep"]'));
   check(qa('.fl-sw[data-p="deep"]').find((i) => i.dataset.step === sw.dataset.step).checked === true, "ripristina predefiniti riaccende la funzione");
 

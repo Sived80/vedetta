@@ -389,6 +389,7 @@
   .fl-ask { margin: 0 0 8px; padding: 12px; border-radius: 10px; display: grid; gap: 8px; font-size: 13px;
     background: color-mix(in srgb, var(--warning-color, #ff9800) 12%, transparent); }
   .fl-ask p { margin: 0; }
+  .card-actions .fl-ask { margin: 0; flex: 1; }
   .fl-ask-b { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 
   /* Risk levels of the search methods: green non-invasive, orange invasive, red risky. */

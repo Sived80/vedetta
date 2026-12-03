@@ -23,7 +23,12 @@ function closeFlows() {
 var FL_PROFILES = ["initial", "associative", "deep"], FL_RISKS = ["easy", "invasive", "risky"], flTab = "initial", flOpen = {};
 // A function whose switching off has a consequence the user must read first: the searches in which it counts (ha_registry.active). It is
 // asked only when the switch would leave it off in all of them; until the answer the switch stays on and nothing is saved.
-var FL_ASK = { ha_registry: ["associative", "deep"] }, flAsk = null;
+var FL_ASK = { ha_registry: ["associative", "deep"] }, flAsk = null, flResetAsk = false;
+// The choices differ from the defaults: "Reset to defaults" would turn back on what the user turned off (also invasive and risky functions).
+function flChanged() {
+  const r = S.fl, d = r.defaults || {};
+  return FL_PROFILES.some(function (p) { return (r.flows[p].steps || []).slice().sort().join() !== (d[p] || []).slice().sort().join(); });
+}
 function flLastOff(p, id) {
   const where = FL_ASK[id];
   return !!where && where.indexOf(p) >= 0 && where.every(function (q) { return q === p || S.fl.flows[q].steps.indexOf(id) < 0; });
@@ -83,13 +88,18 @@ function renderFlows(focusTab) {
     });
     html += "</div></section>";
   });
-  html += '</div><div class="card-actions"><button type="button" class="btn text rp" data-fl="reset">' + esc(t("js.flows.reset")) + "</button></div>";
+  html += '</div><div class="card-actions">' + (flResetAsk ? '<div class="fl-ask" role="alert"><p>' + esc(t("js.flows.ask_reset")) +
+    '</p><div class="fl-ask-b"><button type="button" class="btn text rp" data-fl="reset-keep">' + esc(t("js.ha.cancel")) +
+    '</button><button type="button" class="btn filled rp" data-fl="reset-go">' + esc(t("js.flows.reset")) + "</button></div></div>" :
+    '<button type="button" class="btn text rp" data-fl="reset">' + esc(t("js.flows.reset")) + "</button>") + "</div>";
   flowsDlg.innerHTML = html;
   flRefresh();
   if (focusTab) flowsDlg.querySelector("#fl-tab-" + flTab).focus();
 }
 flowsDlg.addEventListener("click", function (e) {
-  if (e.target === flowsDlg || e.target.closest('[data-fl="close"]')) { flAsk = null; return closeFlows(); }
+  if (e.target === flowsDlg || e.target.closest('[data-fl="close"]')) { flAsk = null; flResetAsk = false; return closeFlows(); }
+  if (e.target.closest('[data-fl="reset-keep"]')) { flResetAsk = false; renderFlows(); return; }
+  if (e.target.closest('[data-fl="reset-go"]')) { flResetAsk = false; flReset(); return; }
   if (e.target.closest('[data-fl="ask-off"]') && flAsk) {
     const steps = S.fl.flows[flAsk.p].steps, at = steps.indexOf(flAsk.id);
     if (at >= 0) steps.splice(at, 1);
@@ -100,7 +110,7 @@ flowsDlg.addEventListener("click", function (e) {
   }
   if (e.target.closest('[data-fl="ask-keep"]')) { flAsk = null; renderFlows(); return; }
   const tab = e.target.closest("[data-fl-tab]");
-  if (tab) { flAsk = null; flTab = tab.dataset.flTab; renderFlows(true); return; }
+  if (tab) { flAsk = null; flResetAsk = false; flTab = tab.dataset.flTab; renderFlows(true); return; }
   const grp = e.target.closest("[data-fl-grp]");
   if (grp) {
     var open = grp.getAttribute("aria-expanded") !== "true";
@@ -109,7 +119,7 @@ flowsDlg.addEventListener("click", function (e) {
     grp.nextElementSibling.hidden = !open;
     return;
   }
-  if (e.target.closest('[data-fl="reset"]')) { flAsk = null; flReset(); }
+  if (e.target.closest('[data-fl="reset"]')) { flAsk = null; if (flChanged()) { flResetAsk = true; renderFlows(); } else flReset(); }
 });
 flowsDlg.addEventListener("keydown", function (e) {
   const tab = e.target.closest("[data-fl-tab]");

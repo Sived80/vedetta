@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
 """A card follows the MAC of its device to another address (#97), linked or not. Before, only a linked card did (1.0 step P5), and with short DHCP
 leases few cards ever got linked: a tablet and a phone that swapped addresses swapped cards. A card without a usable link now follows its last MAC
-when the verdict calls that MAC one device (normal or private: not lent, virtual, on two addresses or in a conflict), no other card had that MAC
+when the verdict calls that MAC one device (normal, private or in a conflict: not lent, virtual or on two addresses), no other card had that MAC
 last, and the MAC answered alone at one other address in this cycle. All values are invented.
     python tests/check_presence_follow_mac.py"""
 import asyncio
@@ -85,4 +85,8 @@ assert "lamp" not in MOVES and "lamp2" not in MOVES, MOVES
 st._last_mac["tablet"] = REPEATER.lower()
 cycle({"10.0.71.21": {"mac": REPEATER}})
 assert "tablet" not in MOVES, MOVES
+# #97: a phone in a conflict (a tablet came back with the address it held) is still one device: its card follows it to its next address
+macverdict.refresh({TABLET: "conflict", PHONE: "conflict", LAMP: "normal", REPEATER: "lender"})
+cycle({"10.0.71.30": {"mac": PHONE}})
+assert MOVES.get("phone") == "10.0.71.30", MOVES
 print("ALL OK")

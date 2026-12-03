@@ -8,7 +8,7 @@ Since 1.0 step P5 the probe is told the card's usable link (linkview: a link sta
     probes, by the cycle (state_cycle);
   - a card without a usable link is online when somebody answers at its address, unless that MAC is another card's usable link (decision 3A
     of 12/11) or, by elimination, another device (#97): a device MAC other than the card's own, when neither of the two names no single device
-    (lent, virtual, on two addresses, in a conflict) and they are not two private MACs (a phone that rotates them). A burnt-in MAC the verdict
+    (lent, virtual, on two addresses; a conflict is two devices, so it counts) and they are not two private MACs (a phone that rotates them). A burnt-in MAC the verdict
     does not know yet is not taken: a card off for a few minutes harms nobody, a card that took another device does.
 The machine the app runs on is never in the ARP view (nobody asks itself "who has this IP?"): its own address answers by itself.
 Pure but for the verdict it asks (macverdict, in memory) and the MAC of this computer's interface (scan_arp.own_answer)."""
@@ -21,7 +21,7 @@ from .adapters import ping
 
 
 # the kinds of the verdict whose MAC names no single device: the card keeps the rule of the address
-_NO_SINGLE_DEVICE = frozenset({"lender", "virtual", "multi_address", "conflict"})
+_NO_SINGLE_DEVICE = frozenset({"lender", "virtual", "multi_address"})   # a conflict is two devices at one address: each MAC is still one
 
 
 def mac_key(mac) -> str:

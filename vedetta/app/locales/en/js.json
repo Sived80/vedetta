@@ -75,6 +75,7 @@
   "js.flows.ask_ha_registry": "Without Home Assistant data the names already taken from it stay, but new devices no longer get their name, model and area from Home Assistant, and a rename made there no longer reaches Vedetta.",
   "js.flows.ask_off": "Turn off",
   "js.flows.ask_keep": "Keep on",
+  "js.flows.ask_reset": "Every choice in the three searches goes back to the start: the functions you turned off come back on, also the invasive and risky ones.",
   "js.flows.reset": "Restore defaults",
   "js.flows.short_initial": "Initial",
   "js.flows.short_associative": "Associative",

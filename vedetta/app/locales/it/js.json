@@ -75,6 +75,7 @@
   "js.flows.ask_ha_registry": "Senza i dati di Home Assistant i nomi già presi restano, ma i dispositivi nuovi non ricevono più nome, modello e area da Home Assistant, e un nome cambiato lì non arriva più in Vedetta.",
   "js.flows.ask_off": "Spegni",
   "js.flows.ask_keep": "Lascia acceso",
+  "js.flows.ask_reset": "Tutte le scelte delle tre ricerche tornano quelle iniziali: le funzioni che hai spento si riaccendono, anche quelle invasive e rischiose.",
   "js.flows.reset": "Ripristina predefiniti",
   "js.flows.short_initial": "Iniziale",
   "js.flows.short_associative": "Associativa",

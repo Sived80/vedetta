@@ -14,8 +14,8 @@ the packages above. Licenses were read from the installed packages.
 | Package | Version | License |
 |---|---|---|
 | fastapi | 0.165.0 | MIT |
-| uvicorn (with the "standard" extras) | 0.54.0 | BSD-3-Clause |
-| httpx | 0.28.1 | BSD-3-Clause |
+| uvicorn (with the "standard" extras) | 0.55.0 | BSD-3-Clause |
+| httpx | 0.29.0 | BSD-3-Clause |
 | PyYAML | 6.0.4 | MIT |
 | Jinja2 | 3.1.6 | BSD-3-Clause |
 | zeroconf | 0.154.0 | LGPL-2.1-or-later |

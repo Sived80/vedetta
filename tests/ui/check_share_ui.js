@@ -93,8 +93,28 @@ function openPage(mqtt, failSave) {
   check(JSON.stringify(texts(on)) === JSON.stringify([words["js.ha.share.added"]]), "dopo aver condiviso il messaggio dice «" + words["js.ha.share.added"] + "» (dice: " + JSON.stringify(texts(on)) + ")");
   on.dom.window.document.querySelector('#more [data-act="share"]').click();
   await wait(300);
-  check(on.posts.length === 2 && on.posts[1].ha_share === false, "il secondo clic toglie la condivisione");
+  // removing it from Home Assistant asks first: its entities go, and the automations that use them stop working
+  const unshare = on.dom.window.document.querySelector('#more [data-act="unshare-confirm"]');
+  check(on.posts.length === 1 && !!unshare, "togliere la condivisione chiede prima conferma, senza salvare");
+  check(!!unshare && on.dom.window.document.querySelector("#more .confirm p").textContent === words["js.ha.share.remove_text"], "e dice che le automazioni di Home Assistant smettono di funzionare");
+  on.dom.window.document.querySelector('#more [data-act="back"]').click();
+  await wait(200);
+  check(on.posts.length === 1 && !!on.dom.window.document.querySelector('#more [data-act="share"]'), "Annulla: niente salvato, si torna alla scheda");
+  on.dom.window.document.querySelector('#more [data-act="share"]').click();
+  await wait(200);
+  on.dom.window.document.querySelector('#more [data-act="unshare-confirm"]').click();
+  await wait(300);
+  check(on.posts.length === 2 && on.posts[1].ha_share === false, "confermato, toglie la condivisione");
   check(JSON.stringify(texts(on).slice(-1)) === JSON.stringify([words["js.ha.share.removed"]]), "dopo aver tolto la condivisione il messaggio dice «" + words["js.ha.share.removed"] + "» (dice: " + JSON.stringify(texts(on)) + ")");
+  // ignoring a shared card says that Home Assistant loses it too
+  on.dom.window.document.querySelector('#more [data-act="share"]').click();
+  await wait(300);
+  on.dom.window.document.querySelector('#more [data-act="card-menu"]').click();
+  await wait(100);
+  on.dom.window.document.querySelector('#more [data-act="ignore"]').click();
+  await wait(200);
+  const ignoreText = on.dom.window.document.querySelector("#more .confirm p");
+  check(!!ignoreText && ignoreText.textContent.includes(words["js.ha.ignore.shared"]), "ignorare una card condivisa dice che sparisce anche da Home Assistant");
   on.dom.window.close();
 
   // --- the save fails: the error is told, and the success message is NOT shown as well

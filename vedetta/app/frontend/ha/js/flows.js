@@ -21,6 +21,13 @@ function closeFlows() {
 }
 // The three searches are three tabs; under them the functions of the chosen search, grouped by risk, in panels that start closed.
 var FL_PROFILES = ["initial", "associative", "deep"], FL_RISKS = ["easy", "invasive", "risky"], flTab = "initial", flOpen = {};
+// A function whose switching off has a consequence the user must read first: the searches in which it counts (ha_registry.active). It is
+// asked only when the switch would leave it off in all of them; until the answer the switch stays on and nothing is saved.
+var FL_ASK = { ha_registry: ["associative", "deep"] }, flAsk = null;
+function flLastOff(p, id) {
+  const where = FL_ASK[id];
+  return !!where && where.indexOf(p) >= 0 && where.every(function (q) { return q === p || S.fl.flows[q].steps.indexOf(id) < 0; });
+}
 function flSteps(p) { return S.fl.steps.filter(function (s) { return s.flows.indexOf(p) >= 0; }); }
 function flLocked(s, p) { return s.locked_in.indexOf(p) >= 0; }
 function flOn(s, p) { return flLocked(s, p) || S.fl.flows[p].steps.indexOf(s.id) >= 0; }
@@ -69,6 +76,10 @@ function renderFlows(focusTab) {
       html += '<label class="fl-row' + (locked ? " locked" : "") + '"><span class="fl-text"><b>' + esc(s.label) +
         (locked ? '<span class="fl-req">' + icon("lock") + esc(t("js.flows.required")) + "</span>" : "") + "</b><span>" + esc(s.description) +
         '</span></span><input type="checkbox" class="fl-sw" data-p="' + flTab + '" data-step="' + esc(s.id) + '"' + (flOn(s, flTab) ? " checked" : "") + (locked ? " disabled" : "") + "></label>";
+      if (flAsk && flAsk.p === flTab && flAsk.id === s.id) {
+        html += '<div class="fl-ask" role="alert"><p>' + esc(t("js.flows.ask_" + s.id)) + '</p><div class="fl-ask-b"><button type="button" class="btn text rp" data-fl="ask-keep">' +
+          esc(t("js.flows.ask_keep")) + '</button><button type="button" class="btn filled rp" data-fl="ask-off">' + esc(t("js.flows.ask_off")) + "</button></div></div>";
+      }
     });
     html += "</div></section>";
   });
@@ -78,9 +89,18 @@ function renderFlows(focusTab) {
   if (focusTab) flowsDlg.querySelector("#fl-tab-" + flTab).focus();
 }
 flowsDlg.addEventListener("click", function (e) {
-  if (e.target === flowsDlg || e.target.closest('[data-fl="close"]')) return closeFlows();
+  if (e.target === flowsDlg || e.target.closest('[data-fl="close"]')) { flAsk = null; return closeFlows(); }
+  if (e.target.closest('[data-fl="ask-off"]') && flAsk) {
+    const steps = S.fl.flows[flAsk.p].steps, at = steps.indexOf(flAsk.id);
+    if (at >= 0) steps.splice(at, 1);
+    flAsk = null;
+    renderFlows();
+    flSave();
+    return;
+  }
+  if (e.target.closest('[data-fl="ask-keep"]')) { flAsk = null; renderFlows(); return; }
   const tab = e.target.closest("[data-fl-tab]");
-  if (tab) { flTab = tab.dataset.flTab; renderFlows(true); return; }
+  if (tab) { flAsk = null; flTab = tab.dataset.flTab; renderFlows(true); return; }
   const grp = e.target.closest("[data-fl-grp]");
   if (grp) {
     var open = grp.getAttribute("aria-expanded") !== "true";
@@ -89,7 +109,7 @@ flowsDlg.addEventListener("click", function (e) {
     grp.nextElementSibling.hidden = !open;
     return;
   }
-  if (e.target.closest('[data-fl="reset"]')) flReset();
+  if (e.target.closest('[data-fl="reset"]')) { flAsk = null; flReset(); }
 });
 flowsDlg.addEventListener("keydown", function (e) {
   const tab = e.target.closest("[data-fl-tab]");
@@ -97,6 +117,7 @@ flowsDlg.addEventListener("keydown", function (e) {
   let i = FL_PROFILES.indexOf(flTab);
   i = e.key === "Home" ? 0 : e.key === "End" ? 2 : (i + (e.key === "ArrowRight" ? 1 : 2)) % 3;
   flTab = FL_PROFILES[i];
+  flAsk = null;
   renderFlows(true);
   e.preventDefault();
 });
@@ -135,6 +156,7 @@ function flReset() {
 flowsDlg.addEventListener("change", function (e) {
   if (!e.target.classList.contains("fl-sw")) return;
   const p = e.target.dataset.p, id = e.target.dataset.step, steps = S.fl.flows[p].steps, at = steps.indexOf(id);
+  if (!e.target.checked && at >= 0 && flLastOff(p, id)) { e.target.checked = true; flAsk = { p: p, id: id }; renderFlows(); return; }
   if (e.target.checked && at < 0) steps.push(id); else if (!e.target.checked && at >= 0) steps.splice(at, 1);
   flRefresh();
   flSave();

@@ -333,7 +333,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/export-vlan.js` | 109 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/export.js` | 272 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/filters.js` | 278 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/flows.js` | 142 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/flows.js` | 164 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/group-fold.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/group-order.js` | 79 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/ha-help.js` | 52 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -347,10 +347,10 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/live.js` | 280 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/log.js` | 168 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-attrs.js` | 234 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-edit.js` | 369 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-edit.js` | 403 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-evidence.js` | 148 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-graph.js` | 136 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-info.js` | 100 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-info.js` | 101 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-month.js` | 71 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-gauge.js` | 147 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-icons.js` | 24 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -364,12 +364,12 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/tile.js` | 353 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/update.js` | 44 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/10-base.css` | 175 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/11-components.css` | 187 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/11-components.css` | 188 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/12-motion.css` | 207 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/20-export.css` | 95 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/21-export-vlan.css` | 81 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/30-deep.css` | 52 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/40-network.css` | 539 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/40-network.css` | 544 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/42-health.css` | 103 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/50-tile.css` | 233 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/60-new-devices.css` | 86 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

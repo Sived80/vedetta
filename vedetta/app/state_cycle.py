@@ -95,15 +95,17 @@ _ONE_DEVICE = frozenset({"normal", "private", "conflict"})   # a conflict is two
 
 
 def _followed_macs(inputs: list[dict]) -> list[str | None]:
-    """The MAC each card follows to another address: its usable link; else (#97) its last MAC when the verdict calls it one device and no other
-    card had it last (an old duplicate follows nothing); else none."""
+    """The MAC each card follows to another address: its usable link; else (#97) its last MAC when the verdict calls it one device, no other
+    card had it last (an old duplicate follows nothing) and it is not the usable link of another card (after a restart a card may have taken
+    another device's MAC as its last one: that device has its own card); else none."""
     lasts = Counter(str(i.get("last_mac") or "").lower() for i in inputs if not i["link"])
-    out = []
-    for i in inputs:
-        last = str(i.get("last_mac") or "").lower()
-        mine = not i["link"] and last and lasts[last] == 1 and macverdict.kind(last) in _ONE_DEVICE
-        out.append(i["link"] or (i["last_mac"] if mine else None))
-    return out
+    return [i["link"] or (i["last_mac"] if _follows_last(i, lasts) else None) for i in inputs]
+
+
+def _follows_last(told: dict, lasts: Counter) -> bool:
+    """A card without a usable link follows its last MAC (_followed_macs)."""
+    last = str(told.get("last_mac") or "").lower()
+    return bool(not told["link"] and last and lasts[last] == 1 and last not in told["links_of_others"] and macverdict.kind(last) in _ONE_DEVICE)
 
 
 async def _found_elsewhere(state, inputs: list[dict], results: list, arp_task, started: float) -> dict[str, str]:

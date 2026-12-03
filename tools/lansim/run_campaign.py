@@ -240,14 +240,11 @@ def _s10d(r: dict) -> tuple[str, str]:
 def _s13(r: dict) -> list[tuple[str, str, str]]:
     out = []
     for pair, got in r.items():
-        first, second = pair.split(" -> ")
-        changed = got["before"] != got["after"]
+        carried = set(got["before"]) & set(got["online_after"])          # #97: the card of the one that left stays its own, offline
         if _no_conflict_stored(got):
             out.append((pair, "fail", "a replacement stored as a conflict: " + _no_conflict_stored(got)))
-        elif first == second:
-            out.append((pair, "known" if not changed else "pass", "two devices of the same kind: same fingerprint, the name stays (known limit)"))
         else:
-            out.append((pair, "pass" if changed else "fail", "" if changed else "the name of the device that left stayed"))
+            out.append((pair, "fail" if carried else "pass", "the device that left is shown online: %s" % sorted(carried) if carried else ""))
     return out
 
 
@@ -277,7 +274,8 @@ CHECKS = {
     "S10D": _s10d,
     "S11": lambda r: ("pass", "") if any(c.get("name") == "Portatile" for c in r["console_on"]) else ("fail", "the name chosen by the user was lost"),
     "S11B": lambda r: ("pass", "") if r["laptop_back"]["at_new_address"] else ("fail", "the laptop has no card at its new address"),
-    "S11C": lambda r: ("pass", "") if r["console_on"] and all(c.get("name") not in {b.get("name") for b in r["before"]} for c in r["console_on"]) else ("fail", "the console carries the laptop's name"),
+    "S11C": lambda r: ("pass", "") if not any(c.get("online") and c.get("name") in {b.get("name") for b in r["before"]} for c in r["console_on"])
+            else ("fail", "the console carries the laptop's name"),      # #97: the laptop's card stays its own, offline
     "S12": lambda r: ("study", ""),
     "S14": lambda r: ("fail", "the fake card was linked: %s" % r["fake_card_linked"]) if r.get("fake_card_linked") else
            ("pass", "") if r["changes"]["shipped"] == ["opened", "raised", "closed"] else ("fail", str(r["changes"]["shipped"])),

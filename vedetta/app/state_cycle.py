@@ -26,14 +26,14 @@ def latency_targets(snapshot: list[dict]) -> list[tuple]:
 
 def probe_inputs(state, configs: list[dict]) -> list[dict]:
     """What each probe is told: the card, its usable link (`link`, None without one: linkview), the MAC its names are asked with (`last_mac`:
-    the link, else the last MAC seen) and the usable links of the other cards (`links_of_others`, lower case)."""
+    the link, else the MAC of the gesture "this is a new device", else the last MAC seen) and the usable links of the other cards (`links_of_others`, lower case)."""
     return _inputs(state, configs, _link_checks(configs, time.time()))
 
 
 def _inputs(state, configs: list[dict], checks: dict[str, tuple]) -> list[dict]:
     links = {i: m for i, (m, _) in checks.items() if m}
     every = {m.lower() for m in links.values()}
-    return [{**d, "last_mac": links.get(d["id"]) or state._last_mac.get(d["id"]), "link": links.get(d["id"]),
+    return [{**d, "last_mac": links.get(d["id"]) or linkview.chosen(d["id"]) or state._last_mac.get(d["id"]), "link": links.get(d["id"]),
              "links_of_others": frozenset(every - {(links.get(d["id"]) or "").lower()})} for d in configs]
 
 

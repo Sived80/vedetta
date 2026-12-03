@@ -145,8 +145,12 @@ check("S14B fails when never seen", run_campaign.CHECKS["S14B"]({"changes": {"sh
 check("S4 fails with a stored conflict", run_campaign.CHECKS["S4"]({"before": [{"name": "a"}], "after": [{"name": "a"}], "ip_conflict_rows": 1})[0], "fail")
 check("S4 passes without", run_campaign.CHECKS["S4"]({"before": [{"name": "a"}], "after": [{"name": "a"}], "ip_conflict_rows": 0})[0], "pass")
 check("S10 fails with a stored conflict", run_campaign.CHECKS["S10"]({"before": [{"name": "a"}], "after": [{"name": "a"}], "ip_conflict_rows": 2})[0], "fail")
-check("S13 a replacement stored as a conflict fails", run_campaign._s13({"a -> b": {"before": ["x"], "after": ["y"], "ip_conflict_rows": 1}})[0][1], "fail")
-check("S13 a replacement passes", run_campaign._s13({"a -> b": {"before": ["x"], "after": ["y"], "ip_conflict_rows": 0}})[0][1], "pass")
+check("S13 a replacement stored as a conflict fails", run_campaign._s13({"a -> b": {"before": ["x"], "after": ["x"], "online_after": [], "ip_conflict_rows": 1}})[0][1], "fail")
+check("S13 (#97) the card of the one that left stays its own, offline: pass", run_campaign._s13({"a -> b": {"before": ["x"], "after": ["x"], "online_after": [], "ip_conflict_rows": 0}})[0][1], "pass")
+check("S13 (#97) the one that left shown online: fail", run_campaign._s13({"a -> b": {"before": ["x"], "after": ["x"], "online_after": ["x"], "ip_conflict_rows": 0}})[0][1], "fail")
+check("S13 (#97) two of the same kind are told apart too", run_campaign._s13({"a -> a": {"before": ["x"], "after": ["x"], "online_after": [], "ip_conflict_rows": 0}})[0][1], "pass")
+check("S11C (#97) passes: the laptop's card offline at the address", run_campaign.CHECKS["S11C"]({"before": [{"name": "laptop"}], "console_on": [{"name": "laptop", "online": False}]})[0], "pass")
+check("S11C fails when the console shows the laptop's name", run_campaign.CHECKS["S11C"]({"before": [{"name": "laptop"}], "console_on": [{"name": "laptop", "online": True}]})[0], "fail")
 
 # --- 7. the card -> MAC link (1.0 step P4): what card_mac says, judged against the truth the scenario knows (the device at each address when the cards were added)
 PHONE, OTHER, EXT = "c6:00:00:00:00:21", "70:00:00:00:00:32", "4e:00:00:00:00:03"

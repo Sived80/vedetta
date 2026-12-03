@@ -70,14 +70,16 @@ def row(device_id: str) -> dict | None:
     return _rows.get(device_id)
 
 
-def chosen(device_id: str) -> str | None:
+def chosen(device_id: str, seq) -> str | None:
     """The MAC the gesture "this is a new device" gave the card, while its link is not usable yet: the request the writer has not taken, else a
-    linked row of source "user" (young for two judgements). The card's last MAC from the gesture on (#97: not the old device's)."""
+    linked row of source "user" of this card number (ids come from the address and are used again: a new card must not inherit the old one's
+    choice) whose link was not released. The card's last MAC from the gesture on (#97: not the old device's)."""
     asked = _requests.get(device_id)
     if asked and asked[0] == "relink":
         return asked[1]
     r = _rows.get(device_id)
-    return r["mac"] if r and r.get("source") == "user" and r.get("state") == "linked" else None
+    usable = r and r.get("source") == "user" and r.get("state") == "linked" and r.get("seq") == seq and device_id not in _released
+    return r["mac"] if usable else None
 
 
 def release(device_id: str) -> None:

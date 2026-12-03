@@ -33,7 +33,7 @@ def probe_inputs(state, configs: list[dict]) -> list[dict]:
 def _inputs(state, configs: list[dict], checks: dict[str, tuple]) -> list[dict]:
     links = {i: m for i, (m, _) in checks.items() if m}
     every = {m.lower() for m in links.values()}
-    return [{**d, "last_mac": links.get(d["id"]) or linkview.chosen(d["id"]) or state._last_mac.get(d["id"]), "link": links.get(d["id"]),
+    return [{**d, "last_mac": links.get(d["id"]) or linkview.chosen(d["id"], d.get("seq")) or state._last_mac.get(d["id"]), "link": links.get(d["id"]),
              "links_of_others": frozenset(every - {(links.get(d["id"]) or "").lower()})} for d in configs]
 
 

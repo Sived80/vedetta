@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.3 · Approdo
+A card stays with its device.
+
+- **A card follows the MAC of its device, not its address:** with short DHCP leases, the device that gets an address no longer takes the card of the one that had it, and a card follows its device to its new address while its MAC stays the same (#97).
+- **Two devices with one name keep two cards:** a factory MAC on one card with another MAC on the other, or two kinds that differ (a tablet and a phone, a phone and a laptop you marked as a computer), are no longer merged as one phone (#97).
+- **Restore gives an ignored card back as it was:** its name, your choices and its history, for a card ignored from this version on; before, it came back as a new device with nothing.
+- **Two cards of one phone merged keep what you chose on either:** sharing with Home Assistant, the bell or a flag set on the newer card no longer goes with it.
+- **"This is a new device" brings the card back at once**, no longer after ten minutes (#97).
+- **A name you save stays yours**, also when it is the name the card already showed: a check no longer replaces it (#100).
+- **A name taken from Home Assistant is kept while Home Assistant cannot say otherwise:** with its data off, or before it is read, the name no longer goes.
+- **Vedetta says what happens before you lose something:** turning off *Home Assistant data*, removing a card from Home Assistant, turning off the events or *Restore defaults* when it would turn functions back on now asks first; ignoring a shared card says that Home Assistant loses it too.
+- **Rename has a way back to the automatic name**, for a name chosen by hand.
+- **The board in one list by IP address:** a button at the end of the search bar shows every card in one list by address; a second tap gives the groups back (#101).
+- **The kind of a card, and so its icon, chosen by hand:** a *Device* row in the edit mode, with a search field for the many kinds of *Smart home* (#102).
+- **Fewer wrong types:** a port nmap names only by its protocol ("echo") is no word of the type after the deep search either; a device that declares a Zigbee coordinator is a hub; KNXnet/IP is smart home (#95).
+- An interface name such as `wlan0` is not taken as a device name.
+- uvicorn 0.55.0, httpx 0.29.0.
+
+**Thank you** to Ekomak and ros-ste for the clear reports and the exports, and to pcmaster4u for the fix of the names, the list by address and the kinds by hand.
+
 ## 1.1.2 · Approdo
 Fixes from your reports.
 

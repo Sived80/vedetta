@@ -44,7 +44,6 @@ def merge_once():
         if online:
             h.record_presence(did, ip, mac, True, now - 0.2 * hour)
     asyncio.run(s.merge_duplicate_phones())
-
     return s
 
 

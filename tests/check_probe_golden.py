@@ -74,6 +74,7 @@ async def one(i):
         if dh:
             dhcp.seen[mac.lower()] = dh
     ha_registry.lookup = lambda mac, ip=None: ha
+    ha_registry.answers = lambda: True             # the scenarios stand for a registry that was read: it answers for the devices it lacks
 
     async def arp_view():
         return {device["ip"]: arp} if arp else {}

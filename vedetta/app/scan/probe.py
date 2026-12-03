@@ -138,10 +138,11 @@ def _with_remembered_mdns(scan_info, mac, ip, device):
 def _stale_name(f: Facts, base_name):
     """(placeholder, ha_stale): the name must be recomputed from the other sources.
     A system placeholder name ("Android_1MRKG1M7", random on every boot) is not a chosen name. A name taken from Home Assistant that HA no longer
-    provides (device linked by mistake or removed from HA), from a page title that fails the checks today, or a bridge's accessory, is stale too."""
+    provides (device linked by mistake or removed from HA), from a page title that fails the checks today, or a bridge's accessory, is stale too.
+    Only when Home Assistant says so (ha_registry.answers): with the function off or the registry never read the name stays."""
     source = f.device.get("name_source")
     placeholder = (source != "user") and naming.is_placeholder(base_name)
-    ha_stale = source in ("ha", "ha_user") and not ha_registry.choose_name(f.ha_card)[0]
+    ha_stale = source in ("ha", "ha_user") and (f.ha_card is not None or ha_registry.answers()) and not ha_registry.choose_name(f.ha_card)[0]
     web_stale = source == "web" and not naming.title_name(f.scan_info.get("http_title"))
     accessory_stale = source == "mdns" and str(base_name or "").lower() in f.accessories
     ha_stale = ha_stale or web_stale or accessory_stale

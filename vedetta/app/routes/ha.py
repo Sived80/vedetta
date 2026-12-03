@@ -25,6 +25,7 @@ from ..storage import firststart, health_hidden, journal, passive_store, starhin
 from ..scan import latency, touch_policy
 from ..recognition import oui_update, roles
 from ..storage.history import history
+from ..access import PROXY_USER
 from ..ingress import template_context
 from ..state import state
 from ..recognition import evidence
@@ -65,6 +66,7 @@ async def ha_page(request: Request, theme: str = "auto", bg: str = "", compact: 
             "lang": lang, "lang_auto": not chosen, "languages": i18n.available(), "js_strings": i18n.js_table(lang),
             "theme": theme, "transparent": bg == "transparent", "compact": _flag(compact),
             "limit": max(1, min(limit, 30)), "docker": runtime.is_docker(),
+            "proxy_login": bool(request.scope.get(PROXY_USER)),     # signed in by the reverse proxy: no «Sign out», that is the proxy's
         },
     )
 

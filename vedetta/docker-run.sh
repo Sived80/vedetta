@@ -45,9 +45,20 @@ fi
 . /install-tools.sh log
 
 cd /app
+# The login through a reverse proxy (VEDETTA_AUTH_HEADER, app/auth/header.py): with a configuration that would let anyone write the
+# header, Vedetta does not start. Off, or right: one line about it at most. VEDETTA_PEER_KEPT says to the app that uvicorn runs with
+# --no-proxy-headers below (the header mode is refused without it: another start could let X-Forwarded-For stand for the peer).
+export VEDETTA_PEER_KEPT=1
+if ! guard="$(/opt/venv/bin/python -m app.auth.header)"; then
+    log "${guard}"
+    exit 1
+fi
+[ -z "${guard}" ] || log "${guard}"
+
 log "Starting Vedetta on port ${VEDETTA_PORT}"
 # Behind a reverse proxy the scheme and the address of the client come from X-Forwarded-* only for the proxies listed in
-# VEDETTA_TRUSTED_PROXIES (default: the host itself, 127.0.0.1); anyone else cannot pretend to be HTTPS or another address.
+# VEDETTA_TRUSTED_PROXIES (default: the host itself, 127.0.0.1); anyone else cannot pretend to be HTTPS or another address. The app does
+# it itself (app/forwarded.py), after keeping the address that really opened the connection: so uvicorn runs with --no-proxy-headers.
 exec /opt/venv/bin/python -m uvicorn app.main:app \
     --host "${VEDETTA_BIND:-0.0.0.0}" --port "${VEDETTA_PORT}" --workers 1 --log-level "${LOG_LEVEL}" \
-    --proxy-headers --forwarded-allow-ips "${VEDETTA_TRUSTED_PROXIES:-127.0.0.1}" --no-server-header
+    --no-proxy-headers --no-server-header

@@ -3,7 +3,8 @@
 took that MAC: with short DHCP leases another device got the address and the card (shared with Home Assistant) followed that device. Now another
 MAC at the address is another device, unless the elimination says the MAC names no single device:
   - both MACs private: a phone that rotates its private MAC (the card goes on, as before);
-  - the MAC that answers, or the card's own, is lent, virtual, on two addresses at once or in a conflict (macverdict): the rule of the address;
+  - the MAC that answers, or the card's own, is lent, virtual or on two addresses at once (macverdict): the rule of the address;
+  - a conflict is two devices at one address: each MAC is still one device, so it counts (a tablet back with the address a phone holds);
   - the card never had a device MAC: the rule of before (the first answer).
 A burnt-in MAC that answers before the verdict knows it is not taken: a card off for a few minutes harms nobody, a card that took another device does.
 All values are invented.
@@ -66,6 +67,11 @@ assert answer(card(TABLET), PHONE, also=[TABLET]).get("mac").upper() == TABLET
 # a burnt-in MAC the verdict does not know yet: not taken (the verdict needs a few minutes to call a repeater one)
 r = answer(card(TABLET), "00:1E:C2:00:00:07")
 assert r.get("online") is False, r
+# #97: a tablet back with an old lease while the phone holds the address: the verdict calls both a conflict, each is still one device
+macverdict.refresh({TABLET: "conflict", PHONE: "conflict"})
+r = answer(card(PHONE), TABLET)
+assert r.get("online") is False and not r.get("mac"), r
+assert answer(card(PHONE), PHONE).get("online") is True
 # a card whose own MAC is lent or on two addresses: the rule of the address
 macverdict.refresh({TABLET: "multi_address", PHONE: "normal"})
 assert answer(card(TABLET), PHONE).get("online") is True

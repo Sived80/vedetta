@@ -91,7 +91,7 @@ async def poll_once(state) -> None:
 
 
 # the kinds of the verdict whose MAC is one device: a card without a usable link follows such a MAC of its own (#97)
-_ONE_DEVICE = frozenset({"normal", "private"})
+_ONE_DEVICE = frozenset({"normal", "private", "conflict"})   # a conflict is two devices at one address: each MAC is still one
 
 
 def _followed_macs(inputs: list[dict]) -> list[str | None]:

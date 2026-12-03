@@ -153,3 +153,9 @@ def choose(ip: str | None, mac: str | None, name: str | None) -> tuple[str, str]
 def add_host(ip: str | None, mac: str | None, name: str | None, label: str = "") -> list[dict]:
     kind, value = choose(ip, mac, name)
     return add(kind, value, label or " · ".join(x for x in (name, ip, mac) if x))
+
+
+def find(kind: str, value: str) -> str | None:
+    """The id of the entry for this kind and value, None when there is none."""
+    key = _norm(kind, value)
+    return next((i["id"] for i in list_items() if i["kind"] == kind and _norm(kind, i["value"]) == key), None)

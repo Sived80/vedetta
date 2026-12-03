@@ -37,6 +37,7 @@ LOGIN_TEMP = (".auth-", ".sessions-")
 # me as for the developer. The line stays: it says when the first start happened.
 _SETUP_CODE = re.compile(r"(One-time code[^:\n]{0,40}:\s*)[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){2}")
 _SETUP_CODE_BYTES = re.compile(_SETUP_CODE.pattern.encode())   # the older zip copies the log tail as bytes
+KEPT_OUT = ("ignored_cards.json",)   # copies of the ignored cards: names of devices no longer on the dashboard, which the masking would not know
 SKIP_WORDS = ("key", "token", "secret", "pass", "community", "user_lang")   # files or fields that might hold credentials (the SNMP community is one), or the ids of the Home Assistant users
 
 
@@ -324,7 +325,7 @@ def _put_data_files(z: _Zip, data_dir: Path) -> None:
 
 def _skip_data_file(f: Path) -> bool:
     """Not a file to export: directories, the database, the mapping, anything whose name hints at credentials."""
-    return not f.is_file() or f.name.startswith("vedetta.db") or f.name == MAPPING_FILE or login_file(f.name) or any(w in f.name.lower() for w in SKIP_WORDS)
+    return not f.is_file() or f.name.startswith("vedetta.db") or f.name == MAPPING_FILE or f.name in KEPT_OUT or login_file(f.name) or any(w in f.name.lower() for w in SKIP_WORDS)
 
 
 def login_file(name: str) -> bool:

@@ -211,6 +211,19 @@ def inherit_choices(device_id: str, choices: dict) -> dict | None:
 
 
 @_locked
+def restore_card(card: dict) -> dict | None:
+    """Put back a card that was ignored, as it was (its id keeps its history). None when its id or its address is taken by a card now: a copy
+    is never forced in."""
+    data = _load_data()
+    devices = data.setdefault("devices", [])
+    if not card.get("id") or not card.get("ip") or any(d["id"] == card["id"] or d.get("ip") == card["ip"] for d in devices):
+        return None
+    devices.append(dict(card))
+    _save(data)
+    return card
+
+
+@_locked
 def update_ip(device_id: str, new_ip: str) -> str | None:
     """Move the device to a new IP (same appliance that changed address).
     Returns the old IP, None if the device does not exist or the IP already belongs to another."""

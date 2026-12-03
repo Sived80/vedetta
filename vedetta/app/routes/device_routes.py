@@ -6,7 +6,7 @@ from ..routes.scan_routes import SCAN_INFO_KEYS
 from ..sse import SSE_HEADERS, _sse
 from fastapi.responses import StreamingResponse
 import asyncio
-from ..storage import blocklist, devices_config, journal
+from ..storage import blocklist, devices_config, ignored_cards, journal
 from ..networks import registry
 from ..ha import ha_data
 from ..storage.history import history
@@ -308,6 +308,17 @@ async def _remember_ignored(device_id: str) -> None:
     mac = known.get("mac") or state._last_mac.get(device_id)
     if known.get("ip"):
         await asyncio.to_thread(blocklist.add_host, known["ip"], mac, name, f"{known.get('name') or known['ip']} · {known['ip']}")
+        await asyncio.to_thread(_keep_copy, device_id, blocklist.choose(known["ip"], mac, name))
+
+
+def _keep_copy(device_id: str, entry: tuple[str, str]) -> None:
+    """A copy of the card goes with its entry of the ignored list: «Restore» gives the card back as it was (its name, its choices, its history)."""
+    item_id = blocklist.find(*entry)
+    if not item_id:
+        return
+    card = next((d for d in devices_config.load_devices() if d["id"] == device_id), None)
+    if card:
+        ignored_cards.keep(item_id, card)
 
 
 @router.post("/api/devices/rescan")

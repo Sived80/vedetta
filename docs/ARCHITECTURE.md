@@ -300,6 +300,7 @@ The functions that were restructured have a reference test that was generated fr
 | `storage/history_purge.py` | PurgeMixin: every row of the history that belongs to one written network, counted or deleted («delete this network», networks/purge.py). |
 | `storage/history_routed.py` | RoutedMixin: the inventory by address of the networks behind the router (1.0 step P11, routedinv.py), kept on disk. |
 | `storage/history_scans.py` | ScansMixin: methods of History that belong together (moved out of history.py by tools/split_class.py). |
+| `storage/ignored_cards.py` | Copies of the cards the user ignored, so that «Restore» (Networks → Ignored devices) gives a card back as it was: its name, the choices made by hand and, under the same id, its history. |
 | `storage/journal.py` | Event log beyond online/offline, for the level-based Log of /ha. |
 | `storage/network_store.py` | The networks written by the person, beyond the main one (networks.json): read, checked, changed under one lock and written atomically. |
 | `storage/newdevices.py` | New devices on the network: compares the MACs seen via ARP (and DHCP) with the already known ones, stored in the known_macs table of the SQLite history. |

@@ -853,6 +853,7 @@
   "js.ha.alerts.title": "Avvisi",
   "js.ha.alerts.sub": "Fuori da questa pagina",
   "js.ha.alerts.events": "Eventi in Home Assistant",
+  "js.ha.alerts.events_ask": "Senza gli eventi, le automazioni e i blueprint di Home Assistant che partono da Vedetta smettono di funzionare.",
   "js.ha.alerts.events_hint": "Per automazioni e blueprint",
   "js.ha.alerts.notify": "A chi scrivere",
   "js.ha.alerts.no_services": "Nessun servizio di notifica in Home Assistant",

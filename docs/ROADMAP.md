@@ -4,12 +4,13 @@ What is built, release by release, and what is planned.
 
 [← Back to the README](../README.md)
 
-**Now: version 1.1.2 · Approdo**, released in December 2026. **36 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
+**Now: version 1.1.3 · Approdo**, released in December 2026. **36 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
 
 ## Release by release
 
 | Version | Date | What came with it |
 |---|---|---|
+| **1.1.3 · Approdo** | 4 Dec | A card follows the MAC of its device, not its address (#97) · two devices with one name keep two cards · Restore gives an ignored card back as it was · a name you save stays yours · Vedetta asks before you lose Home Assistant data |
 | **1.1.2 · Approdo** | 3 Dec | An eye for "Under analysis" · the deep search counts only what it may touch · a VPN address is not a second router · a device on cable and Wi-Fi keeps one MAC · fewer wrong types |
 | **1.1.1 · Approdo** | 29 Nov | Russian · a short menu, general settings in one window (#83) · MAC on the cards · 3D printers as a subgroup of their own · the device type and maker from nmap · a device behind a repeater that rewrites its MAC stays one device · a password change closes every session · limits for mDNS · security rating 7 in Home Assistant (no extra privilege, an AppArmor profile) · tool versions in the Docker log |
 | **1.1.0 · Approdo** | 28 Nov | Vedetta in Docker for Home Assistant Container, with a login of its own · groups as Home Assistant sees them, families inside *Smart home*, an order you choose · the type from Home Assistant's entities · the name tells the purpose · gateways in the network group · GPL-3.0 |

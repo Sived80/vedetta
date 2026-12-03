@@ -77,6 +77,7 @@ mdns_listener.lookup = rec("mdns.lookup", lambda mac, ip: ENV["mdns"])
 mdns_listener.as_scan_info = rec("mdns.as_scan_info", lambda entry: ENV["remembered"])
 dhcp.os_family = rec("dhcp.os_family", lambda mac: ENV["os"])
 probe.ha_registry.lookup = rec("ha.lookup", lambda mac, ip=None: ENV["card"])
+probe.ha_registry.answers = lambda: True       # the cases stand for a registry that was read: it answers for the devices it lacks
 probe.ha_registry.choose_name = rec("ha.choose_name", lambda card: ENV["ha_choice"])
 probe.identify_brand = rec("identify_brand", lambda mac, **kw: dict(ENV["ident"]))
 probe.match_model = rec("match_model", lambda texts: ENV["model_class"])

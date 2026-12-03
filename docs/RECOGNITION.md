@@ -10,7 +10,7 @@ Sources, weights, certainty bars and the rules for phones. Everything here is pu
   clue, counted once.
 - 🧩 **Platform ≠ function.** A Shelly or Tasmota tells you *“smart device”*, not *“gate opener”*. The word in the name wins.
 - 🧾 **Signatures for the ambiguous.** A Google Home and a Chromecast both say “Cast”; the declared model settles it.
-- 🧹 **Placeholders are not names.** `Android_7F3A…`, `wMAN MOD 1.47.45`, `shelly1-8CAA…` are recognized as noise and
+- 🧹 **Placeholders are not names.** `Android_7F3A…`, `wMAN MOD 1.47.45`, `shelly1-8CAA…`, an interface name like `wlan0` are recognized as noise and
   replaced by something better — or by *brand + type* (“Sony console”) when nothing else exists.
 - 🤷 **Honest about doubt.** Two equally weak candidates → *Other devices*. You can always pick brand and type by hand.
 - 🔍 **No black box.** The weights are public: see [the weights, in the open](#the-weights) just below (open the section).
@@ -56,7 +56,7 @@ by hand always wins.
 | TLS certificate host name | 38 |
 | ONVIF | 35 |
 | Web page title *(never a software name with a version)* | 30 |
-| Placeholders (`Android_7F3A…`, `shelly1-8CAA…`) | 20 |
+| Placeholders (`Android_7F3A…`, `shelly1-8CAA…`, `wlan0`) | 20 |
 
 Nothing left? It builds one: **brand + model → brand + type → brand + category → network role** (“Server DNS”) → the IP address.
 A generated name is never counted as evidence for the category — the app does not get to agree with itself.
@@ -74,4 +74,6 @@ Open any device: the rows **Name**, **Brand** and **Type** have a thin **certain
 
 ## Phones with changing addresses
 
-iPhones and Android phones can use a **different private MAC address** on each network, or change it over time. Vedetta notices a card that has used two or more private MACs and counts it as a phone or tablet (a replaced network card has a global MAC and does not count; a MAC lent by a Wi-Fi repeater to its clients is ignored). When a phone changes address it leaves an offline card and gets a new one: if **exactly two mobile cards have the same distinctive name** (not a bare "iPhone"), at least one is online and they were **never online together for more than 30 minutes**, they are merged into the older card, which keeps your choices and the whole history. If it is not clear (three cards, two phones online together), nothing is merged.
+iPhones and Android phones can use a **different private MAC address** on each network, or change it over time. Vedetta notices a card that has used two or more private MACs and counts it as a phone or tablet (a replaced network card has a global MAC and does not count; a MAC lent by a Wi-Fi repeater to its clients is ignored). When a phone changes address it leaves an offline card and gets a new one: if **exactly two mobile cards have the same distinctive name** (not a bare "iPhone"), at least one is online, they were **never online together for more than 30 minutes** and their MACs differ as private MACs do, they are merged into the older card, which keeps your choices and the whole history. Two different factory MACs are two devices (a tablet and a phone with one name), and so are a factory MAC and a private one. If it is not clear (three cards, two phones online together), nothing is merged.
+
+A card belongs to **the MAC of its device**, not to its address. When another device gets the address (short DHCP leases hand addresses around), the card goes offline instead of taking that device, and it follows its own device to its new address. A phone that changes its private MAC keeps its card; a MAC lent by a repeater, or one answering for two addresses at once, falls back to the address.

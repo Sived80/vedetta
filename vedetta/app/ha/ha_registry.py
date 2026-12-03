@@ -400,6 +400,12 @@ def active() -> bool:
         return False
 
 
+def answers() -> bool:
+    """The registry can say that a device is not in Home Assistant: the function is on and the registry was read at least once (or loaded
+    from its cache). Otherwise lookup() finds nothing because nothing is known, not because the device left Home Assistant."""
+    return bool(_state["at"]) and active()
+
+
 def lookup(mac, ip: str | None = None) -> dict | None:
     """HA record for that MAC or, if there is none, for that IP (None if HA does not know it or the function is off
     in the search flows). The MAC is safer than the IP, which can change."""

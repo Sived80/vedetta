@@ -327,6 +327,7 @@ dlg.addEventListener("click", function (e) {
       break;
     case "unshare-confirm":
       S.mi.view = "main";
+      renderMore();                // the confirmation goes at once: a second tap while saving finds no button to save again
       if (d) saveOverride(d, { ha_share: false }, true).then(function (saved) { renderMore(); if (saved) snack(t("js.ha.share.removed"), { kind: "success" }); });
       break;
     case "ignore-confirm": if (d) ignoreDevice(d, act); break;

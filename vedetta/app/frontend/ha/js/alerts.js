@@ -137,7 +137,8 @@ function testLine() {
 // disabled (the end of the line) hands it to the other arrow of its row; any other control that is disabled for a moment («Try», «Send a test»)
 // is waited for: the page holds the focus (Enter does nothing there) until the control comes back (18/11 review: keyboard users lost their place,
 // or a second Enter moved a recipient).
-var alPending = null;
+// alNext: where the focus goes after the next drawing whatever had it (the warning of the events on its safe button, then back to the switch).
+var alPending = null, alNext = null;
 function alFocusKey(el) {
   if (!el || !alDlg.contains(el)) return null;
   const a = Array.prototype.find.call(el.attributes, function (x) { return x.name.indexOf("data-al") === 0; });
@@ -154,7 +155,8 @@ function alRefocus(key) {
   alDlg.focus({ preventScroll: true });
 }
 function renderAlerts() {
-  const top = alDlg.scrollTop, focus = alFocusKey(document.activeElement) || alPending;
+  const top = alDlg.scrollTop, focus = alNext || alFocusKey(document.activeElement) || alPending;
+  alNext = null;
   alMenu = null;                                                                   // the drawing below takes the menu away
   alDlg.innerHTML = '<div class="al-top"><button type="button" class="al-x" data-al="close" title="' + esc(t("js.ha.more.close")) + '" aria-label="' + esc(t("js.ha.more.close")) + '">' +
     icon("close") + '</button><h2 id="alertsdlg-title">' + esc(t("js.ha.alerts.title")) + '</h2><span class="al-grow"></span>' +
@@ -210,7 +212,7 @@ function alTryOne(svc) {
 }
 // any scroll closes the menu (the page, or the table sideways on a phone: the menu would float away from its button), but not one inside the menu
 alDlg.addEventListener("scroll", function (e) { if (alMenu && !alMenu.contains(e.target)) alCloseMenu(); }, true);
-alDlg.addEventListener("close", function () { alPending = null; alEvAsk = false; });
+alDlg.addEventListener("close", function () { alPending = null; alNext = null; alEvAsk = false; });
 alDlg.addEventListener("cancel", function (e) { if (alMenu) { e.preventDefault(); alCloseMenu(); } });       // Esc closes the menu first, then the page
 alDlg.addEventListener("click", function (e) {
   const wait = e.target.closest("[data-al-wait]");
@@ -220,11 +222,11 @@ alDlg.addEventListener("click", function (e) {
   if (alMenu && !e.target.closest(".al-menu")) alCloseMenu();
   if (e.target.closest('[data-al="close"]')) return closeAlerts();
   if (e.target.closest('[data-al="events"]')) {
-    if (al.cfg.ha_events) { alEvAsk = !alEvAsk; return renderAlerts(); }
+    if (al.cfg.ha_events) { alEvAsk = !alEvAsk; alNext = alEvAsk ? { name: "data-al", value: "events-keep" } : null; return renderAlerts(); }
     return save({ ha_events: true });
   }
-  if (e.target.closest('[data-al="events-keep"]')) { alEvAsk = false; return renderAlerts(); }
-  if (e.target.closest('[data-al="events-off"]')) { alEvAsk = false; return save({ ha_events: false }); }
+  if (e.target.closest('[data-al="events-keep"]')) { alEvAsk = false; alNext = { name: "data-al", value: "events" }; return renderAlerts(); }
+  if (e.target.closest('[data-al="events-off"]')) { alEvAsk = false; alNext = { name: "data-al", value: "events" }; return save({ ha_events: false }); }
   const b = e.target.closest("[data-al-on], [data-al-up], [data-al-down], [data-al-try]");
   if (b && !b.disabled) {
     if (b.hasAttribute("data-al-on")) return alToggle(b.getAttribute("data-al-on"));

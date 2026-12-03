@@ -243,14 +243,18 @@ const bell = () => q("#more .mi-watch");
   check(tests.length === 1 && tests[0].service === "notify.persistent_notification" && rowOf("notify.persistent_notification").querySelector(".al-last.ok"), "«Prova» manda solo a quella riga e ne mostra l'esito");
   const saved = saves.length;
   // turning the events off stops the automations that start from them: it asks first, and the switch stays on until then
+  sw().focus();
   sw().click();
   await wait(200);
   const evAsk = dlg.querySelector('.fl-ask[role="alert"]');
+  check(doc.activeElement === dlg.querySelector('[data-al="events-keep"]'), "l'avviso prende il fuoco sul bottone che lascia acceso");
   check(!!evAsk && saves.length === saved && sw().getAttribute("aria-checked") === "true", "spegnere gli eventi chiede prima: acceso e niente salvato");
   check(!!evAsk && evAsk.querySelector("p").textContent.length > 40 && !/js\.ha/.test(evAsk.textContent), "e dice che le automazioni smettono di funzionare");
+  dlg.querySelector('[data-al="events-keep"]').focus();
   dlg.querySelector('[data-al="events-keep"]').click();
   await wait(100);
   check(!dlg.querySelector(".fl-ask") && saves.length === saved && sw().getAttribute("aria-checked") === "true", "Lascia acceso: niente cambia");
+  check(doc.activeElement === sw(), "e il fuoco torna sull'interruttore");
   sw().click();
   await wait(100);
   dlg.querySelector('[data-al="events-off"]').click();

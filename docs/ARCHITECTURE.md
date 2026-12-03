@@ -324,7 +324,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | part | lines | what it is for |
 |---|---|---|
 | `js/about.js` | 37 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/alerts.js` | 241 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/alerts.js` | 243 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/app.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/core-menu.js` | 277 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/core-ui.js` | 202 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -334,7 +334,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/export-vlan.js` | 109 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/export.js` | 272 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/filters.js` | 278 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/flows.js` | 174 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/flows.js` | 185 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/group-fold.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/group-order.js` | 79 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/ha-help.js` | 52 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -348,7 +348,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/live.js` | 280 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/log.js` | 168 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-attrs.js` | 234 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-edit.js` | 404 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-edit.js` | 405 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-evidence.js` | 148 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-graph.js` | 136 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-info.js` | 101 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

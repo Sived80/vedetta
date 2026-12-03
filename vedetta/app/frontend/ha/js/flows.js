@@ -23,12 +23,15 @@ function closeFlows() {
 var FL_PROFILES = ["initial", "associative", "deep"], FL_RISKS = ["easy", "invasive", "risky"], flTab = "initial", flOpen = {};
 // A function whose switching off has a consequence the user must read first: the searches in which it counts (ha_registry.active). It is
 // asked only when the switch would leave it off in all of them; until the answer the switch stays on and nothing is saved.
-var FL_ASK = { ha_registry: ["associative", "deep"] }, flAsk = null, flResetAsk = false;
-// The choices differ from the defaults: "Reset to defaults" would turn back on what the user turned off (also invasive and risky functions).
+// flFocus: the element that takes the keyboard focus after the next drawing (a warning on its safe button, then back where the user was).
+var FL_ASK = { ha_registry: ["associative", "deep"] }, flAsk = null, flResetAsk = false, flFocus = null;
+// "Reset to defaults" would turn back on something the user turned off (also invasive and risky functions); only functions turned on in
+// more go back off without asking.
 function flChanged() {
   const r = S.fl, d = r.defaults || {};
-  return FL_PROFILES.some(function (p) { return (r.flows[p].steps || []).slice().sort().join() !== (d[p] || []).slice().sort().join(); });
+  return FL_PROFILES.some(function (p) { return (d[p] || []).some(function (id) { return (r.flows[p].steps || []).indexOf(id) < 0; }); });
 }
+function flSwitch(p, id) { return '.fl-sw[data-p="' + p + '"][data-step="' + id + '"]'; }
 function flLastOff(p, id) {
   const where = FL_ASK[id];
   return !!where && where.indexOf(p) >= 0 && where.every(function (q) { return q === p || S.fl.flows[q].steps.indexOf(id) < 0; });
@@ -95,20 +98,25 @@ function renderFlows(focusTab) {
   flowsDlg.innerHTML = html;
   flRefresh();
   if (focusTab) flowsDlg.querySelector("#fl-tab-" + flTab).focus();
+  const focus = flFocus && flowsDlg.querySelector(flFocus);
+  flFocus = null;
+  if (focus) focus.focus();
 }
 flowsDlg.addEventListener("click", function (e) {
   if (e.target === flowsDlg || e.target.closest('[data-fl="close"]')) { flAsk = null; flResetAsk = false; return closeFlows(); }
-  if (e.target.closest('[data-fl="reset-keep"]')) { flResetAsk = false; renderFlows(); return; }
-  if (e.target.closest('[data-fl="reset-go"]')) { flResetAsk = false; flReset(); return; }
+  if (e.target.closest('[data-fl="reset-keep"]')) { flResetAsk = false; flFocus = '[data-fl="reset"]'; renderFlows(); return; }
+  // drawn again before the reset: the confirm button is gone, so a second click of a double click restores nothing more
+  if (e.target.closest('[data-fl="reset-go"]')) { flResetAsk = false; flFocus = '[data-fl="reset"]'; renderFlows(); flReset(); return; }
   if (e.target.closest('[data-fl="ask-off"]') && flAsk) {
     const steps = S.fl.flows[flAsk.p].steps, at = steps.indexOf(flAsk.id);
     if (at >= 0) steps.splice(at, 1);
+    flFocus = flSwitch(flAsk.p, flAsk.id);
     flAsk = null;
     renderFlows();
     flSave();
     return;
   }
-  if (e.target.closest('[data-fl="ask-keep"]')) { flAsk = null; renderFlows(); return; }
+  if (e.target.closest('[data-fl="ask-keep"]') && flAsk) { flFocus = flSwitch(flAsk.p, flAsk.id); flAsk = null; renderFlows(); return; }
   const tab = e.target.closest("[data-fl-tab]");
   if (tab) { flAsk = null; flResetAsk = false; flTab = tab.dataset.flTab; renderFlows(true); return; }
   const grp = e.target.closest("[data-fl-grp]");
@@ -119,7 +127,7 @@ flowsDlg.addEventListener("click", function (e) {
     grp.nextElementSibling.hidden = !open;
     return;
   }
-  if (e.target.closest('[data-fl="reset"]')) { flAsk = null; if (flChanged()) { flResetAsk = true; renderFlows(); } else flReset(); }
+  if (e.target.closest('[data-fl="reset"]')) { flAsk = null; if (flChanged()) { flResetAsk = true; flFocus = '[data-fl="reset-keep"]'; renderFlows(); } else flReset(); }
 });
 flowsDlg.addEventListener("keydown", function (e) {
   const tab = e.target.closest("[data-fl-tab]");
@@ -128,9 +136,12 @@ flowsDlg.addEventListener("keydown", function (e) {
   i = e.key === "Home" ? 0 : e.key === "End" ? 2 : (i + (e.key === "ArrowRight" ? 1 : 2)) % 3;
   flTab = FL_PROFILES[i];
   flAsk = null;
+  flResetAsk = false;
   renderFlows(true);
   e.preventDefault();
 });
+// closed by Esc too: no warning waits there for the next opening
+flowsDlg.addEventListener("close", function () { flAsk = null; flResetAsk = false; });
 // a line under the header block appears only when the list is scrolled
 flowsDlg.addEventListener("scroll", function (e) {
   if (e.target.id === "fl-panel") flowsDlg.querySelector(".fl-top").classList.toggle("scrolled", e.target.scrollTop > 0);
@@ -166,7 +177,7 @@ function flReset() {
 flowsDlg.addEventListener("change", function (e) {
   if (!e.target.classList.contains("fl-sw")) return;
   const p = e.target.dataset.p, id = e.target.dataset.step, steps = S.fl.flows[p].steps, at = steps.indexOf(id);
-  if (!e.target.checked && at >= 0 && flLastOff(p, id)) { e.target.checked = true; flAsk = { p: p, id: id }; renderFlows(); return; }
+  if (!e.target.checked && at >= 0 && flLastOff(p, id)) { e.target.checked = true; flAsk = { p: p, id: id }; flFocus = '[data-fl="ask-keep"]'; renderFlows(); return; }
   if (e.target.checked && at < 0) steps.push(id); else if (!e.target.checked && at >= 0) steps.splice(at, 1);
   flRefresh();
   flSave();

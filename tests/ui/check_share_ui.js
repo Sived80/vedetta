@@ -103,9 +103,12 @@ function openPage(mqtt, failSave) {
   check(on.posts.length === 1 && !!on.dom.window.document.querySelector('#more [data-act="share"]'), "Annulla: niente salvato, si torna alla scheda");
   on.dom.window.document.querySelector('#more [data-act="share"]').click();
   await wait(200);
-  on.dom.window.document.querySelector('#more [data-act="unshare-confirm"]').click();
+  const confirmBtn = on.dom.window.document.querySelector('#more [data-act="unshare-confirm"]');
+  confirmBtn.click();
+  check(!on.dom.window.document.querySelector('#more [data-act="unshare-confirm"]'), "confermato: la conferma sparisce subito, non resta a meta' mentre salva");
+  confirmBtn.click();                         // a double tap
   await wait(300);
-  check(on.posts.length === 2 && on.posts[1].ha_share === false, "confermato, toglie la condivisione");
+  check(on.posts.length === 2 && on.posts[1].ha_share === false, "confermato, toglie la condivisione una volta sola (" + (on.posts.length - 1) + ")");
   check(JSON.stringify(texts(on).slice(-1)) === JSON.stringify([words["js.ha.share.removed"]]), "dopo aver tolto la condivisione il messaggio dice «" + words["js.ha.share.removed"] + "» (dice: " + JSON.stringify(texts(on)) + ")");
   // ignoring a shared card says that Home Assistant loses it too
   on.dom.window.document.querySelector('#more [data-act="share"]').click();

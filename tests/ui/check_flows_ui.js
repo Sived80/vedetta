@@ -227,6 +227,79 @@ const click = (el) => el.dispatchEvent(new dom.window.MouseEvent("click", { bubb
   click(q('[data-fl-tab="deep"]'));
   check(qa('.fl-sw[data-p="deep"]').find((i) => i.dataset.step === sw.dataset.step).checked === true, "ripristina predefiniti riaccende la funzione");
 
+  const flip = (p, id, on) => {
+    qa(".fl-grp-h").forEach((g) => { if (g.getAttribute("aria-expanded") !== "true") click(g); });
+    const x = qa('.fl-sw[data-p="' + p + '"]').find((i) => i.dataset.step === id);
+    x.checked = on; x.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  };
+  // only functions turned ON by the user: the reset turns nothing back on, so it does not ask
+  flip("deep", "igmp", true);
+  await wait(120);
+  let rNow = resets;
+  click(q('[data-fl="reset"]'));
+  await wait(120);
+  check(!q(".card-actions .fl-ask") && resets === rNow + 1, "solo funzioni accese in piu': ripristina senza chiedere");
+
+  // the keyboard: the warning takes the focus on its safe button, and the focus comes back to the button that opened it
+  click(q('[data-fl-tab="deep"]'));
+  flip("deep", sw.dataset.step, false);
+  await wait(120);
+  click(q('[data-fl="reset"]'));
+  await wait(50);
+  check(doc.activeElement === q('[data-fl="reset-keep"]'), "l'avviso del ripristino prende il fuoco sul bottone che non cambia niente");
+  click(q('[data-fl="reset-keep"]'));
+  await wait(50);
+  check(doc.activeElement === q('[data-fl="reset"]'), "Annulla: il fuoco torna su Ripristina");
+
+  // a double click on the confirm restores once
+  click(q('[data-fl="reset"]'));
+  await wait(50);
+  rNow = resets;
+  const go2 = q('[data-fl="reset-go"]');
+  click(go2); click(go2);
+  await wait(150);
+  check(resets === rNow + 1, "doppio clic sul conferma: un solo ripristino (" + (resets - rNow) + ")");
+
+  // the arrow keys change tab and close the warning, as a click on a tab does
+  click(q('[data-fl-tab="deep"]'));
+  flip("deep", sw.dataset.step, false);
+  await wait(120);
+  click(q('[data-fl="reset"]'));
+  await wait(50);
+  q('[data-fl-tab="deep"]').dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+  check(!q(".card-actions .fl-ask"), "le frecce cambiano scheda e chiudono l'avviso del ripristino");
+
+  // Esc closes the window: the warnings do not wait there when it opens again
+  click(q('[data-fl="reset"]'));
+  await wait(50);
+  dlg().close();
+  dlg().dispatchEvent(new dom.window.Event("close"));
+  doc.getElementById("btn-menu").click();
+  click(doc.querySelector("#menu [data-flows]"));
+  await wait(200);
+  check(dlg().hasAttribute("open") && !q(".fl-ask"), "chiusa con Esc e riaperta: nessun avviso rimasto aperto");
+  flip("associative", "ha_registry", false);
+  await wait(120);
+  click(q('[data-fl-tab="deep"]'));
+  flip("deep", "ha_registry", false);
+  await wait(80);
+  check(!!q(".fl-ask") && doc.activeElement === q('[data-fl="ask-keep"]'), "l'avviso dei dati di Home Assistant prende il fuoco sul bottone che lascia acceso");
+  click(q('[data-fl="ask-keep"]'));
+  await wait(50);
+  const haNow = qa('.fl-sw[data-p="deep"]').find((i) => i.dataset.step === "ha_registry");
+  check(doc.activeElement === haNow, "Lascia acceso: il fuoco torna sull'interruttore");
+  flip("deep", "ha_registry", false);
+  await wait(80);
+  dlg().close();
+  dlg().dispatchEvent(new dom.window.Event("close"));
+  doc.getElementById("btn-menu").click();
+  click(doc.querySelector("#menu [data-flows]"));
+  await wait(200);
+  click(q('[data-fl-tab="deep"]'));
+  check(!q(".fl-ask"), "chiusa con Esc durante l'avviso dei dati di Home Assistant: riaperta, nessun avviso");
+  resetNow();
+  await wait(150);
+
   click(q('[data-fl="close"]'));
   check(!dlg().hasAttribute("open"), "la finestra si chiude");
   check(errors.length === 0, "nessun errore nella pagina" + (errors.length ? ": " + errors.join("; ") : ""));

@@ -229,7 +229,8 @@ def pick(candidates: list[tuple[str, str | None]]) -> tuple[str | None, str | No
 _TECHNICAL_RE = re.compile(r"^[a-z][a-z0-9]*[-_][0-9a-f]{6,12}$", re.IGNORECASE)
 _PLATFORM_WORDS = {"android", "iphone", "ipad", "ipod", "tablet", "phone", "device", "smartphone"}
 # The kernel name of a network interface (Linux and BSD: eth0, wlan0, en0, enp3s0, wlp2s0, br-lan...): some devices send it as their host name.
-_INTERFACE_RE = re.compile(r"^(?:(?:eth|wlan|wwan|usb|bond|br|en|eno|ens)\d+|(?:enp|wlp)\d+s\d+|lo|br-lan)$", re.IGNORECASE)
+_INTERFACE_RE = re.compile(r"^(?:(?:eth|wlan|wwan|usb|bond|br|en|eno|ens|wlo|end)\d+|(?:enp|wlp)\d+s\d+(?:f\d+)?|(?:enx|wlx)[0-9a-f]{12}|lo|br-lan)$",
+                           re.IGNORECASE)
 
 
 def is_placeholder(name: str | None) -> bool:

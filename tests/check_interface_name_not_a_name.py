@@ -9,7 +9,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "vedetta"))
 from app.recognition import naming  # noqa: E402
 
-for name in ("wlan0", "WLAN1", "eth0", "eth1", "en0", "eno1", "ens18", "enp3s0", "wlp2s0", "wwan0", "usb0", "br0", "br-lan", "bond0", "lo"):
+for name in ("wlan0", "WLAN1", "eth0", "eth1", "en0", "eno1", "ens18", "enp3s0", "wlp2s0", "wwan0", "usb0", "br0", "br-lan", "bond0", "lo",
+             "wlo1", "end0", "enp0s31f6", "enx00e04c680a1b", "wlx7cdd90a1b2c3"):
     assert naming.is_placeholder(name), name
 for name in ("Kitchen plug", "Ethan", "Lorenzo", "Brother", "Enzo", "eth", "Wlan Kitchen", "Living room TV", "en", "lounge", "Brlan"):
     assert not naming.is_placeholder(name), name

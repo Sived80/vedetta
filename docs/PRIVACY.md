@@ -39,7 +39,7 @@ Then you choose **which days** to include: tap the first and the last day on the
 
 For *For me* there is no masking and no check: only the fields that look like a credential (a password, a token, a key) are still replaced, so a file handed over by mistake does not carry them.
 
-Neither export holds the copies of the cards you ignored (kept only so that *Restore* gives them back as they were): they are deleted when you restore or forget the device, or delete its network.
+Neither export holds the copies of the cards you ignored (kept only so that *Restore* gives them back as they were): they are deleted when you restore or forget the device, or delete its network. The same for the copies of the cards you removed (kept only so that a card comes back when its device does): a copy is deleted when its card comes back, and none is kept when you choose *Forget everything about this device*.
 
 **Flag the device you are reporting.** Open the device sheet and press *Flag this device*, optionally with a short note ("turns on by itself at 3 am"). The export then has a section with that device's card, the reasons behind its name, brand and type, its last 14 days of history and your note, so the report says where to look. Up to 5 devices. The note is masked like the rest (a word that belongs to a device name is replaced too), but **do not write personal data in it**.
 

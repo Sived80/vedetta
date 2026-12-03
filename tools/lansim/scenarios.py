@@ -324,7 +324,7 @@ def s11b_laptop_comes_back(code_dir: str) -> dict:
 
 
 def s11c_automatic_name(code_dir: str) -> dict:
-    """As S11, but the laptop's card keeps the name the laptop announced (nobody named it): the console must not carry on with it."""
+    """As S11, but the laptop's card keeps the name the laptop announced (nobody named it): the console must not carry on with it (since #97 the card stays the laptop's, offline)."""
     return _console_takes_address(code_dir, user_named=False, laptop_returns=False)
 
 
@@ -346,13 +346,14 @@ def _pair(code_dir: str, first: str, second: str) -> dict:
         lan.add_client("c2", "70:00:00:00:00:52", 20)
         lan.announce("c2", second, "70:00:00:00:00:52", address, "second-" + second)
         vedetta.wait_cycles(SETTLE + 3)
-        after = [c["name"] for c in _card_at(vedetta, address)]
-        return {"before": before, "after": after, "cards_total": len(vedetta.cards()), "ip_conflict_rows": _ip_conflict_rows(vedetta), "links": _links(vedetta, truth)}
+        at_address = _card_at(vedetta, address)
+        after = [c["name"] for c in at_address]
+        return {"before": before, "after": after, "online_after": [c["name"] for c in at_address if c.get("online")], "cards_total": len(vedetta.cards()), "ip_conflict_rows": _ip_conflict_rows(vedetta), "links": _links(vedetta, truth)}
 
 
 def s13_any_pair(code_dir: str) -> dict:
-    """Any device can take the address of any other: after the change the card must carry the name of the device that is there now (not the one announced by the one that left), for every pair of
-    different kinds. For two devices of the same kind the two fingerprints are the same, so the rule cannot tell them apart: a known limit, measured here."""
+    """Any device can take the address of any other: after the change no card at the address is online with the name announced by the one that left, for every pair of kinds. Since #97 a card is
+    the device of its MAC: the card of the one that left stays its own, offline, and does not take the other device (two burnt-in MACs), also for two devices of the same kind."""
     results = {}
     for first, second in PAIRS:
         results["%s -> %s" % (first, second)] = outcome = _pair(code_dir, first, second)

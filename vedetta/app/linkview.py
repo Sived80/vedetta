@@ -70,6 +70,16 @@ def row(device_id: str) -> dict | None:
     return _rows.get(device_id)
 
 
+def chosen(device_id: str) -> str | None:
+    """The MAC the gesture "this is a new device" gave the card, while its link is not usable yet: the request the writer has not taken, else a
+    linked row of source "user" (young for two judgements). The card's last MAC from the gesture on (#97: not the old device's)."""
+    asked = _requests.get(device_id)
+    if asked and asked[0] == "relink":
+        return asked[1]
+    r = _rows.get(device_id)
+    return r["mac"] if r and r.get("source") == "user" and r.get("state") == "linked" else None
+
+
 def release(device_id: str) -> None:
     """The link of the card is not used from now, and the writer deletes it at its next judgement (two cards of one phone were merged)."""
     _released.add(device_id)

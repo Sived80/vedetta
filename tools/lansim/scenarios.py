@@ -12,7 +12,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from tools.lansim import phases, routed
+from tools.lansim import observe, phases, routed
 from tools.lansim.lan import EXTENDER2_MAC, EXTENDER_MAC, ROUTED_CIDR, ROUTER_MAC, SUBNET, Lan, _ns
 from tools.lansim.vedetta_proc import ADDRESS as VEDETTA_ADDRESS, PORT as VEDETTA_PORT, VedettaProcess
 
@@ -1224,4 +1224,54 @@ def s44_add_all_large(code_dir: str) -> dict:
                     "untold": len([ip for ip in found if ip not in cards and ip not in told]), "listed_again_with_card": len(set(again) & cards)}
 
 
-SCENARIOS = {"S1": s1_stable, "S4": s4_extender_holds, "S5": s5_inherited_name, "S10": s10_two_extenders, "S11": s11_console_takes_address, "S11B": s11b_laptop_comes_back, "S11C": s11c_automatic_name, "S12": s12_camera_ignores_broadcast, "S13": s13_any_pair, "S13L": s13l_link_holds, "S11L": s11l_laptop_followed, "S31": s31_swap, "S32": s32_move, "S33": s33_replaced, "S35": s35_tv_away_stays_listed, "S37": s37_new_device_found_by_the_slices, "S38": s38_button_lists_the_quiet_tv, "S39": s39_phone_rotates_its_mac, "S40": s40_two_phones_same_model, "S41": s41_routed_new_device, "S42": s42_routed_card_goes_away, "S43": s43_on_at_install_is_listed, "S36": s36_console_at_linked_address, "S30": s30_upgrade_and_back, "S14": s14_shared_address, "S14B": s14b_slower_relay, "S14C": s14c_continuous, "S15": s15_drop_together, "S16": s16_restart_every_150s, "S17": s17_gateway_slows_down, "S10D": lambda code_dir: s10_two_extenders(code_dir, dense=True), "S44": s44_add_all_large}
+# O1: an observation, not a test (no verdict): the table of tools/lansim/observe.py after each step, to compare two versions of the code by what they do.
+OBSERVE_HOUSE = [("tv", "3c:00:00:00:0b:01", 50), ("printer", "3c:00:00:00:0b:02", 51), ("laptop", "3c:00:00:00:0b:03", 52), ("camera", "3c:00:00:00:0b:04", 53)]
+OBSERVE_GUEST = ("guest", "3c:00:00:00:0b:05", 54)
+OBSERVE_WAIT_S = 420       # a full sweep of the network and a cycle: a device that joins is seen by then
+
+
+def _wait_row(vedetta: VedettaProcess, macs: dict, mac: str, done, timeout: float) -> None:
+    """Waits until the row of `mac` in the table satisfies `done(row)`, at most `timeout` seconds."""
+    start = time.time()
+    while time.time() - start < timeout:
+        if done(observe.take(vedetta, macs).get(mac) or {}):
+            return
+        time.sleep(10)
+
+
+def o1_install_remove_return(code_dir: str) -> dict:
+    """Four devices are on when Vedetta starts (the starting point). The person adds two of them (tv, printer) and leaves the other two (laptop, camera) out on
+    purpose. A guest joins. The person removes the printer's card; the printer leaves the network and comes back. Returns the labels of the MACs and the table of
+    every device after each step: what the person sees (card, "+N", alerts) and what Vedetta keeps (known_macs)."""
+    with Lan() as lan:
+        macs = dict(_base_macs())
+        for name, mac, n in OBSERVE_HOUSE:
+            macs[lan.add_client(name, mac, n)] = mac
+        labels = {mac: name for name, mac, _ in OBSERVE_HOUSE + [OBSERVE_GUEST]}
+        labels.update({ROUTER_MAC: "router", EXTENDER_MAC: "extender"})
+        at = {name: "%s.%d" % (SUBNET, n) for name, _, n in OBSERVE_HOUSE + [OBSERVE_GUEST]}
+        with VedettaProcess(code_dir) as vedetta:
+            steps = []
+
+            def step(label: str) -> None:
+                vedetta.wait_cycles(SETTLE)
+                steps.append((label, observe.take(vedetta, macs)))
+            step("1 install")
+            vedetta.post("/api/scan/quick", {})
+            vedetta.post("/api/devices/add", {"devices": [{"ip": at["tv"], "name": ""}, {"ip": at["printer"], "name": ""}]})
+            step("2 tv and printer added")
+            name, mac, n = OBSERVE_GUEST
+            macs[lan.add_client(name, mac, n)] = mac
+            _wait_row(vedetta, macs, mac, lambda r: r.get("listed") or r.get("card"), OBSERVE_WAIT_S)
+            step("3 guest joined")
+            vedetta.remove(_id_at(vedetta, at["printer"]))
+            step("4 printer card removed")
+            lan.link("printer", False)
+            vedetta.wait_cycles(SETTLE)
+            lan.link("printer", True)
+            _wait_row(vedetta, macs, OBSERVE_HOUSE[1][1], lambda r: r.get("listed") or r.get("online"), OBSERVE_WAIT_S)
+            step("5 printer back")
+    return {"labels": labels, "steps": steps}
+
+
+SCENARIOS = {"S1": s1_stable, "S4": s4_extender_holds, "S5": s5_inherited_name, "S10": s10_two_extenders, "S11": s11_console_takes_address, "S11B": s11b_laptop_comes_back, "S11C": s11c_automatic_name, "S12": s12_camera_ignores_broadcast, "S13": s13_any_pair, "S13L": s13l_link_holds, "S11L": s11l_laptop_followed, "S31": s31_swap, "S32": s32_move, "S33": s33_replaced, "S35": s35_tv_away_stays_listed, "S37": s37_new_device_found_by_the_slices, "S38": s38_button_lists_the_quiet_tv, "S39": s39_phone_rotates_its_mac, "S40": s40_two_phones_same_model, "S41": s41_routed_new_device, "S42": s42_routed_card_goes_away, "S43": s43_on_at_install_is_listed, "S36": s36_console_at_linked_address, "S30": s30_upgrade_and_back, "S14": s14_shared_address, "S14B": s14b_slower_relay, "S14C": s14c_continuous, "S15": s15_drop_together, "S16": s16_restart_every_150s, "S17": s17_gateway_slows_down, "S10D": lambda code_dir: s10_two_extenders(code_dir, dense=True), "S44": s44_add_all_large, "O1": o1_install_remove_return}

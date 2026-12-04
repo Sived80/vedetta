@@ -5,6 +5,7 @@
     python tools/replay_exports.py report.txt other.zip # these files
     python tools/replay_exports.py --base 9fbd711       # compare with another revision
     python tools/replay_exports.py --all                # also the devices whose group does not change
+    python tools/replay_exports.py --why "name or address" # and the clues behind the group of these devices, in both versions
 
 Prints the devices whose group changes (name, address, group in the export, before, after). Nothing is written to disk: the
 export is read in memory and the old code is extracted to a temporary folder that is deleted. The exports are not in the
@@ -38,6 +39,24 @@ def load_ha_data(root: Path):
         sys.path.pop(0)
 
 
+def load_code(root: Path):
+    """(ha_data, ha_type_evidence or None) of the code in `root`: the clues are read from the same load, before the next one takes the modules away."""
+    ha = load_ha_data(root)
+    return ha, sys.modules.get("app.ha.ha_type_evidence")
+
+
+def why(evidence, dev: dict, adapter: str | None) -> list[str]:
+    """The clues of one device, the strongest first: points, group, family, where it was read."""
+    if evidence is None:
+        return ["(this version has no list of clues)"]
+    clues = sorted(evidence.type_evidence(dev, adapter), key=lambda c: (-c["pts"], c["group"]))
+    return ["%3d %-10s %-12s %s" % (c["pts"], c["group"], c["family"], c["source"]) for c in clues] or ["(no clue)"]
+
+
+def _asked(card: dict, wanted: list) -> bool:
+    return any(w.lower() in str(card.get("name") or "").lower() or w == card.get("ip") for w in wanted)
+
+
 def build(card: dict, registry: dict, with_entity_kinds: bool) -> tuple[dict, str | None]:
     extra = {a["key"]: a["value"] for a in card.get("attrs") or [] if isinstance(a.get("value"), str)}
     mac = (card.get("mac") or "").lower()
@@ -61,6 +80,7 @@ def main() -> int:
     ap.add_argument("files", nargs="*")
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--why", action="append", default=[], help="a name (or part of it) or an address: print the clues of the group of these devices")
     args = ap.parse_args()
     files = [Path(f) for f in args.files] or sorted((Path.home() / ".vedetta" / "exports").glob("*"))
     if not files:
@@ -72,8 +92,8 @@ def main() -> int:
         tar.write_bytes(data)
         with tarfile.open(tar) as t:
             t.extractall(tmp)
-        old = load_ha_data(Path(tmp) / "vedetta")
-        new = load_ha_data(ROOT / "vedetta")
+        old, old_ev = load_code(Path(tmp) / "vedetta")
+        new, new_ev = load_code(ROOT / "vedetta")
         # a revision that already reads the kinds of entities of a Home Assistant device (entity_domains) gets the same card as the new code: only an older
         # one is given the assumption "no named entity = only a tracker", otherwise a difference of INPUT would show up as a difference of behaviour
         old_reads_kinds = any("entity_domains" in f.read_text(encoding="utf-8") for f in Path(old.__file__).parent.glob("*.py"))   # the whole package: the code has been split over several files
@@ -91,6 +111,12 @@ def main() -> int:
                 if g_old != g_new or args.all:
                     changed += g_old != g_new
                     print("  %-24s %-15s export=%-8s %-8s -> %s%s" % (c["name"][:24], c["ip"], c.get("type"), g_old, g_new, "" if g_old == g_new else "   <--"))
+                if _asked(c, args.why):
+                    print("  %-24s %-15s export=%-8s %-8s -> %s" % (c["name"][:24], c["ip"], c.get("type"), g_old, g_new))
+                    for label, ev, d in (("before", old_ev, d0), ("after", new_ev, d1)):
+                        print("      %s:" % label)
+                        for line in why(ev, d, a):
+                            print("        " + line)
         print("\ndevices: %d, group changed: %d" % (total, changed))
     return 0
 

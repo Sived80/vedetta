@@ -82,21 +82,24 @@ class NewDeviceWatch:
                     if not blocklist.matches(mac=m, ip=o["ip"], name=o["hostname"])}
         hidden_macs = set()
         refused_macs = set()
+        heard = {newdevices.normalize_mac((h or {}).get("mac")) for h in arp.values()} - {None}   # answered now: not only listed by the inventory
         for mac, obs in observed.items():
-            await self._return_card(mac, obs, configs, configured_macs, hidden_macs, refused_macs)
+            await self._return_card(mac, obs, configs, configured_macs, hidden_macs, refused_macs, mac in heard)
         baseline, self.baseline_blocks = self.baseline_blocks, ()
         return await asyncio.to_thread(
             newdevices.evaluate, observed, inventory_view.unlinked_ips(configs), configured_macs, newdevices.own_macs(),
             baseline_blocks=baseline, predecessor=_successors_of, removed_macs=hidden_macs, refused_macs=refused_macs,
         )
 
-    async def _return_card(self, mac: str, obs: dict, configs: list, configured_macs: set, hidden_macs: set, refused_macs: set) -> None:
-        """Return a saved card at the address seen now; a refused one stays in the new-device list."""
+    async def _return_card(self, mac: str, obs: dict, configs: list, configured_macs: set, hidden_macs: set, refused_macs: set,
+                           heard: bool = True) -> None:
+        """Return a saved card at the address seen now; a refused one stays in the new-device list. `heard`: the device answered in this round; one
+        the inventory only remembers is no sighting (removed_cards.away would take it for a device that never left)."""
         card = await asyncio.to_thread(removed_cards.find, mac)
         if not card:
             return
-        if any(c["id"] == card["id"] for c in configs):
-            hidden_macs.add(mac)
+        if any(c["id"] == card["id"] for c in configs) or not heard or not await asyncio.to_thread(removed_cards.away, mac):
+            hidden_macs.add(mac)       # still on since its card was removed: neither the card nor a new device
             return
         restored = await asyncio.to_thread(devices_config.restore_card, {**card, "ip": obs["ip"]})
         if not restored:

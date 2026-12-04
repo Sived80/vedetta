@@ -40,7 +40,7 @@ class PurgeMixin:
         tables = ("presence_events", "scans", "latency", "identity_change", "mac_memory", "mac_takeover", "card_mac")
         with self._lock:
             try:
-                count = sum(self._db.execute("DELETE FROM " + table + " WHERE " + _IDS, params).rowcount for table in tables)
+                count = sum(self._db.execute("DELETE FROM " + table + " WHERE " + _IDS, params).rowcount for table in tables)  # noqa: S608  table names from the tuple above
                 count += self._db.execute("DELETE FROM health_finding WHERE subject IN (SELECT value FROM json_each(:ids))", params).rowcount
                 self._db.commit()
             except Exception:

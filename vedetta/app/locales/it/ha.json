@@ -232,7 +232,7 @@
   "js.ha.act.more_actions": "Altre azioni",
   "js.ha.remove.button": "Rimuovi dispositivo",
   "js.ha.remove.title": "Rimuovere {name}?",
-  "js.ha.remove.text": "La scheda scompare dalla plancia. Quando il dispositivo torna in rete, la scheda riappare con nome, scelte e cronologia.",
+  "js.ha.remove.text": "La scheda scompare dalla plancia. Quando il dispositivo esce dalla rete e poi torna, la scheda riappare con nome, scelte e cronologia.",
   "js.ha.remove.forget": "Dimentica tutto di questo dispositivo",
   "js.ha.remove.forget_hint": "Nome, scelte e cronologia vengono eliminati. Quando torna in rete, compare tra i nuovi dispositivi e viene riconosciuto da capo.",
   "js.ha.remove.confirm": "Rimuovi",

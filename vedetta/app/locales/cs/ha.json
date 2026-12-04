@@ -240,7 +240,7 @@
   "js.ha.act.more_actions": "Další akce",
   "js.ha.remove.button": "Odebrat zařízení",
   "js.ha.remove.title": "Odebrat {name}?",
-  "js.ha.remove.text": "Karta zmizí z nástěnky. Jakmile se zařízení znovu objeví v síti, karta se vrátí se svým názvem, nastavením a historií.",
+  "js.ha.remove.text": "Karta zmizí z nástěnky. Když zařízení opustí síť a pak se vrátí, karta se vrátí se svým názvem, nastavením a historií.",
   "js.ha.remove.forget": "Zapomenout vše o tomto zařízení",
   "js.ha.remove.forget_hint": "Název, nastavení a historie budou smazány. Až se zařízení znovu objeví v síti, nabídne se mezi novými a rozpozná se od začátku.",
   "js.ha.remove.confirm": "Odebrat",

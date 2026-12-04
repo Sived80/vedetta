@@ -113,10 +113,8 @@ def evaluate(observed: dict[str, dict], configured_ips: set[str], configured_mac
     rows = hist.known_all()
     if hist.meta_get(BASELINE_KEY) is None:
         _seed_baseline(observed, hist, now)
-        rows = hist.known_all()
-        _orphans = _find_orphans(observed, rows, configured_ips, configured_macs, removed_macs, refused_macs)
-        return [], list_new(hist)
-    _orphans = _find_orphans(observed, rows, configured_ips, configured_macs, removed_macs, refused_macs)
+        _orphans = set()          # the starting point: everything known, nothing listed
+        return [], []
     this_round = _Round(hist, configured_ips, configured_macs, baseline_blocks, now, refused_macs)
     this_round.inherit(rows, _successions(predecessor, [m for m in observed if m not in rows]))
     fresh: list[dict] = []
@@ -124,14 +122,19 @@ def evaluate(observed: dict[str, dict], configured_ips: set[str], configured_mac
         entry = this_round.register(mac, obs, rows.get(mac))
         if entry is not None:
             fresh.append(entry)
+    _orphans = _find_orphans(observed, rows, configured_ips, configured_macs, removed_macs, refused_macs, hist)   # after the round: its rows as they were before it
     return fresh, list_new(hist)
 
 
 def _find_orphans(observed: dict, rows: dict, configured_ips: set, configured_macs: set, removed_macs: set,
-                  refused_macs: set) -> set[str]:
-    """Known MACs with no card are visible in the list, never announced as newly arrived."""
-    return {mac for mac, obs in observed.items() if mac in rows and rows[mac]["status"] == "known"
-            and mac not in configured_macs and (obs["ip"] not in configured_ips or mac in refused_macs) and mac not in removed_macs}
+                  refused_macs: set, hist: History = history) -> set[str]:
+    """Known MACs whose card is gone (a card lost before "Remove" kept a copy) are visible in the list, never announced as newly arrived. Only a MAC
+    that the presence history saw behind a card: the devices of the starting point, known without ever having a card, stay out (the virtual LAN
+    showed the router, the repeater and everything on at the first start in the list) and are found with "Scan network" as before."""
+    cardless = [mac for mac, obs in observed.items() if (rows.get(mac) or {}).get("status") == "known"
+                and mac not in configured_macs and (obs.get("ip") not in configured_ips or mac in refused_macs) and mac not in removed_macs]
+    had_card = set(hist.mac_owners(cardless)) if cardless else set()      # MACs as the history stores them: upper case
+    return {mac for mac in cardless if mac.upper() in had_card or mac in refused_macs}   # a copy that could not return had a card too
 
 
 def _successions(predecessor, unseen: list[str]) -> dict[str, str]:

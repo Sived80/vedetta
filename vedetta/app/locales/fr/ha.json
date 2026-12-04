@@ -232,7 +232,7 @@
   "js.ha.act.more_actions": "Plus d'actions",
   "js.ha.remove.button": "Supprimer l’appareil",
   "js.ha.remove.title": "Supprimer {name} ?",
-  "js.ha.remove.text": "La fiche quitte le tableau de bord. Quand l’appareil réapparaît sur le réseau, sa fiche revient avec son nom, vos choix et son historique.",
+  "js.ha.remove.text": "La fiche quitte le tableau de bord. Quand l’appareil quitte le réseau puis revient, sa fiche revient avec son nom, vos choix et son historique.",
   "js.ha.remove.forget": "Tout oublier de cet appareil",
   "js.ha.remove.forget_hint": "Son nom, vos choix et son historique sont supprimés. Quand il réapparaît, il figure parmi les nouveaux appareils et est reconnu à nouveau.",
   "js.ha.remove.confirm": "Supprimer",

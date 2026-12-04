@@ -232,7 +232,7 @@
   "js.ha.act.more_actions": "More actions",
   "js.ha.remove.button": "Remove device",
   "js.ha.remove.title": "Remove {name}?",
-  "js.ha.remove.text": "The card leaves the dashboard. When the device is seen on the network again, its card comes back with its name, choices and history.",
+  "js.ha.remove.text": "The card leaves the dashboard. When the device leaves the network and comes back, its card returns with its name, choices and history.",
   "js.ha.remove.forget": "Forget everything about this device",
   "js.ha.remove.forget_hint": "Its name, choices and history are deleted. When seen again, it is offered among new devices and recognised from scratch.",
   "js.ha.remove.confirm": "Remove",

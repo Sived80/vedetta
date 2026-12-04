@@ -899,7 +899,9 @@
     "ac"
    ],
    "w": 4,
-   "mdns": [],
+   "mdns": [
+    "_daikin._tcp"
+   ],
    "upnp": []
   },
   {

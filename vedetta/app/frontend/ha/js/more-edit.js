@@ -209,7 +209,7 @@ function openKindMenu(btn, d) {
     if (input) input.focus();
   }
 }
-// Menu of the three dots in the header of the card: "Customize card" (the edit icons show or hide) and "Ignore device". Same rules as the type menu.
+// Menu of the three dots in the header of the card: "Customize card" (the edit icons show or hide), "Remove device" and "Ignore device". Same rules as the type menu.
 var cardMenu = null;
 function closeCardMenu() {
   if (cardMenu) { cardMenu.remove(); cardMenu = null; }
@@ -224,7 +224,8 @@ function openCardMenu(btn) {
   m.className = "menu type-menu card-menu"; m.setAttribute("role", "menu");
   m.innerHTML = '<button type="button" class="menu-item rp" role="menuitemcheckbox" data-act="edit-toggle" aria-checked="' + !!S.mi.edit + '">' + icon("pencil") +
     "<span>" + esc(t("js.ha.act.edit_toggle")) + '</span><span class="menu-check">' + icon("check") + "</span></button>" +
-    '<button type="button" class="menu-item rp" role="menuitem" data-act="ignore">' + icon("eye-off") + "<span>" + esc(t("js.ha.act.ignore")) + "</span></button>";
+    '<button type="button" class="menu-item rp" role="menuitem" data-act="ignore">' + icon("eye-off") + "<span>" + esc(t("js.ha.act.ignore")) + "</span></button>" +
+    ((S.devices.get(S.open) || {}).passive ? "" : '<button type="button" class="menu-item rp" role="menuitem" data-act="remove">' + icon("delete-outline") + "<span>" + esc(t("js.ha.remove.button")) + "</span></button>");
   const r = btn.getBoundingClientRect();
   m.style.top = Math.round(r.bottom + 4) + "px";
   m.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + "px";
@@ -267,6 +268,14 @@ export function renderIgnore(d) {
     '<div class="mi-body"><div class="confirm"><span class="confirm-ic">' + icon("eye-off") + "</span><p>" + esc(text) + "</p></div></div>" +
     '<div class="mi-actions"><button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + "</button>" +
     '<button type="button" class="btn filled danger rp" data-act="ignore-confirm">' + esc(t("js.ha.act.ignore")) + "</button></div></div>";
+}
+
+export function renderRemove(d) {
+  dlg.innerHTML = '<div class="mi">' + miHeader(null, t("js.ha.remove.title", { name: d.name }), true) +
+    '<div class="mi-body"><div class="confirm"><span class="confirm-ic">' + icon("delete-outline") + "</span><p>" + esc(t("js.ha.remove.text")) + "</p></div>" +
+    '<label class="fl-row"><span class="fl-text"><b>' + esc(t("js.ha.remove.forget")) + '</b><span class="field-hint">' + esc(t("js.ha.remove.forget_hint")) + '</span></span><input type="checkbox" class="fl-sw" id="remove-forget"></label></div>' +
+    '<div class="mi-actions"><button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + "</button>" +
+    '<button type="button" class="btn filled danger rp" data-act="remove-confirm">' + esc(t("js.ha.remove.confirm")) + "</button></div></div>";
 }
 
 function copyText(text) {
@@ -393,6 +402,7 @@ dlg.addEventListener("click", function (e) {
     case "family-menu": if (d) openTypeMenu(act, d, "family"); break;
     case "kind-menu": if (d) openKindMenu(act, d); break;
     case "ignore": S.mi.view = "ignore"; renderMore(); break;
+    case "remove": S.mi.view = "remove"; renderMore(); break;
     case "deep":
       if (d && deepOneBusy(d.id)) break;
       // Once the search has started, return to the dashboard: progress is visible on the card.
@@ -419,6 +429,7 @@ dlg.addEventListener("click", function (e) {
       if (d) saveOverride(d, { ha_share: false }, true).then(function (saved) { renderMore(); if (saved) snack(t("js.ha.share.removed"), { kind: "success" }); });
       break;
     case "ignore-confirm": if (d) ignoreDevice(d, act); break;
+    case "remove-confirm": if (d) removeDevice(d, act); break;
   }
 });
 // The bell on: it promises an alert only when someone gets the alerts (a recipient in Alerts, or the events on); after the install nobody
@@ -488,6 +499,16 @@ function ignoreDevice(d, btn) {
   }).catch(function () {
     btn.disabled = false;
     snack(t("js.ha.toast.ignore_failed"), { kind: "error" });
+  });
+}
+function removeDevice(d, btn) {
+  const box = $("remove-forget"), forget = !!(box && box.checked);
+  btn.disabled = true;
+  api("/api/devices/" + encodeURIComponent(d.id) + "?forget=" + forget, { method: "DELETE" }).then(function () {
+    closeMore();
+  }).catch(function () {
+    btn.disabled = false;
+    snack(t("js.ha.remove.failed"), { kind: "error" });
   });
 }
 

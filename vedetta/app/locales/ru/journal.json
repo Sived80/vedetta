@@ -3,6 +3,7 @@
   "journal.analyzed": "Анализ {ip} завершён (открытых портов: {ports})",
   "journal.cancelled": "Поиск отменён (остановлено проверок: {n})",
   "journal.added": "{name} ({ip}) добавлено на панель",
+  "journal.returned": "{name} снова в сети",
   "journal.removed": "{name} ({ip}) удалено с панели",
   "journal.ignored": "{name} ({ip}) удалено и скрыто",
   "journal.paused": "Наблюдение приостановлено на {minutes} мин",

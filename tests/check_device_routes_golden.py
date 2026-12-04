@@ -213,7 +213,8 @@ def case_wake():
 
 def case_delete():
     cfgs = configs()
-    device_id = pick(IDS + ["ghost"])
+    devices_config.load_devices = fake_load(cfgs)  # deleting a card now reads its saved configuration for the return copy
+    device_id = pick([c["id"] for c in cfgs] * 10 + IDS + ["ghost"])
     state.devices.clear()
     if rng.random() < 0.7:
         ip = pick(["10.0.0.1", "10.0.0.2", None])

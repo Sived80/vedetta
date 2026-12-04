@@ -117,10 +117,10 @@ async def api_passive_rename(mac: str, request: Request):
 
 @router.post("/api/devices/ha-{mac}/override")
 async def api_passive_override(mac: str, request: Request):
-    """Brand and type chosen by hand (empty = back to what Home Assistant says). The flag and the sharing do not exist for these devices."""
+    """Brand, type, family and finer kind chosen by hand (empty = back to what Home Assistant says). The flag and the sharing do not exist for these devices."""
     body = await json_dict(request)
     found = _mac_or_404(mac)
-    for key in ("brand", "type", "family"):
+    for key in ("brand", "type", "family", "kind"):
         if key in body:
             _set_choice(found, key, body[key])
     return _changed()
@@ -132,6 +132,8 @@ def _set_choice(mac: str, key: str, raw) -> None:
         raise HTTPException(400, "Tipo non valido")
     if key == "family" and value and value not in device_groups.ALL_FAMILIES:
         raise HTTPException(400, "Famiglia non valida")
+    if key == "kind" and value and value not in ha_data.kind_ids():
+        raise HTTPException(400, "Tipo di dispositivo non valido")
     passive_store.set_edit(mac, key, value[:BRAND_MAX] if value else None)
 
 

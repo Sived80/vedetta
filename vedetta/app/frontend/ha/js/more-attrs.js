@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-import { $, ago, api, canOpen, esc, familiesOf, familyLabel, familyOf, icon, t, typeLabel } from "./core.js";
+import { $, ago, api, canOpen, devIcon, esc, familiesOf, familyLabel, familyOf, icon, t, typeLabel } from "./core.js";
 import { S } from "./core-ui.js";
 import { DEBUG } from "./debug.js";
 import { deepOffText, deepOneBusy } from "./deep.js";
@@ -105,6 +105,13 @@ export function miAttrs(d) {
     row(t("js.ha.attr.family"), esc(familyLabel(familyOf(d))) + (d.family_user ? ' <span style="opacity:.65">· ' + esc(t("js.ha.type.manual")) + "</span>" : ""),
       '<button type="button" class="icon-btn small touch rp mi-ed" data-act="family-menu" aria-haspopup="true" title="' + esc(t("js.ha.act.edit_family")) +
       '" aria-label="' + esc(t("js.ha.act.edit_family")) + '">' + icon("chevron-down") + "</button>", true);
+  }
+  // the finer kind (the icon of the card), chosen by hand too: among the kinds of the card's group (the other groups have none to offer)
+  if (d.type !== "generic") {
+    row(t("js.ha.attr.kind"), '<span class="kind-shown">' + icon(devIcon(d)) + "<span>" + esc(d.kind ? t("js.ha.kind." + d.kind) : t("js.ha.kind.none")) + "</span></span>" +
+      (d.kind_user ? ' <span style="opacity:.65">· ' + esc(t("js.ha.type.manual")) + "</span>" : ""),
+      '<button type="button" class="icon-btn small touch rp mi-ed" data-act="kind-menu" aria-haspopup="true" title="' + esc(t("js.ha.act.edit_kind")) +
+      '" aria-label="' + esc(t("js.ha.act.edit_kind")) + '">' + icon("chevron-down") + "</button>", true);
   }
   const an = S.analysis[d.id];
   if (an) row(t("js.ha.attr.analysis"), esc(t("js.ha.an.state." + an.state)) + '<div class="field-hint">' +

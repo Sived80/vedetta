@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-"""Golden-master test of ha_data.compact_device and ha_data._kinds. compact_device runs with its collaborators (brand logo, effective_type, icon_for, effective_family, _signal, i18n, identity_shift) replaced
+"""Golden-master test of ha_data.compact_device and ha_data._kinds. compact_device runs with its collaborators (brand logo, effective_type, icon_for, effective_kind, chosen_kind_row, effective_family, _signal, i18n, identity_shift) replaced
 by in-memory fakes that record every call; _kinds runs with a fake file reader (the content of device_kinds.json: valid, broken, missing key, odd entries) and the module cache reset in every
 case, and is called twice to check the cache. 3000 generated cases must give exactly the same result (key ORDER included, or the exception) AND the same ordered calls as the code before the
 functions were split. tests/golden/ha_data_compact_kinds.json keeps one sha1 per case plus a readable sample.
@@ -57,9 +57,19 @@ def fake_effective_type(device, cfg):
     return [None, "lamp", "pc", ""][h("et", repr(device.get("id"))) % 4]
 
 
-def fake_icon_for(device, adapter, t):
+def fake_icon_for(device, adapter, t, cfg=None):
     LOG.append(["icon_for", repr(device.get("id")), repr(adapter), repr(t)])
     return ["mdi:a", None, "mdi:b"][h("icon", repr(adapter), repr(t)) % 3]
+
+
+def fake_effective_kind(device, cfg, t):
+    LOG.append(["effective_kind", repr(device.get("id")), repr(t)])
+    return [None, "thermostat", "aircon"][h("kind", repr(device.get("id")), repr(t)) % 3]
+
+
+def fake_chosen_kind_row(cfg, t):
+    LOG.append(["chosen_kind_row", repr((cfg or {}).get("kind_user")), repr(t)])
+    return {"id": "aircon"} if h("kchosen", repr(t)) % 2 else None
 
 
 def fake_effective_family(device, cfg, t):
@@ -93,6 +103,8 @@ def fake_attrs_for(did, tr):
 ha_data.brand_logo = types.SimpleNamespace(logo_for=fake_logo_for)
 ha_data.effective_type = fake_effective_type
 ha_data.icon_for = fake_icon_for
+ha_data.effective_kind = fake_effective_kind
+ha_data.chosen_kind_row = fake_chosen_kind_row
 ha_data.effective_family = fake_effective_family
 ha_data._signal = fake_signal
 ha_data.i18n = types.SimpleNamespace(t=fake_t, t_or=fake_t_or)
@@ -250,7 +262,7 @@ assert mine["sample"] == want["sample"]
 comp = [o[1] for o in out if o[0] == "compact"]
 kin = [o[1] for o in out if o[0] == "kinds"]
 assert sum(1 for c in comp if c["keys"]) > 1000 and sum(1 for c in comp if c["keys"] is None) > 20
-assert all(c["keys"][0] == "id" for c in comp if c["keys"]) and any(c["keys"] and len(c["keys"]) == 42 for c in comp)
+assert all(c["keys"][0] == "id" for c in comp if c["keys"]) and any(c["keys"] and len(c["keys"]) == 44 for c in comp)
 assert sum(1 for c in comp if c["keys"] and c["res"]["attrs"]) > 500 and sum(1 for c in comp if c["keys"] and c["res"]["ports"]) > 150
 assert {c["res"]["mobile_mode"] for c in comp if c["keys"]} == {"auto", "yes", "no"}
 assert any(c["res"]["logo"] == "acme" for c in comp if c["keys"]) and any(c["res"]["logo"] == {} for c in comp if c["keys"])

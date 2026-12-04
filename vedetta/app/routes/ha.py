@@ -325,6 +325,12 @@ def _digest(hours: int, devices: dict) -> dict:
     return out
 
 
+@router.get("/api/ha/kinds")
+async def api_ha_kinds():
+    """The finer kinds a card can be given by hand (its icon): id, category, family and icon, in the order of the table."""
+    return {"kinds": ha_data.kind_catalog()}
+
+
 @router.get("/api/ha/inventory")
 async def api_ha_inventory(request: Request, format: str = "csv", hide: int = 0):  # noqa: A002  the name of the query parameter
     """The person's inventory (export/inventory.py): CSV or JSON, with «hide MAC and IP» (hide=1)."""

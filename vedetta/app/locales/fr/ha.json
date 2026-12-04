@@ -8,6 +8,8 @@
   "js.ha.devices_count_other": "{n} appareils",
   "js.ha.search": "Rechercher des appareils",
   "js.ha.search_clear": "Effacer la recherche",
+  "js.ha.byip.button": "Tous les appareils par adresse IP",
+  "js.ha.byip.title": "Tous les appareils par IP",
   "js.ha.menu": "Menu",
   "js.ha.menu.language": "Langue",
   "js.ha.menu.lang_auto": "Automatique",

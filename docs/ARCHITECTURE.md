@@ -326,7 +326,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/alerts.js` | 232 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/app.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/core-menu.js` | 277 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/core-ui.js` | 202 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/core-ui.js` | 221 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/core.js` | 298 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/debug.js` | 50 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/deep.js` | 167 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -361,10 +361,10 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/settings.js` | 138 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/tile.js` | 353 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/tile.js` | 373 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/update.js` | 44 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/10-base.css` | 175 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/11-components.css` | 187 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/11-components.css` | 190 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/12-motion.css` | 207 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/20-export.css` | 95 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/21-export-vlan.css` | 81 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

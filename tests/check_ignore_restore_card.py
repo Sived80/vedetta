@@ -54,7 +54,7 @@ c = TestClient(app)
 def card(ip, mac, name):
     d = devices_config.add_devices([{"ip": ip, "adapter": "generic"}])[0]
     assert c.post(f"/api/devices/{d['id']}/rename", json={"name": name}).status_code == 200
-    assert c.post(f"/api/devices/{d['id']}/override", json={"ha_share": True, "watch": True}).status_code == 200
+    assert c.post(f"/api/devices/{d['id']}/override", json={"ha_share": True, "watch": True, "kind": "light"}).status_code == 200
     state.devices[d["id"]] = {"id": d["id"], "ip": ip, "name": name, "mac": mac}
     return d["id"]
 
@@ -75,6 +75,7 @@ back = cards().get(lamp)
 assert back is not None, "restored: the card is back, with its id (its history comes back with it)"
 assert back["name"] == "Lampada Studio" and back.get("name_source") == "user", "the name chosen by hand"
 assert back.get("ha_share") == "1" and back.get("watch") == "1", "shared with Home Assistant, the bell"
+assert back.get("kind_user") == "light", "the kind (icon) chosen by hand"
 assert lamp in refreshed, "read again at once"
 assert not blocklist.matches(mac="AA:BB:CC:00:00:07", ip="10.0.0.7", name=None), "out of the ignored list"
 

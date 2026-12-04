@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
 """Two cards of one phone merged: the card that stays takes the choices made by hand on the card that goes, where it has none of its own (shared
-with Home Assistant, the bell, flagged, brand, type, family, mobile). Before, they went with the deleted card: a phone shared with Home Assistant
+with Home Assistant, the bell, flagged, brand, type, family, kind, mobile). Before, they went with the deleted card: a phone shared with Home Assistant
 on its new card left Home Assistant at the merge, and its bell stopped telling. A choice the kept card already has stays. The history moves too.
 The real file of the cards, in the temporary data folder. All values are invented."""
 import asyncio
@@ -27,7 +27,7 @@ def merge_once():
     devices_config._save({"devices": [
         {"id": "old", "ip": "10.9.8.30", "name": NAME, "brand_user": "Marca Vecchia", "watch": "1", "scan_info": {}},
         {"id": "new", "ip": "10.9.8.31", "name": NAME, "brand_user": "Marca Nuova", "ha_share": "1", "focus": "1", "focus_note": "da guardare",
-         "mobile": True, "scan_info": {}},
+         "mobile": True, "kind_user": "aircon", "scan_info": {}},
     ]})
     h = History(Path(tempfile.mkdtemp()) / "t.db")
     state_mod.history = identity_upkeep.history = h
@@ -55,6 +55,7 @@ assert kept["ip"] == "10.9.8.31", "the kept card takes the address that answers"
 assert kept.get("ha_share") == "1", "shared with Home Assistant on the card that went: still shared"
 assert kept.get("focus") == "1" and kept.get("focus_note") == "da guardare", "flagged on the card that went: still flagged, with its note"
 assert kept.get("mobile") is True, "the mobile choice of the card that went: kept"
+assert kept.get("kind_user") == "aircon", "the kind (icon) chosen by hand on the card that went: kept"
 assert kept.get("watch") == "1", "the kept card's own choice: still there"
 assert kept.get("brand_user") == "Marca Vecchia", "a choice both cards have: the kept card's own wins"
 # the kept card cannot take the address (refused by the file): nothing is merged, and the card that was to go is back as it was

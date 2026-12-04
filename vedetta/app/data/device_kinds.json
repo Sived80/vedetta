@@ -94,7 +94,9 @@
     "hub"
    ],
    "w": 4,
-   "mdns": [],
+   "mdns": [
+    "_zigbee-coordinator._tcp"
+   ],
    "upnp": [],
    "purpose": [
     "bridge",

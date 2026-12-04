@@ -6,11 +6,11 @@ from ..routes.scan_routes import SCAN_INFO_KEYS
 from ..sse import SSE_HEADERS, _sse
 from fastapi.responses import StreamingResponse
 import asyncio
-from ..storage import blocklist, devices_config, ignored_cards, journal
+from ..storage import blocklist, devices_config, ignored_cards, journal, newdevices, removed_cards
 from ..networks import registry
 from ..ha import ha_data
 from ..storage.history import history
-from .. import cardlink_cycle, device_groups, i18n
+from .. import cardlink_cycle, device_groups, i18n, inventory_view
 import ipaddress
 from ..applog import logger
 from ..ha.mqtt_ha import service as mqtt_service
@@ -283,10 +283,32 @@ def _set_brand_type(device_id: str, body: dict):
 
 
 @router.delete("/api/devices/{device_id}")
-async def api_device_delete(device_id: str, ignore: bool = False):
+async def api_device_delete(device_id: str, ignore: bool = False, forget: bool = False):
     gone = state.devices.get(device_id) or {}
+    card = _configured_card(device_id)
+    macs = _card_macs(device_id, card, gone)
     if ignore:
         await _remember_ignored(device_id)
+    elif not forget:
+        await asyncio.to_thread(removed_cards.keep, card, macs)
+    _delete_config(device_id)
+    if forget and not ignore:
+        await asyncio.to_thread(_forget_card, device_id, macs)
+    logger.info("Eliminato %s", device_id)
+    journal.add("normal", "journal.ignored" if ignore else "journal.removed", icon="eye-off" if ignore else "close-circle",
+                name=gone.get("name") or gone.get("ip") or device_id, ip=gone.get("ip") or "-")
+    state.remove(device_id)
+    return {"ok": True}
+
+
+def _configured_card(device_id: str) -> dict:
+    card = next((d for d in devices_config.load_devices() if d["id"] == device_id), None)
+    if not card:
+        raise HTTPException(404, "Dispositivo non trovato")
+    return card
+
+
+def _delete_config(device_id: str) -> None:
     try:
         removed = devices_config.remove_device(device_id)
     except Exception:
@@ -294,11 +316,24 @@ async def api_device_delete(device_id: str, ignore: bool = False):
         raise HTTPException(500, "Eliminazione non riuscita")
     if not removed:
         raise HTTPException(404, "Dispositivo non trovato")
-    logger.info("Eliminato %s", device_id)
-    journal.add("normal", "journal.ignored" if ignore else "journal.removed", icon="eye-off" if ignore else "close-circle",
-                name=gone.get("name") or gone.get("ip") or device_id, ip=gone.get("ip") or "-")
-    state.remove(device_id)
-    return {"ok": True}
+
+
+def _card_macs(device_id: str, card: dict, gone: dict) -> set[str]:
+    """The MAC on the card and the MAC linked to it both identify the copy."""
+    macs = {m for m in (newdevices.normalize_mac(card.get("mac")), newdevices.normalize_mac(gone.get("mac")),
+                        newdevices.normalize_mac(state._last_mac.get(device_id))) if m}
+    return macs | inventory_view.linked_macs([card])
+
+
+def _forget_card(device_id: str, macs: set[str]) -> None:
+    """Forget the saved card and its history, while keeping ignored MAC rows untouched."""
+    removed_cards.drop(device_id)
+    history.purge_devices([device_id])
+    rows = history.known_all()
+    for mac in macs:
+        row = rows.get(mac)
+        if row and row["status"] == "known":
+            history.known_set(mac, row["first_seen"], row["ip"], row["vendor"], row["hostname"], "new")
 
 
 async def _remember_ignored(device_id: str) -> None:

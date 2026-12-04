@@ -7,7 +7,7 @@ the numbers the page shows before asking; run() deletes and returns the ids of t
 If one of its devices is in the list again, the network comes back as a new one (K12).
 The main network is never deleted: for it the same things go except the network itself (its name stays), and the new devices start over as at
 the first install (newdevices.BASELINE_KEY: the next cycle is the starting point, no alert; tests/check_network_purge_main.py)."""
-from ..storage import blocklist, devices_config, ignored_cards, network_store, newdevices, passive_store
+from ..storage import blocklist, devices_config, ignored_cards, network_store, newdevices, passive_store, removed_cards
 from ..storage.history import history
 from . import registry
 from .model import Network
@@ -61,6 +61,7 @@ def run(network: Network) -> list:
     blocklist.remove_many(ignored)
     ignored_cards.forget_many(ignored)
     ignored_cards.forget_where(lambda copy: registry.holds(network, copy.get("ip") or ""))     # also cards ignored by name
+    removed_cards.forget_where(lambda copy: registry.holds(network, copy.get("ip") or ""))
     _history(network, ids, True, () if written else (newdevices.BASELINE_KEY,))
     if written:
         network_store.remove(network.id)

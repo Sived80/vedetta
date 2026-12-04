@@ -70,7 +70,7 @@ const ev = (type, target) => target.dispatchEvent(new win.Event(type, { bubbles:
   check(more.querySelectorAll(".mi-ed").length >= 3 && Array.from(more.querySelectorAll(".mi-ed")).every((b) => /^(rename|brand-edit|type-menu|family-menu)$/.test(b.dataset.act)), "le matite (nome, marca) e le frecce del tipo e della famiglia (Casa smart) sono le icone di modifica");
   check(!more.querySelector("[data-copy]").classList.contains("mi-ed") && !more.querySelector(".attr-chev").classList.contains("mi-ed"), "«copia MAC» e «Altri attributi» restano sempre");
   dots().click();
-  check(!!menu() && dots().getAttribute("aria-expanded") === "true" && Array.from(menu().querySelectorAll(".menu-item")).map((b) => b.textContent.trim()).join("|") === (IT ? "Personalizza scheda|Ignora dispositivo" : "Customize card|Ignore device"), "i tre puntini aprono il menu: «Personalizza scheda» e «Ignora dispositivo»");
+  check(!!menu() && dots().getAttribute("aria-expanded") === "true" && Array.from(menu().querySelectorAll(".menu-item")).map((b) => b.textContent.trim()).join("|") === (IT ? "Personalizza scheda|Ignora dispositivo|Rimuovi dispositivo" : "Customize card|Ignore device|Remove device"), "i tre puntini aprono il menu: «Personalizza scheda», «Ignora dispositivo» e «Rimuovi dispositivo»");
   check(menu().querySelector('[data-act="edit-toggle"]').getAttribute("aria-checked") === "false", "«Personalizza scheda» parte non spuntata");
   menu().querySelector('[data-act="edit-toggle"]').click();
   check(more.classList.contains("edit-on") && !menu() && dots().getAttribute("aria-expanded") === "false", "scelto «Personalizza scheda»: le icone di modifica si accendono e il menu si chiude");

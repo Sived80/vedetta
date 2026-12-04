@@ -3,6 +3,7 @@
   "journal.analyzed": "Analýza {ip} dokončena ({ports} otevřených portů)",
   "journal.cancelled": "Prohledávání zrušeno (zastaveno {n} analýz)",
   "journal.added": "{name} ({ip}) přidáno na nástěnku",
+  "journal.returned": "{name} je zpět v síti",
   "journal.removed": "{name} ({ip}) odebráno z nástěnky",
   "journal.ignored": "{name} ({ip}) odebráno a ignorováno",
   "journal.paused": "Monitorování pozastaveno na {minutes} minut",

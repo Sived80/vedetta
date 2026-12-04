@@ -14,7 +14,7 @@ from itertools import chain
 from pathlib import Path
 
 from . import anonymize, export_db, export_names
-from ..storage import ignored_cards, journal, network_store, passive_store, settings
+from ..storage import ignored_cards, journal, network_store, passive_store, removed_cards, settings
 from ..scan import dhcp, mdns_listener
 from ..recognition import evidence, roles
 from ..ha import ha_registry, ha_tz, mqtt_ha
@@ -37,7 +37,7 @@ LOGIN_TEMP = (".auth-", ".sessions-")
 # me as for the developer. The line stays: it says when the first start happened.
 _SETUP_CODE = re.compile(r"(One-time code[^:\n]{0,40}:\s*)[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){2}")
 _SETUP_CODE_BYTES = re.compile(_SETUP_CODE.pattern.encode())   # the older zip copies the log tail as bytes
-KEPT_OUT = ("ignored_cards.json",)   # copies of the ignored cards: names of devices no longer on the dashboard, which the masking would not know
+KEPT_OUT = ("ignored_cards.json", "removed_cards.json")   # names of cards no longer on the dashboard are not known to the masking
 SKIP_WORDS = ("key", "token", "secret", "pass", "community", "user_lang")   # files or fields that might hold credentials (the SNMP community is one), or the ids of the Home Assistant users
 
 
@@ -330,7 +330,7 @@ def _skip_data_file(f: Path) -> bool:
 
 def kept_out(name: str) -> bool:
     """A file never exported (KEPT_OUT), or the temporary file of its write."""
-    return name in KEPT_OUT or name.startswith(ignored_cards.TEMP_PREFIX)
+    return name in KEPT_OUT or name.startswith((ignored_cards.TEMP_PREFIX, removed_cards.TEMP_PREFIX))
 
 
 def login_file(name: str) -> bool:

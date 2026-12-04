@@ -11,7 +11,7 @@ from . import inventory_view, maclayer, sentinel_view
 from .applog import logger
 from .networks import registry
 from .scan import dhcp
-from .storage import blocklist, devices_config, newdevices, settings
+from .storage import blocklist, devices_config, journal, newdevices, removed_cards, settings
 from .storage.history import history
 
 
@@ -37,10 +37,11 @@ def warn_new(fresh: list[dict], emit_alert: Callable[..., None]) -> None:
 
 
 class NewDeviceWatch:
-    def __init__(self, devices: Callable[[], dict], emit: Callable[[dict], None], emit_alert: Callable[..., None]) -> None:
+    def __init__(self, devices: Callable[[], dict], emit: Callable[[dict], None], emit_alert: Callable[..., None], refresh=None) -> None:
         self._devices = devices            # the cards in memory: their MACs are configured ones
         self._emit = emit
         self._emit_alert = emit_alert
+        self._refresh_card = refresh
         self.macs: frozenset[str] = frozenset()
         self.baseline_blocks: tuple[str, ...] = ()   # blocks of a large network asked for the first time: the starting point, not new devices
         self.own_ip: str | None = None
@@ -79,11 +80,42 @@ class NewDeviceWatch:
         observed = newdevices.observed_macs(seen, dhcp.seen, skip_ips)
         observed = {m: o for m, o in observed.items()
                     if not blocklist.matches(mac=m, ip=o["ip"], name=o["hostname"])}
+        hidden_macs = set()
+        refused_macs = set()
+        for mac, obs in observed.items():
+            await self._return_card(mac, obs, configs, configured_macs, hidden_macs, refused_macs)
         baseline, self.baseline_blocks = self.baseline_blocks, ()
         return await asyncio.to_thread(
             newdevices.evaluate, observed, inventory_view.unlinked_ips(configs), configured_macs, newdevices.own_macs(),
-            baseline_blocks=baseline, predecessor=_successors_of,
+            baseline_blocks=baseline, predecessor=_successors_of, removed_macs=hidden_macs, refused_macs=refused_macs,
         )
+
+    async def _return_card(self, mac: str, obs: dict, configs: list, configured_macs: set, hidden_macs: set, refused_macs: set) -> None:
+        """Return a saved card at the address seen now; a refused one stays in the new-device list."""
+        card = await asyncio.to_thread(removed_cards.find, mac)
+        if not card:
+            return
+        if any(c["id"] == card["id"] for c in configs):
+            hidden_macs.add(mac)
+            return
+        restored = await asyncio.to_thread(devices_config.restore_card, {**card, "ip": obs["ip"]})
+        if not restored:
+            refused_macs.add(mac)
+            return
+        await asyncio.to_thread(removed_cards.drop, card["id"])
+        journal.add("normal", "journal.returned", icon="undo", name=card.get("name") or obs["ip"], ip=obs["ip"])
+        configured_macs.add(mac)
+        configured_macs.update(inventory_view.linked_macs([restored]))
+        configured_macs.update(m for m in (newdevices.normalize_mac(restored.get("mac")),) if m)
+        configs.append(restored)
+        if self._refresh_card:
+            asyncio.create_task(self._refresh(restored["id"]))
+
+    async def _refresh(self, device_id: str) -> None:
+        try:
+            await self._refresh_card(device_id)
+        except Exception:
+            logger.exception("Lettura della scheda ripristinata non riuscita: %s", device_id)
 
     def _warn_new(self, fresh: list[dict]) -> None:
         warn_new(fresh, self._emit_alert)

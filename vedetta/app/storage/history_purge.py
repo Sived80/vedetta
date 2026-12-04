@@ -34,6 +34,19 @@ SEEN_MACS = "SELECT DISTINCT mac FROM (" + _SEEN + ") WHERE mac IS NOT NULL AND 
 
 
 class PurgeMixin:
+    def purge_devices(self, device_ids: list[str]) -> int:
+        """Forget only rows owned by these cards; network observations and other cards stay."""
+        params = {"ids": json.dumps(sorted(set(device_ids)))}
+        tables = ("presence_events", "scans", "latency", "identity_change", "mac_memory", "mac_takeover", "card_mac")
+        with self._lock:
+            try:
+                count = sum(self._db.execute("DELETE FROM " + table + " WHERE " + _IDS, params).rowcount for table in tables)
+                count += self._db.execute("DELETE FROM health_finding WHERE subject IN (SELECT value FROM json_each(:ids))", params).rowcount
+                self._db.commit()
+            except Exception:
+                self._db.rollback()
+                raise
+        return count
     def purge_network(self, inside, device_ids: list, network_id: str, apply: bool = False, meta_keys: tuple = ()) -> dict:
         """{"rows": rows of the network, "macs": the MACs seen in it}; with apply=True the rows are deleted (the count is of the rows deleted).
         inside(address) says whether an address (or the first address of a block "a.b.c.d/nn") is in the network. meta_keys: service values

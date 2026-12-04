@@ -31,9 +31,9 @@ def arp(*pairs):
     return {ip: {"ip": ip, "mac": mac, "vendor": None} for ip, mac in pairs}
 
 
-def run(hosts, cfg_ips=(), cfg_macs=(), dhcp_seen=None, skip=()):
+def run(hosts, cfg_ips=(), cfg_macs=None, dhcp_seen=None, skip=()):
     obs = newdevices.observed_macs(hosts, dhcp_seen or {}, set(skip))
-    return newdevices.evaluate(obs, set(cfg_ips), set(cfg_macs), hist=hist)
+    return newdevices.evaluate(obs, set(cfg_ips), set((A, B) if cfg_macs is None else cfg_macs), hist=hist)
 
 
 A, B, C = "AA:BB:CC:00:00:01", "AA:BB:CC:00:00:02", "AA:BB:CC:00:00:03"
@@ -44,7 +44,7 @@ assert hist.meta_get(newdevices.BASELINE_KEY) is None
 
 # 2) baseline: everything 'known', no alert
 fresh, cur = run(arp(("10.0.0.1", A), ("10.0.0.2", B)))
-assert fresh == [] and cur == []
+assert fresh == [] and cur == []  # the baseline cards are configured in this test; orphans have their own test
 assert {r["status"] for r in hist.known_all().values()} == {"known"}
 assert hist.meta_get(newdevices.BASELINE_KEY) is not None
 print("ok: baseline senza avvisi")
@@ -56,7 +56,7 @@ assert run(arp(("10.0.0.1", A), ("10.0.0.2", B)))[0] == []
 hosts = arp(("10.0.0.1", A), ("10.0.0.3", C))
 fresh, cur = run(hosts, dhcp_seen={C.lower(): {"hostname": "tv-salotto"}})
 assert [f["mac"] for f in fresh] == [C] and [c["mac"] for c in cur] == [C], (fresh, cur)
-assert cur[0]["hostname"] == "tv-salotto" and cur[0]["ip"] == "10.0.0.3"
+assert next(c for c in cur if c["mac"] == C)["hostname"] == "tv-salotto" and next(c for c in cur if c["mac"] == C)["ip"] == "10.0.0.3"
 fresh, cur = run(hosts)
 assert fresh == [] and len(cur) == 1, "un MAC gia' 'new' non va riavvisato"
 # the IP is updated to the last one seen

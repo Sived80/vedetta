@@ -3,6 +3,7 @@
   "journal.analyzed": "Analysis of {ip} completed ({ports} open ports)",
   "journal.cancelled": "Search cancelled ({n} analyses stopped)",
   "journal.added": "{name} ({ip}) added to the dashboard",
+  "journal.returned": "{name} is back on the network",
   "journal.removed": "{name} ({ip}) removed from the dashboard",
   "journal.ignored": "{name} ({ip}) removed and ignored",
   "journal.paused": "Monitoring paused for {minutes} minutes",

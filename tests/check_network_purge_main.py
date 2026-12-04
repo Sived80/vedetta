@@ -113,10 +113,11 @@ assert blocklist.list_items() == kept["ignored"], blocklist.list_items()
 
 # 3) as at the first install: the next cycle is the starting point, no alert; only what comes after it is new
 seen = {mac("M", i).upper(): {"ip": ip("M", i), "hostname": None, "vendor": None} for i in (4, 5, 20)}
-assert newdevices.evaluate(seen, set(), set(), now=1000.0) == ([], []), "no flood of new devices after the purge"
+fresh, listed = newdevices.evaluate(seen, set(), set(), now=1000.0)
+assert fresh == [] and {d["mac"] for d in listed} == set(seen), "baseline MACs without cards are listed, never alerted"
 assert history.meta_get(newdevices.BASELINE_KEY) is not None
 fresh, listed = newdevices.evaluate({**seen, mac("M", 21).upper(): {"ip": ip("M", 21), "hostname": None, "vendor": None}}, set(), set(), now=1060.0)
-assert [d["mac"] for d in fresh] == [mac("M", 21).upper()] and [d["mac"] for d in listed] == [mac("M", 21).upper()], (fresh, listed)
+assert [d["mac"] for d in fresh] == [mac("M", 21).upper()] and {d["mac"] for d in listed} == set(seen) | {mac("M", 21).upper()}, (fresh, listed)
 
 # 4) an unknown network is still a 404
 assert c.get("/api/networks/nope/purge").status_code == 404 and c.post("/api/networks/nope/purge").status_code == 404

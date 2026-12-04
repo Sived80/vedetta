@@ -90,7 +90,7 @@ def fake_matches(*, mac=None, ip=None, name=None):
     return mac[-1] in SET["ignored_digits"]
 
 
-def fake_evaluate(observed, configured_ips, configured_macs, ignore_macs=frozenset(), baseline_blocks=(), predecessor=None):
+def fake_evaluate(observed, configured_ips, configured_macs, ignore_macs=frozenset(), baseline_blocks=(), predecessor=None, removed_macs=frozenset(), refused_macs=frozenset()):
     log("evaluate", observed, configured_ips, configured_macs, ignore_macs, list(baseline_blocks))
     assert predecessor is newdevicewatch._successors_of, "1.0 step P10: the watch passes the successions of the private MACs"      # not logged: the golden stays as it was
     if SET["evaluate_fails"]:

@@ -27,6 +27,7 @@ BASELINE_KEY = "newdev_baseline"
 # not something the user can act on (the scan does not find it): it stays
 # recorded but disappears from the counter and the list until it reappears.
 _present: set[str] | None = None
+_orphans: set[str] = set()
 # 1.0 step P7: the MACs the inventory says are asleep (confirmed, silent for a while) stay in the list of new devices (decision 3A), and
 # when each MAC was last seen (inventory_view.seen_now sets both every cycle).
 _asleep: set[str] = set()
@@ -97,22 +98,26 @@ def readable_label(row: dict) -> str:
 
 def evaluate(observed: dict[str, dict], configured_ips: set[str], configured_macs: set[str],
              ignore_macs: set[str] = frozenset(), hist: History = history, now: float | None = None,
-             baseline_blocks: tuple[str, ...] = (), predecessor=None) -> tuple[list[dict], list[dict]]:
+             baseline_blocks: tuple[str, ...] = (), predecessor=None, removed_macs: set[str] = frozenset(),
+             refused_macs: set[str] = frozenset()) -> tuple[list[dict], list[dict]]:
     """Updates known_macs with the observed MACs. Returns (new_to_alert,
     full_list_of_the_new). A MAC that is already 'new' is not alerted again.
     baseline_blocks: blocks of a large network asked for the first time (scan/arpplan.py): what lives there now is the starting
     point, like the first search of the network, not a flood of new devices.
     predecessor (1.0 step P10): f(set of MACs never seen before) -> {new MAC: old MAC} (maclayer.successions); a successor inherits the state of
     the old MAC and is never alerted. Asked once, only when there are MACs never seen before; a failure counts as no succession."""
-    global _present
+    global _present, _orphans
     now = time.time() if now is None else now
     observed = {m: o for m, o in observed.items() if m not in ignore_macs}
     _present = set(observed)
     rows = hist.known_all()
     if hist.meta_get(BASELINE_KEY) is None:
         _seed_baseline(observed, hist, now)
-        return [], []
-    this_round = _Round(hist, configured_ips, configured_macs, baseline_blocks, now)
+        rows = hist.known_all()
+        _orphans = _find_orphans(observed, rows, configured_ips, configured_macs, removed_macs, refused_macs)
+        return [], list_new(hist)
+    _orphans = _find_orphans(observed, rows, configured_ips, configured_macs, removed_macs, refused_macs)
+    this_round = _Round(hist, configured_ips, configured_macs, baseline_blocks, now, refused_macs)
     this_round.inherit(rows, _successions(predecessor, [m for m in observed if m not in rows]))
     fresh: list[dict] = []
     for mac, obs in observed.items():
@@ -120,6 +125,13 @@ def evaluate(observed: dict[str, dict], configured_ips: set[str], configured_mac
         if entry is not None:
             fresh.append(entry)
     return fresh, list_new(hist)
+
+
+def _find_orphans(observed: dict, rows: dict, configured_ips: set, configured_macs: set, removed_macs: set,
+                  refused_macs: set) -> set[str]:
+    """Known MACs with no card are visible in the list, never announced as newly arrived."""
+    return {mac for mac, obs in observed.items() if mac in rows and rows[mac]["status"] == "known"
+            and mac not in configured_macs and (obs["ip"] not in configured_ips or mac in refused_macs) and mac not in removed_macs}
 
 
 def _successions(predecessor, unseen: list[str]) -> dict[str, str]:
@@ -146,8 +158,10 @@ def _seed_baseline(observed: dict, hist: History, now: float) -> None:
 class _Round:
     """One evaluation of the MACs seen on the network: what they are compared with (the configured addresses and MACs, the blocks of a baseline) and where it writes (the history, at `now`)."""
 
-    def __init__(self, hist: History, configured_ips: set, configured_macs: set, baseline_blocks: tuple, now: float):
+    def __init__(self, hist: History, configured_ips: set, configured_macs: set, baseline_blocks: tuple, now: float,
+                 refused_macs: set = frozenset()):
         self.hist, self.configured_ips, self.configured_macs, self.baseline_blocks, self.now = hist, configured_ips, configured_macs, baseline_blocks, now
+        self.refused_macs = refused_macs
         self.inherited: dict[str, str] = {}
 
     def inherit(self, rows: dict, succ: dict[str, str]) -> None:
@@ -161,7 +175,7 @@ class _Round:
 
     def register(self, mac: str, obs: dict, row: dict | None) -> dict | None:
         """Registers one observed MAC; returns the alert entry if it is a new device."""
-        configured = (obs["ip"] in self.configured_ips) or (mac in self.configured_macs)
+        configured = mac not in self.refused_macs and ((obs["ip"] in self.configured_ips) or (mac in self.configured_macs))
         vendor = obs["vendor"] or lookup_vendor(mac)
         if row is None:
             return self._register_new(mac, obs, configured, vendor)
@@ -221,7 +235,8 @@ def list_new(hist: History = history) -> list[dict]:
     out = [{
                 "mac": r["mac"], "ip": r["ip"], "vendor": lookup_vendor(r["mac"]) or r["vendor"],
                 "hostname": r["hostname"], "first_seen": r["first_seen"], **_seen_field(r["mac"]), **_brand_fields(r["mac"], r["hostname"]),
-            } for r in hist.known_all().values() if r["status"] == "new" and (_present is None or r["mac"] in _present or r["mac"] in _asleep)]
+            } for r in hist.known_all().values() if (r["status"] == "new" or r["mac"] in _orphans)
+            and (_present is None or r["mac"] in _present or r["mac"] in _asleep)]
     return sorted(out + _routed_new(hist), key=lambda d: d["first_seen"])
 
 

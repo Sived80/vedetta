@@ -14,6 +14,8 @@ Vedetta looks at your home network, so a mistake is a wrong name on a card, or w
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/testing-scenarios-dark.svg"><img src="images/testing-scenarios-light.svg" alt="Scenarios of the virtual LAN: phones and repeaters 6, an address taken by another device 11, new devices found and listed 5, networks behind the router 2, the network doctor 6, an update and the way back 1" width="100%"></picture>
 
+Besides the scenarios with a verdict, an observation runs the same story on two versions of the code and prints, after each step, what Vedetta believes about every device: its card, whether it is listed as new, its alerts. A change is judged by what it does, not by how its code reads.
+
 ## An example: the network doctor of 0.11.0
 
 Before switching the doctor on for everyone, its checks were replayed on every export we had.
@@ -26,6 +28,6 @@ And the other way round: real faults must still be caught. They were added to re
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/testing-detection-dark.svg"><img src="images/testing-detection-light.svg" alt="Time until a fault is raised: 6 devices drop together, 1-2 minutes; gateway 3 ms slower, 10-13 minutes; a device restarts every 10 minutes, 43-44 minutes. Not raised: a sleeping phone, a gateway 2 ms slower" width="100%"></picture>
 
-Run it yourself: `python tools/gate.py` · `python tools/replay_health_engine.py export.zip` · `python3 tools/lansim/run_campaign.py --out results.jsonl`
+Run it yourself: `python tools/gate.py` · `python tools/replay_health_engine.py export.zip` · `python3 tools/lansim/run_campaign.py --out results.jsonl` · `python3 tools/lansim/run_observe.py --code-dir old/vedetta --other-code-dir new/vedetta`
 
 Found something these tests missed? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose): it becomes a new test.

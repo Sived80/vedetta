@@ -14,6 +14,7 @@ the packages above. Licenses were read from the installed packages.
 | Package | Version | License |
 |---|---|---|
 | fastapi | 0.165.0 | MIT |
+| opentelemetry-api (pulled in by fastapi, pinned) | 1.45.3 | Apache-2.0 |
 | uvicorn (with the "standard" extras) | 0.55.0 | BSD-3-Clause |
 | httpx | 0.29.0 | BSD-3-Clause |
 | PyYAML | 6.0.4 | MIT |

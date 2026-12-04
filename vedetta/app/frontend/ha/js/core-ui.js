@@ -4,6 +4,8 @@ import { layout } from "./tile.js";
 import { connect, schedule } from "./live.js";
 
 // ------------------------------------------------------------------ state
+// The board in one list by address (the button at the end of the search bar): a convenience of this browser, like the folded groups.
+const BYIP_KEY = "vedetta-ha-byip";
 export var S = {
   devices: new Map(),
   starHint: false,        // the server says the one-time star invitation may appear
@@ -34,6 +36,7 @@ export var S = {
   groups: {},
   chipsSig: "",
   scanned: (function () { try { return localStorage.getItem("vedetta-ha-scanned") === "1"; } catch (err) { return false; } })(),
+  byIp: (function () { try { return localStorage.getItem(BYIP_KEY) === "1"; } catch (err) { return false; } })(),   // all the cards in one list by address, no groups
   scanDone: false,  // true only after a scan completed in this page
   roles: { by_ip: {}, via: {}, names: {} },  // who does what on the network (roles.py)
   analysis: {},           // card id -> {state, reasons, badges} for the cards that are not identified (ha/analysis_view.py); a missing card is identified
@@ -139,7 +142,16 @@ export function buildToolbar() {
   $("btn-menu").setAttribute("aria-label", t("js.ha.menu"));
   $("btn-menu").classList.add("rp");
   searchClear.classList.add("rp");
+  $("btn-byip").innerHTML = icon("sort-numeric-ascending");
+  $("btn-byip").title = t("js.ha.byip.button");
+  $("btn-byip").setAttribute("aria-label", t("js.ha.byip.button"));
+  $("btn-byip").classList.add("rp");
+  paintByIp();
   setConn(null);
+}
+function paintByIp() {
+  $("btn-byip").setAttribute("aria-pressed", String(S.byIp));
+  $("btn-byip").classList.toggle("on", S.byIp);
 }
 
 var applySearch = debounce(function () {
@@ -154,6 +166,13 @@ searchEl.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && searchEl.value) { searchEl.value = ""; applySearch(); }
 });
 searchClear.addEventListener("click", function () { searchEl.value = ""; applySearch(); searchEl.focus(); });
+$("btn-byip").addEventListener("click", function () {
+  S.byIp = !S.byIp;
+  try { localStorage.setItem(BYIP_KEY, S.byIp ? "1" : "0"); } catch (err) { /* ignore: the choice lasts until the page is reloaded */ }
+  paintByIp();
+  S.dirty.layout = true;
+  schedule();
+});
 
 // "Real time" dot and banner if the stream drops.
 var bannerEl = $("banner");

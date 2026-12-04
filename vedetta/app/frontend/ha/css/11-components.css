@@ -72,6 +72,9 @@
   }
   .search input::placeholder { color: var(--secondary-text-color); }
   .search input::-webkit-search-cancel-button { display: none; }
+  /* The board in one list by address: the button at the end of the bar, coloured while it is on. */
+  #btn-byip { color: var(--secondary-text-color); }
+  #btn-byip[aria-pressed="true"] { color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
 
   /* Menus */
   .menu-wrap { position: relative; }

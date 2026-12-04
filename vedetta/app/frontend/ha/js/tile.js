@@ -248,6 +248,7 @@ export function layout() {
   if (!S.loaded) return;
   const visible = S.list.filter(matches);
   if (COMPACT) return layoutCompact(visible);
+  if (S.byIp) return layoutByIp(visible);
   const nodes = [];
   TYPE_ORDER.forEach(function (type) {
     const items = visible.filter(function (d) { return d.type === type; });
@@ -262,6 +263,25 @@ export function layout() {
   });
   if (!nodes.length) nodes.push(emptyState(S.list.length ? "nomatch" : "none"));
   reconcile(groupsEl, nodes);
+}
+
+// All the cards in one list by address (the button of the search bar), without groups: S.list is already in address order (a twin right after
+// its main card). The list is a group of its own, folded and unfolded like the others.
+var BYIP = "_byip";
+function layoutByIp(visible) {
+  if (!visible.length) return reconcile(groupsEl, [emptyState(S.list.length ? "nomatch" : "none")]);
+  let g = S.groups[BYIP];
+  if (!g) {
+    g = makeGroup(BYIP);
+    g.el.querySelector(".hd-ic").innerHTML = icon("sort-numeric-ascending");
+    g.title.textContent = t("js.ha.byip.title");
+  }
+  const online = visible.filter(function (d) { return d.online; }).length;
+  g.count.textContent = String(visible.length);
+  g.sub.textContent = online === visible.length ? "" : t("js.ha.group.online", { n: online });
+  reconcile(g.grid, tilesOf(visible));
+  visible.forEach(function (d) { updateTile(d.id); });
+  reconcile(groupsEl, [g.el]);
 }
 
 // Compact mode: a single card with a short list (offline first).

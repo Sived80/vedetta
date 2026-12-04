@@ -3,7 +3,7 @@
  "groups": {
   "iot": {
    "subs": ["meross", "yeelight", "tradfri", "lightbulb", "dimmer", "relay", "sensor"],
-   "toks": ["esp32", "esp8266", "hue", "kasa", "sensore", "tapo", "wiz"]
+   "toks": ["esp32", "esp8266", "hue", "kasa", "knx", "sensore", "tapo", "wiz"]
   },
   "printer": {
    "subs": ["printer", "officejet", "deskjet", "epson", "brother", "lexmark", "ricoh", "xerox", "kyocera", "pixma"],

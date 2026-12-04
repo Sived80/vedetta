@@ -74,6 +74,7 @@ _PORT_TYPE = {
     6379: "server", 27017: "server", 1433: "server", 9000: "server",
     1883: "iot", 8883: "iot", 5683: "iot", 6053: "iot",
     502: "iot",   # Modbus TCP (inverters, meters, wall boxes): open port only, nothing is ever sent to it; weak, shared with controllers
+    3671: "iot",  # KNXnet/IP (ISO/IEC 14543-3, IANA "knx", nmap "efcp"): the IP interfaces and routers of the building bus; open port only, as Modbus
     1400: "audio",
 }
 

@@ -17,11 +17,32 @@ from ..storage.history import History, history
 from .ha_type_evidence import MARGIN_BELOW, MIN_TYPE_SCORE, TYPE_ORDER, W_BRAND, W_DECLARED, W_PLATFORM_MAX, W_PORTS_MAX, W_PORT_GUESS, W_ROLE, W_SERVICE, W_WORD, _FAMILY_PORT, _FAMILY_SERVICE, _FAMILY_UPNP, _MDNS_TYPE, _MERGED_GROUPS, _MODEL_WORDS, _PC_PORTS, _PLATFORM_KINDS, _PORT_RE, _PORT_SHARED, _PORT_TYPE, _TOKEN_RE, _UPNP_TYPE, _aggregate, _blob, _blob_extra_texts, _blob_name_parts, _blob_port_labels, _build_kind, _declared_services, _declares_onvif, _ha_integrations, _ha_table_cache, _has_network_role, _kinds, _kinds_cache, _model_text, _read_kind_rows, _split_words, _word_pts, type_evidence, type_scores  # noqa: F401
 
 
-def icon_for(device: dict, adapter: str | None = None, kind: str | None = None) -> str | None:
-    """Name of the MDI icon best suited to the device: the one of the type (data/device_kinds.json)
-    with the most points within the chosen category; None = the category icon."""
-    row = _best_kind_row(device, adapter, kind or infer_type(device, adapter))
+def icon_for(device: dict, adapter: str | None = None, kind: str | None = None, cfg: dict | None = None) -> str | None:
+    """Name of the MDI icon best suited to the device: the one of the kind chosen by hand (cfg["kind_user"]), else the one of the type
+    (data/device_kinds.json) with the most points within the chosen category; None = the category icon."""
+    group = kind or infer_type(device, adapter)
+    row = chosen_kind_row(cfg, group) or _best_kind_row(device, adapter, group)
     return row and row["icon"]
+
+
+def kind_catalog() -> list[dict]:
+    """The finer kinds a person can choose by hand, in the order of the table: id, category (the merged one: the climate kinds are smart
+    home), family and icon. The page names them (js.ha.kind.<id>) and offers those of the card's category."""
+    return [{"id": kd["id"], "group": kd["group"], "family": kd["family"], "icon": kd["icon"]} for kd in _kinds()]
+
+
+def kind_ids() -> set[str]:
+    """The ids of the finer kinds (data/device_kinds.json)."""
+    return {kd["id"] for kd in _kinds()}
+
+
+def chosen_kind_row(cfg: dict | None, group: str) -> dict | None:
+    """The finer kind chosen by hand (cfg["kind_user"]) when it is a kind of this category; a kind chosen while the card was in another
+    category, or no longer in the table, is not used (the scored kind counts again, as for a family of another group)."""
+    chosen = (cfg or {}).get("kind_user")
+    if not chosen:
+        return None
+    return next((kd for kd in _kinds() if kd["id"] == chosen and kd["group"] == group), None)
 
 
 def kind_is_product(kind_id: str | None) -> bool:
@@ -40,7 +61,8 @@ def effective_kind(device: dict, cfg: dict | None = None, group: str | None = No
     """Id of the device type with the most points inside the category that counts (effective_type: the one chosen by hand wins, so
     the fine type never contradicts it); group = that category when the caller already has it. None when no type of it scored."""
     cfg = cfg or {}
-    row = _best_kind_row(device, cfg.get("adapter"), group or effective_type(device, cfg))
+    group = group or effective_type(device, cfg)
+    row = chosen_kind_row(cfg, group) or _best_kind_row(device, cfg.get("adapter"), group)
     return row and row["id"]
 
 
@@ -87,7 +109,11 @@ def effective_family(device: dict, cfg: dict | None = None, group: str | None = 
     category when the caller already has it."""
     cfg = cfg or {}
     group = group or effective_type(device, cfg)
-    return _family(group, _best_kind_row(device, cfg.get("adapter"), group) if group in GROUP_FAMILIES else None, cfg)
+    chosen = chosen_kind_row(cfg, group) if group in GROUP_FAMILIES else None
+    row = (chosen or _best_kind_row(device, cfg.get("adapter"), group)) if group in GROUP_FAMILIES else None
+    if chosen:      # a kind chosen by hand is newer than a smart home type of the debug build with 16 groups: only a family chosen by hand wins over it
+        cfg = {k: v for k, v in cfg.items() if k != "type_user"}
+    return _family(group, row, cfg)
 
 
 def _family(group: str, row: dict | None, cfg: dict) -> str | None:
@@ -161,7 +187,9 @@ def compact_device(device: dict, cfg: dict | None = None) -> dict:
         "battery": device.get("battery"),
         "battery_source": device.get("battery_source"),
         "type": _t,
-        "icon": icon_for(device, cfg.get("adapter"), _t),
+        "icon": icon_for(device, cfg.get("adapter"), _t, cfg),
+        "kind": effective_kind(device, cfg, _t),                    # the finer kind (data/device_kinds.json) whose icon the card shows
+        "kind_user": (chosen_kind_row(cfg, _t) or {}).get("id"),    # the one chosen by hand, when it is a kind of the card's category
         "family": (_fam := effective_family(device, cfg, _t)),       # inside the smart home group only (device_groups.FAMILIES)
         "is_mobile": bool(device.get("is_mobile")),
         "mobile_mode": _mobile_mode(cfg.get("mobile")),

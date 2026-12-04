@@ -231,7 +231,7 @@ async def api_device_override(device_id: str, request: Request):
     updated = _set_brand_type(device_id, body) or updated
     if not updated:
         raise HTTPException(404, "Dispositivo non trovato")
-    logger.info("Scelta manuale su %s: %s", device_id, {k: body[k] for k in ("brand", "type", "family", "ha_share", "focus", "watch") if k in body})
+    logger.info("Scelta manuale su %s: %s", device_id, {k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch") if k in body})
     # The device is read again behind the answer (a probe over the network takes seconds): the page already shows the choice,
     # and the card is sent again to it (event) as soon as the reading is done.
     _bg(state.refresh_device(device_id))
@@ -266,10 +266,10 @@ def _set_focus(device_id: str, body: dict):
 
 
 def _set_brand_type(device_id: str, body: dict):
-    """Brand, type and/or family (inside the smart home or printer group) chosen by hand; empty = back to automatic. Returns True when the device was
+    """Brand, type, family (inside the smart home or printer group) and/or finer kind (its icon) chosen by hand; empty = back to automatic. Returns True when the device was
     found by any of the changes."""
     updated = None
-    for key, field in (("brand", "brand_user"), ("type", "type_user"), ("family", "family_user")):
+    for key, field in (("brand", "brand_user"), ("type", "type_user"), ("family", "family_user"), ("kind", "kind_user")):
         if key not in body:
             continue
         value = body[key]
@@ -278,6 +278,8 @@ def _set_brand_type(device_id: str, body: dict):
             raise HTTPException(400, "Tipo non valido")
         if key == "family" and value and value not in device_groups.ALL_FAMILIES:
             raise HTTPException(400, "Famiglia non valida")
+        if key == "kind" and value and value not in ha_data.kind_ids():
+            raise HTTPException(400, "Tipo di dispositivo non valido")
         updated = devices_config.set_override(device_id, field, value) or updated
     return updated
 

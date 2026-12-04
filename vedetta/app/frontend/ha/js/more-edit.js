@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-import { $, I, TYPE_DEFAULT, api, dlg, esc, familiesOf, familyIcon, familyLabel, icon, t, typeLabel } from "./core.js";
+import { $, I, TYPE_DEFAULT, api, dlg, esc, familiesOf, familyIcon, familyLabel, icon, t, typeIcon, typeLabel } from "./core.js";
 import { S, snack } from "./core-ui.js";
 import { closePopups } from "./core-menu.js";
 import { SKIP_DEEP_KEY, deepOneBusy, runDeep, skipDeepConfirm } from "./deep.js";
@@ -52,6 +52,14 @@ function showOverride(d, body) {
   // the choice is shown at once (the server sends the card again when it has re-read the device); no full reload, which
   // rebuilt every tile and played all their animations again
   const family = d.family;
+  if ("kind" in body) {            // a kind chosen: its icon, and its family unless one was chosen by hand; Auto waits for the server to say the kind
+    const k = kindRow(body.kind);
+    d.kind_user = body.kind || null;
+    if (k) { d.kind = k.id; d.icon = k.icon; if (!d.family_user && k.family && familiesOf(d.type)) d.family = k.family; }
+    body = Object.assign({}, body);
+    delete body.kind;
+    S.dirty.layout = true;
+  }
   Object.assign(d, body);
   if ("family" in body) {          // the family chosen moves the card under its subtitle at once; Auto keeps it where it is until the server says
     d.family_user = body.family;
@@ -122,6 +130,85 @@ function openTypeMenu(btn, d, what) {
     saveOverride(d, body);
   });
 }
+// The finer kind of a card (its icon): a menu of the kinds of the card's group (GET /api/ha/kinds, read once), those of its family first. Most
+// groups have three to six; the smart home group has some sixty, so its menu has a search field that narrows them by name as you type.
+var KINDS = null;
+var KIND_SEARCH_MIN = 10;         // more kinds than this in the card's group: the menu has a search field
+function kindCatalog() {
+  if (!KINDS) KINDS = api("/api/ha/kinds").then(function (r) { return (r && r.kinds) || []; }).catch(function (err) { KINDS = null; throw err; });
+  return KINDS;
+}
+var kindList = [];
+function kindRow(id) { return id ? kindList.filter(function (k) { return k.id === id; })[0] || null : null; }
+function fold(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function openKindMenu(btn, d) {
+  if (typeMenu) { closeTypeMenu(); return; }
+  closePopups();
+  let m = null;
+  kindCatalog().then(function (all) {
+    kindList = all;
+    if (S.open !== d.id || typeMenu) return;           // the card was closed, or another menu opened, while the list came
+    const fam = familiesOf(d.type) ? d.family : null;
+    const mine = all.filter(function (k) { return k.group === d.type; });
+    const items = mine.filter(function (k) { return k.family === fam; }).concat(mine.filter(function (k) { return k.family !== fam; }));
+    const cur = d.kind_user || "";
+    m = document.createElement("div");
+    m.className = "menu type-menu kind-menu"; m.setAttribute("role", "menu");
+    // the search field only where the list is long (the smart home group: some sixty kinds); the other groups have a handful
+    m.innerHTML = (items.length > KIND_SEARCH_MIN ? '<label class="search kind-search">' + icon("magnify", "search-icon") + '<input type="search" autocomplete="off" spellcheck="false" placeholder="' +
+      esc(t("js.ha.kind.search")) + '" aria-label="' + esc(t("js.ha.kind.search")) + '"></label>' : "") + '<div class="kind-list">' +
+      [["", t("js.ha.type.auto"), "auto-fix"]].concat(items.map(function (k) { return [k.id, t("js.ha.kind." + k.id), I.paths[k.icon] ? k.icon : typeIcon(d.type)]; })).map(function (it) {
+        return '<button type="button" class="menu-item rp" role="menuitemradio" data-kind="' + esc(it[0]) + '" data-find="' + esc(fold(it[1] + " " + it[0])) +
+          '" aria-checked="' + (it[0] === cur) + '">' + icon(it[2]) + "<span>" + esc(it[1]) + "</span></button>";
+      }).join("") + '</div><div class="kind-none" hidden>' + esc(t("js.ha.kind.nomatch")) + "</div>";
+    // the row can be low in the card, out of sight: it is brought into view first, and the menu is opened once the scroll is over (a scroll
+    // closes the menus); it opens upwards when there is more room above than below
+    const box = btn.getBoundingClientRect(), body = btn.closest(".mi-body"), view = body ? body.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    if (btn.scrollIntoView && (box.top < Math.max(0, view.top) || box.bottom > Math.min(window.innerHeight, view.bottom))) {
+      btn.scrollIntoView({ block: "nearest" });
+      setTimeout(function () { if (S.open === d.id && !typeMenu) place(); }, 120);
+    } else place();
+  }).catch(function () { snack(t("js.ha.toast.error"), { kind: "error" }); });
+  function place() {
+    const r = btn.getBoundingClientRect(), below = window.innerHeight - r.bottom - 16, above = r.top - 16;
+    if (below >= 320 || below >= above) {
+      m.style.top = Math.round(r.bottom + 4) + "px";
+      m.style.maxHeight = Math.max(200, below) + "px";
+    } else {
+      m.style.top = "auto";                            // .menu has a top of its own
+      m.style.bottom = Math.round(window.innerHeight - r.top + 4) + "px";
+      m.style.maxHeight = Math.max(200, above) + "px";
+    }
+    m.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + "px";
+    dlg.appendChild(m);
+    typeMenu = m;
+    const input = m.querySelector("input");
+    if (!input) { const sel = m.querySelector('[aria-checked="true"]') || m.querySelector("[data-kind]"); if (sel) sel.focus(); }
+    if (input) input.addEventListener("input", function () {
+      const words = fold(input.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      Array.prototype.forEach.call(m.querySelectorAll("[data-kind]"), function (b) {
+        const hit = !b.dataset.kind ? !words.length : words.every(function (w) { return b.dataset.find.indexOf(w) >= 0; });
+        b.hidden = !hit;
+        if (hit) shown++;
+      });
+      m.querySelector(".kind-none").hidden = shown > 0;
+    });
+    if (input) input.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const only = Array.prototype.filter.call(m.querySelectorAll("[data-kind]"), function (b) { return !b.hidden; });
+      if (only.length === 1) only[0].click();          // one kind left: Enter chooses it
+    });
+    m.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-kind]");
+      if (!b) return;
+      closeTypeMenu();
+      saveOverride(d, { kind: b.getAttribute("data-kind") || null });
+    });
+    if (input) input.focus();
+  }
+}
 // Menu of the three dots in the header of the card: "Customize card" (the edit icons show or hide) and "Ignore device". Same rules as the type menu.
 var cardMenu = null;
 function closeCardMenu() {
@@ -154,7 +241,7 @@ document.addEventListener("click", function (e) {
 });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && cardMenu) { closeCardMenu(); } });
 document.addEventListener("click", function (e) {
-  if (typeMenu && !e.target.closest(".type-menu") && !e.target.closest('[data-act="type-menu"], [data-act="family-menu"]')) closeTypeMenu();
+  if (typeMenu && !e.target.closest(".type-menu") && !e.target.closest('[data-act="type-menu"], [data-act="family-menu"], [data-act="kind-menu"]')) closeTypeMenu();
 });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && typeMenu) { closeTypeMenu(); } });
 window.addEventListener("scroll", function (e) { if (typeMenu && !typeMenu.contains(e.target)) closeTypeMenu(); }, true);
@@ -304,6 +391,7 @@ dlg.addEventListener("click", function (e) {
     case "focus-off": if (d) saveOverride(d, { focus: false }).then(function () { S.mi.view = "main"; renderMore(); snack(t("js.ha.focus.removed"), { kind: "success" }); }); break;
     case "type-menu": if (d) openTypeMenu(act, d, "type"); break;
     case "family-menu": if (d) openTypeMenu(act, d, "family"); break;
+    case "kind-menu": if (d) openKindMenu(act, d); break;
     case "ignore": S.mi.view = "ignore"; renderMore(); break;
     case "deep":
       if (d && deepOneBusy(d.id)) break;

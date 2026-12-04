@@ -22,6 +22,7 @@
 ['GET'] /api/ha/history/{device_id}
 ['GET'] /api/ha/identity/{device_id}
 ['GET'] /api/ha/inventory
+['GET'] /api/ha/kinds
 ['GET'] /api/ha/logbook
 ['GET'] /api/ha/networks
 ['GET'] /api/ha/quality/{device_id}

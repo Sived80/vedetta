@@ -31,7 +31,7 @@ def _brand(mac: str, row: dict, edit: dict) -> tuple[dict, str | None, str | Non
 
 def _choices(edit: dict) -> dict:
     """What the user chose, as the configuration of a scanned card says it."""
-    return {"type_user": edit.get("type"), "family_user": edit.get("family")}
+    return {"type_user": edit.get("type"), "family_user": edit.get("family"), "kind_user": edit.get("kind")}
 
 
 def compact(mac: str, item: dict) -> dict:
@@ -50,7 +50,8 @@ def compact(mac: str, item: dict) -> dict:
         "brand_confidence": None, "brand_evidence": None, "brand_declared": None,
         **ha_data._logo_fields(logo),
         "battery": None, "battery_source": None,
-        "type": kind, "icon": ha_data.icon_for(device, None, kind),
+        "type": kind, "icon": ha_data.icon_for(device, None, kind, _choices(edit)),
+        "kind": ha_data.effective_kind(device, _choices(edit), kind), "kind_user": (ha_data.chosen_kind_row(_choices(edit), kind) or {}).get("id"),
         "family": family, "family_user": chosen_family(edit.get("family"), family, kind), "is_mobile": False, "mobile_mode": "auto",
         "name_source": "user" if edit.get("name") else SOURCE, "wol_ok": False, "ha_share": False,
         "type_user": edit.get("type"), "brand_user": edit.get("brand"), "focus": False, "focus_note": None,

@@ -183,6 +183,15 @@
   .type-menu .menu-item { min-height: 44px; }
   .type-menu .menu-item .mdi { width: 24px; height: 24px; flex: none; color: var(--secondary-text-color); }
   .type-menu .menu-item[aria-checked="true"] .mdi { color: var(--primary-color); }
+  /* The kinds: the search stays at the top, the list scrolls under it. */
+  .kind-menu { display: flex; flex-direction: column; overflow: hidden; padding: 0; width: min(300px, calc(100vw - 16px)); }
+  .kind-menu .kind-search { flex: none; height: 40px; margin: 8px; padding: 0 8px 0 12px; border-radius: 20px; background: color-mix(in srgb, var(--primary-text-color) 8%, var(--card-background-color)); box-sizing: border-box; }
+  .kind-menu .kind-search input { font-size: 14px; }
+  .kind-menu .kind-list { overflow-y: auto; padding-bottom: 8px; min-height: 0; }
+  .kind-menu .menu-item[hidden] { display: none; }
+  .kind-menu .kind-none { padding: 8px 16px 16px; color: var(--secondary-text-color); font-size: 14px; }
+  .kind-shown { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+  .kind-shown .mdi { width: 20px; height: 20px; color: var(--secondary-text-color); }
 
   /* Device sheet: More attributes dropdown (closed at first). Its arrow is the same element as the one of the "Type" row (a small
      round icon button, only not clickable by itself), so size and position are the same by construction. */

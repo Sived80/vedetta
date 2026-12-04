@@ -20,6 +20,16 @@ assert "echo" not in tokens and "echo" not in text, text
 assert ports == {7, 80}, ports
 assert ha_data.infer_type(adapter) == "generic", ha_data.infer_type(adapter)
 
+# The deep search probes port 7 and nmap really recognises the echo protocol: the label is still nmap's name of a protocol (its service
+# name, lowercase, one word), not a product it read. It must not become a word either (the same export, after the night's deep search).
+confirmed = {**adapter, "scanned_ports": [{"label": "7 · echo", "confirmed": True}, {"label": "80 · http", "confirmed": True}]}
+text, tokens, ports = _blob(confirmed)
+assert "echo" not in tokens and "echo" not in text, text
+assert ports == {7, 80}, ports
+assert ha_data.infer_type(confirmed) == "generic", ha_data.infer_type(confirmed)
+for label, word in (("40027 · Amazon FireTV Stick", "firetv"), ("22 · OpenSSH", "openssh"), ("80 · Boa httpd", "boa")):
+    assert word in _blob({**adapter, "scanned_ports": [{"label": label, "confirmed": True}]})[1], f"a product nmap read is a word: {label}"
+
 probed = {**adapter, "scanned_ports": [{"label": "8080 · Echo Dot web server", "confirmed": True}]}
 assert "echo" in _blob(probed)[1], "the name of a probed port is still a word"
 print("ALL OK")

@@ -74,7 +74,9 @@ def _blob_extra_texts(device: dict) -> list:
 
 def _blob_port_labels(device: dict) -> tuple[list, set[int]]:
     """Labels of the scanned ports (in order, empty ones included) and the port numbers that start those labels. The name of a port nmap did not
-    probe is its guess from the number (its table of services: "7 · echo" is the echo protocol, not a smart speaker): only the number stays."""
+    probe is its guess from the number (its table of services: "7 · echo" is the echo protocol, not a smart speaker): only the number stays.
+    A probed port keeps its label only when it names a product nmap read ("Amazon FireTV Stick", "Boa httpd"): when nmap read no product the
+    label is its service name, the name of a protocol even when confirmed (the ports have their own table), and only the number stays too."""
     labels: list = []
     ports: set[int] = set()
     for p in device.get("scanned_ports") or []:
@@ -82,8 +84,13 @@ def _blob_port_labels(device: dict) -> tuple[list, set[int]]:
         m = _PORT_RE.match(label)
         if m:
             ports.add(int(m.group(1)))
-        labels.append(label if p.get("confirmed") or not m else m.group(1))
+        labels.append(label if not m or (p.get("confirmed") and not _SERVICE_LABEL_RE.match(label)) else m.group(1))
     return labels, ports
+
+
+# "<port> · <service>": nmap's service names are one lowercase word ("echo", "http", "ssl/http", "ms-wbt-server"); its products are what
+# the service said of itself, written as the maker writes them ("Echo Dot web server", "OpenSSH").
+_SERVICE_LABEL_RE = re.compile(r"^\s*\d+\s*·\s*[a-z0-9][a-z0-9_./+-]*\s*$")
 
 
 # Words that mean the product only in the declared model: "camera" is also the room in Italian (a device called "Camera da letto"),

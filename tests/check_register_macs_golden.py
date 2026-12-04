@@ -42,6 +42,9 @@ class FakeHistory:
     def routed_new(self, since):
         return []           # no network behind the router here (step P11)
 
+    def mac_owners(self, macs):
+        return {}           # no presence history of cards here: a known MAC without a card is the starting point, never listed (not logged: the golden stays as it was)
+
     def meta_get(self, key):
         LOG.append(["meta_get", key])
         return None if CASE["fresh_network"] else "1"

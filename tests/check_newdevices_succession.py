@@ -38,7 +38,7 @@ def preds(table):
 # 1. the known phone rotates: the new MAC is known, no alert, not in the list of the new ones
 h = fresh_hist()
 fresh, current = newdevices.evaluate(obs(("192.168.1.31", NEW), ("192.168.1.50", TV)), set(), set(), hist=h, predecessor=preds({NEW: OLD}))
-assert fresh == [] and [c["mac"] for c in current] == [TV], (fresh, current)  # the baseline TV has no card and is listed as an orphan
+assert fresh == [] and current == [], (fresh, current)
 assert h.known_all()[NEW]["status"] == "known"
 assert calls == [{NEW}], calls
 

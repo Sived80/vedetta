@@ -95,8 +95,8 @@ class NewDeviceWatch:
         card = await asyncio.to_thread(removed_cards.find, mac)
         if not card:
             return
-        if any(c["id"] == card["id"] for c in configs):
-            hidden_macs.add(mac)
+        if any(c["id"] == card["id"] for c in configs) or not await asyncio.to_thread(removed_cards.away, mac):
+            hidden_macs.add(mac)       # still on since its card was removed: neither the card nor a new device
             return
         restored = await asyncio.to_thread(devices_config.restore_card, {**card, "ip": obs["ip"]})
         if not restored:

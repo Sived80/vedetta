@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0 · Sestante
+Watch Vedetta work.
+
+- **The Engine room (beta)** takes the place of the log on the home page: no black box, every question Vedetta asks and every answer, as it happens. On by default; it starts off on a computer under the minimum Home Assistant recommends (2 GB, 2 processors), and your choice is kept.
+  - **Live** is the log of your devices, with its search and levels; at the **Detailed** level it also lists every ping, ARP round and announcement Vedetta hears, with its time or "no answer".
+  - **Radar**: one sector per network or VLAN, the router in the middle, the exchanges going out and coming back.
+  - **Flow**: the points behind each device's type.
+- **A note on every device** (#88): the room, cable or Wi-Fi, the ID on the label. The search finds it, the inventory export carries it, the export for the developer leaves it out.
+- **Your own web address for a device** (#104): a reverse proxy, another port; the open button uses it. Only http or https.
+- **"Probably an old MAC of <card>"** in the list of new devices (#97): a phone or a laptop with its old private MAC is not added twice; «Add all» leaves it out.
+- **Filters** (#90, #93): «Flagged» and «To analyse» above the status badges, a brand of the legend filters the cards, the export window names the flagged devices.
+- **A phone saving battery no longer goes offline and back every few minutes:** once it has come back three times from a short silence, Vedetta keeps it online through silences like those, up to ten minutes. A fixed device that keeps dropping is still told: that is a fault to see.
+- **A device that is offline most of the time counts the times it was seen, not its outages** (#104): a sleep sensor that joins the network for a few minutes shows "4 appearances", no longer "5 outages".
+- **"Scan complete: N new devices found" counts what the list shows** (#105): a device seen earlier and silent now is no longer counted.
+- **Settings in the Permissions tile opens the app's Configuration page again** (#106), on Home Assistant 2026.2 and later.
+
+**Thank you** to temp for the note and the filters, to Ekomak, duceduc and palinkas-jo-reggelt for the clear reports, the exports and the screenshots.
+
 ## 1.1.3 · Approdo
 A card stays with its device.
 

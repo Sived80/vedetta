@@ -10,12 +10,24 @@
 
 </div>
 
+## New in 1.2: the Engine room
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/engine-room-dark.webp"><img src="docs/images/engine-room-light.webp" alt="The Engine room of Vedetta: a radar with one sector per network, the router in the middle, Vedetta and the Internet; dots go out to the devices and come back with their answers" width="720"></picture></p>
+
+**Watch it work.** No black box: every question Vedetta asks and every answer, as it happens. Beta, and on by default.
+
+**Live** · your devices' log, and at the Detailed level every ping, ARP round and announcement, with its time or "no answer".<br>
+**Radar** · one sector per network or VLAN, the exchanges going out and coming back.<br>
+**Flow** · the points behind each device's type.
+
+<sub>[What's new in 1.2](vedetta/CHANGELOG.md)</sub>
+
 ## See it
 
 <p align="center"><img src="docs/images/hero.png" alt="Vedetta dashboard on a computer in tile view, dark theme, with the phone list view in light theme in front of it" width="100%"></p>
 <p align="center"><sub>Tiles or list · light or dark · computer or phone · <a href="https://sived80.github.io/vedetta/">Live demo</a>, 46 household devices, nothing to install</sub></p>
 
-Also inside: sleeping phones remembered · each device's own web page, one tap away · three search levels, you choose the risk · your device list as CSV or JSON · Home Assistant events and optional MQTT. [How it works](docs/HOW_IT_WORKS.md)
+Also inside: sleeping phones remembered · each device's own web page, one tap away, or the address you write · a note on every device · three search levels, you choose the risk · your device list as CSV or JSON · Home Assistant events and optional MQTT. [How it works](docs/HOW_IT_WORKS.md)
 
 ## Tested
 

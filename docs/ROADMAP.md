@@ -4,12 +4,13 @@ What is built, release by release, and what is planned.
 
 [← Back to the README](../README.md)
 
-**Now: version 1.1.3 · Approdo**, released in December 2026. **36 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
+**Now: version 1.2.0 · Sestante**, released in December 2026. **36 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
 
 ## Release by release
 
 | Version | Date | What came with it |
 |---|---|---|
+| **1.2.0 · Sestante** | 6 Dec | The Engine room (beta): watch Vedetta work, live, with a radar of your networks and the flow behind each type · a note on every device · your own web address for a device · "probably an old MAC of" a card · filters for flagged and to-analyse devices and by brand · phones saving battery stay online · appearances for devices offline most of the time |
 | **1.1.3 · Approdo** | 5 Dec | A card follows the MAC of its device, not its address (#97) · two devices with one name keep two cards · Restore gives an ignored card back as it was · a name you save stays yours · Vedetta asks before you lose Home Assistant data · one list by IP address · the device kind chosen by hand · Remove device, and the card comes back with its device |
 | **1.1.2 · Approdo** | 3 Dec | An eye for "Under analysis" · the deep search counts only what it may touch · a VPN address is not a second router · a device on cable and Wi-Fi keeps one MAC · fewer wrong types |
 | **1.1.1 · Approdo** | 29 Nov | Russian · a short menu, general settings in one window (#83) · MAC on the cards · 3D printers as a subgroup of their own · the device type and maker from nmap · a device behind a repeater that rewrites its MAC stays one device · a password change closes every session · limits for mDNS · security rating 7 in Home Assistant (no extra privilege, an AppArmor profile) · tool versions in the Docker log |

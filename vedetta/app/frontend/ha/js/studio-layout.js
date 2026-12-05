@@ -28,7 +28,8 @@ export function stl_size(n) {
   while (rows < ST_ROWS_MAX && n > cap(rows)) rows++;
   const rDev = rows > 1 ? ST_R_MAX : Math.min(ST_R_MAX, Math.max(ST_R_MIN, ST_R_MAX * n / cap(1)));   // the full ring exactly when one row is full
   const inner = rDev - (rows - 1) * ST_ROW_GAP;
-  const rHub = [Math.max(120, rDev * 0.375), Math.min(rDev * 0.66, inner - 60)];
+  // the ring of the networks at half the radius: clear of the router (the centre, its name above it) and of Vedetta (70 below, its name under it)
+  const rHub = [Math.max(140, rDev * 0.5), Math.min(rDev * 0.75, inner - 50)];
   return { rows: rows, rDev: rDev, rHub: rHub, rowGap: ST_ROW_GAP, capacity: cap(rows), half: rDev + 140 };
 }
 
@@ -65,9 +66,33 @@ export function stl_radarLayout(model, opts) {
   }
   let start = 0;
   nets.forEach(function (k) { spread(k, start, 0); start += width[k] + gap; });
+  apart(nets.map(function (k) { return pos[k]; }), opt("hubGap", ST_HUB_GAP));
   return { pos: pos, depth: depth, unit: unit };
 }
 
+// Two small networks next to a big one have narrow sectors: their hubs, in the middle of their sectors, would sit on top of each other and of
+// their names. The hubs of the networks are moved apart along their ring until two neighbours are at least `minGap` apart (a chord), keeping
+// their order around the circle; with too many networks for that, they share the circle evenly. Only the hubs move: their devices stay.
+var ST_HUB_GAP = 100;
+function apart(hubs, minGap) {
+  const n = hubs.length;
+  if (n < 2) return;
+  const r = hubs[0].r, cx = hubs[0].x - Math.cos(hubs[0].a) * r, cy = hubs[0].y - Math.sin(hubs[0].a) * r;
+  const need = Math.min(2 * Math.PI / n, 2 * Math.asin(Math.min(1, minGap / (2 * r))));
+  const a = hubs.map(function (h) { return h.a; });
+  for (let pass = 0; pass < 60; pass++) {
+    let moved = false;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      let d = a[j] - a[i];
+      while (d <= 0) d += 2 * Math.PI;
+      if (n === 2 && i === 1) break;                          // two hubs: one pair, not the same pair seen from the other side
+      if (d < need - 1e-9) { const push = (need - d) / 2; a[i] -= push; a[j] += push; moved = true; }
+    }
+    if (!moved) break;
+  }
+  hubs.forEach(function (h, i) { h.a = a[i]; h.x = cx + Math.cos(a[i]) * r; h.y = cy + Math.sin(a[i]) * r; });
+}
 function stl_clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
 export function stl_zoomView(view, anchor, factor, base, max) {

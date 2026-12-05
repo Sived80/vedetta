@@ -360,14 +360,14 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/more-month.js` | 71 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-gauge.js` | 147 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-icons.js` | 24 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/net-rotator.js` | 317 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/net-rotator.js` | 319 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/netpanel.js` | 494 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/network.js` | 60 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/new-devices.js` | 402 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/settings.js` | 144 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/studio-layout.js` | 95 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/studio-layout.js` | 120 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-panel.js` | 149 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio.js` | 586 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/tile.js` | 375 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

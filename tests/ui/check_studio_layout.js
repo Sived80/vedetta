@@ -92,5 +92,17 @@ const corner = L.zoomView(null, { x: 990, y: 5 }, 3, base, 6);
 check(corner.x + corner.w <= 1000 + 1e-9 && corner.y >= 0, "the view never leaves the map");
 check(L.zoomView(z, { x: 500, y: 500 }, 0.1, base, 6) === null, "zooming out past the whole map gives the whole map back");
 
+// Two small networks next to a big one: their sectors are narrow, their hubs would sit on top of each other (and of their names). The hubs of the
+// networks keep a minimum distance on their ring, in their order around the circle (the facade of 1.2.0: IoT and Cameras over each other).
+const small = { hubs: { lan: { key: "lan", parent: null, label: "LAN" }, iot: { key: "iot", parent: null, label: "IoT" }, cam: { key: "cam", parent: null, label: "Cameras" } },
+  devices: Array.from({ length: 40 }, (_, i) => ({ key: "l" + i, hub: "lan", label: "l" + i })).concat([{ key: "i0", hub: "iot", label: "i0" }, { key: "c0", hub: "cam", label: "c0" }]) };
+const S2 = L.radarLayout(small, { cx: 500, cy: 500, rDev: 400, rHub: [150, 265] });
+const dist = (a, b) => Math.hypot(S2.pos[a].x - S2.pos[b].x, S2.pos[a].y - S2.pos[b].y);
+check(dist("iot", "cam") >= 90 && dist("lan", "iot") >= 90 && dist("lan", "cam") >= 90,
+  "the hubs of three networks keep their distance: " + ["lan-iot", "iot-cam", "lan-cam"].map((p) => Math.round(dist(...p.split("-")))).join(", "));
+check(["lan", "iot", "cam"].every((k) => near(Math.hypot(S2.pos[k].x - 500, S2.pos[k].y - 500), 150)), "on their ring");
+const order = ["lan", "iot", "cam"].map((k) => (S2.pos[k].a + 2 * Math.PI * 4) % (2 * Math.PI));
+check(order[0] < order[1] && order[1] < order[2], "in their order around the circle");
+
 console.log(failed ? "FAILED: " + failed : "ALL OK");
 process.exit(failed ? 1 : 0);

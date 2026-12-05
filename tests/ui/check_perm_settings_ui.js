@@ -84,7 +84,7 @@ async function permTile(doc) {
   check(nav().length === 0, "nothing asked of Home Assistant before the press");
   if (go) go.click();
   await wait(100);
-  check(nav().length === 1 && nav()[0].path === "/hassio/addon/0123abcd_vedetta/config", "the press asks Home Assistant to open the app's Configuration page: " + JSON.stringify(nav()));
+  check(nav().length === 1 && nav()[0].path === "/config/app/0123abcd_vedetta/config", "the press asks Home Assistant to open the app's Configuration page (its route since add-ons became apps, 2026.2; #106): " + JSON.stringify(nav()));
   check(p.errors.length === 0, "no error in the page" + (p.errors.length ? ": " + p.errors[0] : ""));
   p.dom.window.close();
 

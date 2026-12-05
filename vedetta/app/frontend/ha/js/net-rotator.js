@@ -158,10 +158,12 @@ function internetTile() {
 }
 
 // The app's Configuration page in Home Assistant, where the three functions are switched on and off: asked of the host (as the Updates page,
-// update.js), only inside Home Assistant and when the server knows the slug of the app.
+// update.js), only inside Home Assistant and when the server knows the slug of the app. Its route since add-ons became apps (Home Assistant
+// 2026.2) is /config/app/<slug>/config; the old /hassio/addon/... led to the overview (#106).
+var APP_CONFIG_PATH = "/config/app/{slug}/config";
 function settingsOpener(ext) {
   if (window.parent === window || !ext.app_slug) return null;
-  return function () { window.parent.postMessage({ type: "home-assistant/navigate", path: "/hassio/addon/" + ext.app_slug + "/config" }, "*"); };
+  return function () { window.parent.postMessage({ type: "home-assistant/navigate", path: APP_CONFIG_PATH.replace("{slug}", ext.app_slug) }, "*"); };
 }
 // The three functions that reach the internet: how many are on, and which ones are off; the foot is the button to their settings when it can open them.
 function externalTile() {

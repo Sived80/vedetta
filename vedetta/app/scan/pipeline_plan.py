@@ -147,4 +147,4 @@ async def _wsd() -> dict[str, dict]:
         _, own_ip = await registry.main()
     except Exception:
         own_ip = None
-    return await studio_events.timed("onvif", "ws-discovery", "", discovery.wsd_scan(own_ip), ips_of=lambda r: list(r))
+    return await studio_events.timed("onvif", "ws-discovery", "", discovery.wsd_scan(own_ip), ips_of=list)

@@ -202,6 +202,8 @@
   "js.ha.more.nodata": "Pas de données",
   "js.ha.more.outages_one": "coupure",
   "js.ha.more.outages_other": "coupures",
+  "js.ha.more.appearances_one": "apparition",
+  "js.ha.more.appearances_other": "apparitions",
   "js.ha.more.chart_aria": "Graphique de l'historique de présence",
   "js.ha.more.tip_online_seg": "En ligne",
   "js.ha.more.tip_offline_seg": "Hors ligne",

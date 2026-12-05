@@ -202,6 +202,8 @@
   "js.ha.more.nodata": "No data",
   "js.ha.more.outages_one": "outage",
   "js.ha.more.outages_other": "outages",
+  "js.ha.more.appearances_one": "appearance",
+  "js.ha.more.appearances_other": "appearances",
   "js.ha.more.chart_aria": "Online history chart",
   "js.ha.more.tip_online_seg": "Online",
   "js.ha.more.tip_offline_seg": "Offline",

@@ -73,6 +73,12 @@ function latencyChart(lat) {
     '<path class="lat-area" d="' + area + '"></path><path class="lat-line" d="' + line + '"></path></svg></div>';
 }
 
+// The times a device was seen: its online segments, and a visit of a single check, which leaves no online segment (online and offline at the same instant)
+// but two offline segments that touch (storage/history_presence._segments_from_events).
+function appearances(segments) {
+  return segments.filter(function (s, i) { const prev = segments[i - 1]; return s.online || (!!prev && !prev.online && prev.to === s.from); }).length;
+}
+
 function paintGraph(win, hours) {
   const el = $("mi-graph");
   if (!el) return;
@@ -82,7 +88,10 @@ function paintGraph(win, hours) {
     return;
   }
   const from = win.from, to = win.to, span = to - from, longRange = hours > 24;
-  const outages = win.segments.filter(function (s) { return !s.online; }).length;
+  // #104: a device offline most of the time (a sleep sensor that joins the network for a few minutes a night) counts the times it was seen, not its outages
+  const mostlyOff = win.online_pct != null && win.online_pct < 50;
+  const count = mostlyOff ? appearances(win.segments) : win.segments.filter(function (s) { return !s.online; }).length;
+  const countKey = mostlyOff ? "js.ha.more.appearances" : "js.ha.more.outages";
   const label = { on: t("js.ha.more.tip_online_seg"), off: t("js.ha.more.tip_offline_seg"), nodata: t("js.ha.more.nodata") };
   const strip = bucketsFor(win).map(function (b) {
     const left = (b.a - from) / span * 100, w = Math.max(0.4, (b.b - b.a) / span * 100);
@@ -98,7 +107,7 @@ function paintGraph(win, hours) {
   const pct = win.online_pct;
   el.innerHTML =
     '<div class="stats">' +
-    '<div class="stat"><span class="stat-v">' + outages + '</span><span class="stat-l">' + esc(t("js.ha.more.outages", { n: outages })) + "</span></div></div>" +
+    '<div class="stat"><span class="stat-v">' + count + '</span><span class="stat-l">' + esc(t(countKey, { n: count })) + "</span></div></div>" +
     '<div class="chart" role="img" aria-label="' + esc(t("js.ha.more.chart_aria")) + '">' +
       '<div class="tl">' + strip + "</div>" +
       '<div class="axis">' + ticks.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +

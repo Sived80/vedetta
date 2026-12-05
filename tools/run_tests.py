@@ -45,15 +45,25 @@ def jobs(coverage: bool = False) -> list[tuple[str, list[str]]]:
     return out
 
 
+def test_folders() -> tuple[str, dict]:
+    """The folder of one test, removed when it ends, and the environment that points into it: its data (VEDETTA_DATA_DIR) and its own temporary folder (TMP, TEMP,
+    TMPDIR), so that what the test makes with tempfile goes with it. Before, those stayed in the computer's temporary folder: over a million entries in some weeks."""
+    base = tempfile.mkdtemp(prefix="vedetta-test-")
+    data, tmp = os.path.join(base, "data"), os.path.join(base, "tmp")
+    os.mkdir(data)
+    os.mkdir(tmp)
+    return base, {"VEDETTA_DATA_DIR": data, "TMP": tmp, "TEMP": tmp, "TMPDIR": tmp}
+
+
 def run_one(name: str, cmd: list[str]) -> tuple[str, int, str, float]:
     gentle.wait_for_memory()      # never start a test while the memory of the computer is short
-    data = tempfile.mkdtemp(prefix="vedetta-test-")
+    base, folders = test_folders()
     started = time.monotonic()
     try:
         for attempt in (1, 2):
             try:
                 proc = subprocess.run(cmd, cwd=ROOT / "vedetta", capture_output=True, text=True, timeout=TEST_TIMEOUT_S, creationflags=LOW_PRIORITY,
-                                      env={"VEDETTA_MODE": "addon", **os.environ, "PYTHON": sys.executable, "VEDETTA_DATA_DIR": data})      # the app as under the Supervisor unless a test says docker (the login of Docker is tested on purpose)
+                                      env={"VEDETTA_MODE": "addon", **os.environ, "PYTHON": sys.executable, **folders})      # the app as under the Supervisor unless a test says docker (the login of Docker is tested on purpose)
                 break
             except subprocess.TimeoutExpired:   # a stuck test must not freeze the run (the whole suite takes under a minute)
                 if attempt == 2:
@@ -64,7 +74,7 @@ def run_one(name: str, cmd: list[str]) -> tuple[str, int, str, float]:
             tail = "SKIP " + proc.stdout.strip().splitlines()[0][:120]      # it tested nothing (jsdom or a browser is missing): told, and a failure unless allowed
         return name, proc.returncode, tail, time.monotonic() - started
     finally:
-        shutil.rmtree(data, ignore_errors=True)
+        shutil.rmtree(base, ignore_errors=True)
 
 
 def golden_problem_of_run() -> str | None:

@@ -2,7 +2,7 @@
 // The Studio (alpha, setting "studio"): off by default, a switch in General → Organise turns it on and the ⋮ menu gets its entry; the window
 // has the X first in its head and three tabs. It only READS (every call it makes is a GET) and it draws only real events, as dots of the
 // colour of their service on devices of the colour of their group; the measured times are in the pop-ups and in Live, never on the radar.
-// A ping without answer stays red; the Internet has its pop-up; the Live tab lists the same events; the Flow tab is built from the points
+// A ping without answer stays red; the Internet has its pop-up; the Live tab is the log, and at its Detailed level it lists the same events; the Flow tab is built from the points
 // Vedetta counted for each device.
 // Needs jsdom (see check_evidence_ui.js).   from the vedetta/ folder:  node ../tests/ui/check_studio_ui.js [it|en|ru]
 const fs = require("fs");
@@ -169,9 +169,13 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   await wait(30);
   check(!dlg.querySelector("#st-spokes").hasAttribute("hidden"), "another tap shows them again");
   dlg.querySelector('[data-st-tab="live"]').click();
-  await wait(80);
-  const rows = dlg.querySelectorAll(".st-row");
-  check(rows.length === 3 && rows[1].textContent.includes("3.2 ms") && rows[2].classList.contains("st-r-timeout"), "Live: the same three events, newest first");
+  await wait(300);
+  check(!dlg.querySelector(".st-row"), "Live is the log: at the Normal level, no live work of Vedetta");
+  dlg.querySelector('[data-st-level="detail"]').click();
+  await wait(300);
+  const rows = Array.from(dlg.querySelectorAll(".st-row"));
+  check(rows.length === 3 && rows[0].classList.contains("st-r-timeout") && rows.some((r) => r.textContent.includes("3.2 ms")),
+    "Live at the Detailed level: the three events of the work, newest first, with their times");
   dlg.querySelector('[data-st-tab="flow"]').click();
   await wait(500);
   check(dlg.querySelectorAll(".st-flow .st-link").length >= 3, "Flow: links from the points Vedetta counted");

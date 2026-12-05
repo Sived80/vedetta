@@ -350,7 +350,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/inventory.js` | 60 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/learning.js` | 30 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/live.js` | 281 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/log.js` | 168 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/log.js` | 235 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-attrs.js` | 241 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-edit.js` | 514 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-evidence.js` | 148 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -368,7 +368,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/settings.js` | 144 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-layout.js` | 95 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-panel.js` | 149 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/studio.js` | 580 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/studio.js` | 586 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/tile.js` | 375 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/update.js` | 44 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/10-base.css` | 175 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -387,7 +387,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `css/65-update.css` | 18 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/66-alerts.css` | 123 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/67-studio.css` | 220 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/70-log.css` | 55 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/70-log.css` | 61 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/80-more-info.css` | 291 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/82-more-month.css` | 20 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 

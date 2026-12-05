@@ -11,8 +11,9 @@
 // checks that this module never writes.
 import { $, api, esc, icon, t, typeIcon, typePlural } from "./core.js";
 import { S, raiseSnacks, snacksEl } from "./core-ui.js";
+import { fetchLog, logLevelPills, logListHtml, setLogLevel } from "./log.js";
 import { stl_foldDevices, stl_radarLayout, stl_route, stl_size, stl_zoomView } from "./studio-layout.js";
-import { stp_deviceHtml, stp_eventLabel, stp_internetHtml, stp_isProblem, stp_kpiHtml, stp_legendHtml, stp_loadClues, stp_networkHtml, stp_placeTip, stp_serviceOf, stp_statusOf, stp_tipHtml } from "./studio-panel.js";
+import { stp_deviceHtml, stp_internetHtml, stp_isProblem, stp_kpiHtml, stp_legendHtml, stp_loadClues, stp_networkHtml, stp_placeTip, stp_serviceOf, stp_statusOf, stp_tipHtml } from "./studio-panel.js";
 
 var st_dlg = $("studiodlg");
 var st_POLL_MS = 1000, st_LAG_S = 2, st_SHOW_S = 2.5, st_FLY_S = 0.9, st_CAP = 8, st_ZOOM_MAX = 6;   // the live view runs st_LAG_S behind the clock, so every event is drawn at its real pace
@@ -446,22 +447,20 @@ function st_drawFrame() {
 }
 
 // ---- live list
+// Live is the log (decision of 05/12): the same rows as the card on the home page (log.js logListHtml), with the live work of Vedetta at the
+// Detailed level of the log. A row of a device opens its window.
 function st_renderLive() {
   const body = $("st-body");
   if (!body || st.tab !== "live") return;
-  const names = st_byIp(), rows = st.events.slice(-150).reverse().map(function (e) {
-    const who = e.ip ? ((names[e.ip] && names[e.ip].name) || e.ip) : (e.ips ? e.ips.length + " ↩" : "—");
-    const res = e.result === "timeout" ? t("js.ha.studio.no_answer", { s: (e.end - e.ts).toFixed(1) + " s" }) : e.ms !== null && e.ms !== undefined ? e.ms + " ms" : "";
-    const dev = e.ip && names[e.ip] ? ' data-st-dev="' + esc(names[e.ip].id) + '" tabindex="0" role="button"' : "";
-    return '<li class="st-row st-r-' + esc(e.result) + '"' + dev + '><span class="st-t">' + esc(new Date(e.ts * 1000).toLocaleTimeString()) + '</span><span class="st-k">' +
-      esc(stp_eventLabel(e)) + '</span><span class="st-w">' + esc(who) + '</span><span class="st-res">' + esc(res) + "</span></li>";
-  }).join("");
-  body.innerHTML = (st.on ? "" : '<p class="st-note">' + esc(t("js.ha.studio.off")) + "</p>") + (rows ? '<ol class="st-list">' + rows + "</ol>" : '<p class="st-wait">' + esc(t("js.ha.studio.empty")) + "</p>");
+  const html = '<div class="st-levels" role="group" aria-label="' + esc(t("js.ha.log.level")) + '">' + logLevelPills("st-level") + "</div>" +
+    '<div class="log-list st-log">' + logListHtml() + "</div>";
+  if (body._html !== html) { body._html = html; body.innerHTML = html; }
   st_markSelection();
 }
 
 // ---- open, close, controls
-export function openStudio() {
+export function openStudio(tab) {
+  if (tab === "flow" || tab === "radar" || tab === "live") st.tab = tab;
   st.flow = null;
   st_render();
   if (!st_dlg.open) {
@@ -470,6 +469,7 @@ export function openStudio() {
   }
   st_loadNets().then(function () { if (st.tab === "radar") st_renderRadar($("st-body")); st_renderKpi(); });
   st_pollEvents();
+  if (st.tab === "live") fetchLog().then(st_renderLive);
   clearInterval(st.timer);
   st.timer = setInterval(function () { if (st_dlg.open) st_pollEvents(); else clearInterval(st.timer); }, st_POLL_MS);
   if (!st.frame) st.frame = requestAnimationFrame(st_drawFrame);
@@ -498,7 +498,7 @@ st_dlg.addEventListener("click", function (e) {
   if (e.target.closest("[data-st-close]")) return st_closeStudio();
   if (e.target.closest("[data-st-pop-close]")) return st_select(null, null);
   const tab = e.target.closest("[data-st-tab]");
-  if (tab) { st.tab = tab.dataset.stTab; st_render(); return; }
+  if (tab) { st.tab = tab.dataset.stTab; st_render(); if (st.tab === "live") fetchLog().then(st_renderLive); return; }
   if (e.target.closest("[data-st-lines]")) {
     st.lines = !st.lines;
     st_saveLines();
@@ -518,6 +518,10 @@ st_dlg.addEventListener("click", function (e) {
   if (inet) return st_select(null, null, inet, true);
   const dev = e.target.closest("[data-st-dev]");
   if (dev) return st_select(dev.dataset.stDev, null, dev);
+  const lvl = e.target.closest("[data-st-level]");            // the level of the log, the same as the card on the home page
+  if (lvl) { setLogLevel(lvl.dataset.stLevel).then(st_renderLive); return; }
+  const row = e.target.closest(".st-log [data-id]");          // a row of the log in Live
+  if (row) return st_select(row.dataset.id, null, row);
   if (!e.target.closest("#st-pop")) st_select(null, null);
 });
 st_dlg.addEventListener("input", function (e) {
@@ -578,3 +582,5 @@ st_dlg.addEventListener("wheel", function (e) {
   const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 800 : 1);
   st_zoom(Math.exp(Math.max(-0.5, Math.min(0.5, -dy * 0.01))), st_toMap(svg, e.clientX, e.clientY));
 }, { passive: false });
+// The card of the Engine room on the home page (log.js) opens this window on Radar or Flow.
+document.addEventListener("vedetta:engine-room", function (e) { openStudio(e.detail && e.detail.tab); });

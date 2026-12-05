@@ -2,7 +2,7 @@
 """The inventory for the person: one row per card, as CSV or JSON, to keep, print or put in a spreadsheet. Not the export for analysis
 (that one is the zip, masked and encrypted, for the developer): here the person's own list, with the choice «hide MAC and IP».
 
-  - the columns: name, type, brand, IP, MAC, online, last seen, first seen, area of Home Assistant;
+  - the columns: name, type, brand, IP, MAC, online, last seen, first seen, area of Home Assistant, the free note of the card (#88);
   - sorted by IP as numbers (10.0.0.9 before 10.0.0.10), cards without an address last;
   - hide=True: IP and MAC become the same placeholders as in the export for analysis (10.0.0.x, the maker prefix kept), consistently
     in the whole file; the names stay (the person asked to hide addresses, not to lose the list);
@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 from .anonymize import Anonymizer
 
-COLUMNS = ("name", "type", "brand", "ip", "mac", "online", "last_seen", "first_seen", "area")
+COLUMNS = ("name", "type", "brand", "ip", "mac", "online", "last_seen", "first_seen", "area", "note")
 _FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 
 
@@ -38,7 +38,7 @@ def rows(cards: list[dict], first_seen: dict[str, float], now: float) -> list[di
         out.append({"name": c.get("name") or "", "type": c.get("type") or "", "brand": c.get("brand") or "", "ip": c.get("ip") or "",
                     "mac": c.get("mac") or "", "online": bool(c.get("online")),
                     "last_seen": _iso(now if c.get("online") else c.get("last_seen")), "first_seen": _iso(first_seen.get(c.get("id"))),
-                    "area": c.get("area") or ""})
+                    "area": c.get("area") or "", "note": c.get("note") or ""})
     return sorted(out, key=_ip_key)
 
 

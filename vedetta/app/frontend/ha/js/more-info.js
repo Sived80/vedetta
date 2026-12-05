@@ -4,7 +4,7 @@ import { S, raiseSnacks, snacksEl } from "./core-ui.js";
 import { miActions, miAttrs, miDebug, relinkFresh } from "./more-attrs.js";
 import { loadGraph } from "./more-graph.js";
 import { loadMonth } from "./more-month.js";
-import { renderBrandEdit, renderDeep, renderFocus, renderIgnore, renderRemove, renderRename, renderUnshare } from "./more-edit.js";
+import { renderBrandEdit, renderDeep, renderFocus, renderIgnore, renderNote, renderRemove, renderRename, renderUnshare } from "./more-edit.js";
 
 // ------------------------------------------------- "More info" dialog
 export function openMore(id) {
@@ -45,6 +45,7 @@ export function renderMore() {
   if (S.mi.view === "rename") return renderRename(d);
   if (S.mi.view === "brand") return renderBrandEdit(d);
   if (S.mi.view === "focus") return renderFocus(d);
+  if (S.mi.view === "note") return renderNote(d);
   if (S.mi.view === "ignore") return renderIgnore(d);
   if (S.mi.view === "remove") return renderRemove(d);
   if (S.mi.view === "unshare") return renderUnshare(d);

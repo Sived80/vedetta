@@ -203,6 +203,7 @@ def compact_device(device: dict, cfg: dict | None = None) -> dict:
         "brand_user": cfg.get("brand_user"),
         "focus": bool(cfg.get("focus")),
         "focus_note": cfg.get("focus_note"),
+        "note": cfg.get("note"),                                     # the free note of the card (#88)
         "online": online,
         "last_seen": None if online else device.get("last_seen"),
         "uptime": device.get("uptime"),

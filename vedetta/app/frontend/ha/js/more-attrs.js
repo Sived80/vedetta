@@ -113,6 +113,10 @@ export function miAttrs(d) {
       '<button type="button" class="icon-btn small touch rp mi-ed" data-act="kind-menu" aria-haspopup="true" title="' + esc(t("js.ha.act.edit_kind")) +
       '" aria-label="' + esc(t("js.ha.act.edit_kind")) + '">' + icon("chevron-down") + "</button>", true);
   }
+  // the free note of the card (#88): shown when there is one, its lines kept; without one the row is only in the edit mode, to write it
+  row(t("js.ha.attr.note"), d.note ? '<span class="mi-note">' + esc(d.note) + "</span>" : '<span class="mi-note empty">' + esc(t("js.ha.note.none")) + "</span>",
+    '<button type="button" class="icon-btn small touch rp mi-ed" data-act="note" title="' + esc(t("js.ha.note.edit")) + '" aria-label="' + esc(t("js.ha.note.edit")) + '">' +
+    icon("pencil") + "</button>", true, d.note ? "" : "note-empty");
   const an = S.analysis[d.id];
   if (an) row(t("js.ha.attr.analysis"), esc(t("js.ha.an.state." + an.state)) + '<div class="field-hint">' +
     (an.reasons || []).map(function (k) { return esc(t("js.ha.an.reason." + k)); }).join(" · ") + "</div>", "", true);

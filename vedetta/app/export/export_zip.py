@@ -426,6 +426,7 @@ def _put_focus(z: _Zip, dbg: dict, evi: dict) -> None:
                 continue
             card = ha_data.compact_device(dev, cfg)
             card.pop("focus_note", None)                         # the note is in its own field, masked as free text
+            card.pop("note", None)                               # the free note of the card (#88) never goes to the analysis
             focus["devices"].append({"id": did, "name": dev.get("name"), "note": z.anon.text_note(cfg.get("focus_note")),
                                      "card": card, "evidence": evi.get(did), "debug": (dbg.get(did) or {}).get("debug"),
                                      "history": _history.device_focus(did, since)})

@@ -54,7 +54,7 @@ def compact(mac: str, item: dict) -> dict:
         "kind": ha_data.effective_kind(device, _choices(edit), kind), "kind_user": (ha_data.chosen_kind_row(_choices(edit), kind) or {}).get("id"),
         "family": family, "family_user": chosen_family(edit.get("family"), family, kind), "is_mobile": False, "mobile_mode": "auto",
         "name_source": "user" if edit.get("name") else SOURCE, "wol_ok": False, "ha_share": False,
-        "type_user": edit.get("type"), "brand_user": edit.get("brand"), "focus": False, "focus_note": None,
+        "type_user": edit.get("type"), "brand_user": edit.get("brand"), "focus": False, "focus_note": None, "note": None,
         "online": online, "last_seen": None if online else item.get("online_at"), "uptime": None, "signal": None,
         "latency_ms": None, "latency_color": None, "ports": [], "url": None, "title": None, "scanned_at": None,
         "web_open": None, "deep_empty_at": None,

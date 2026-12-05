@@ -14,7 +14,7 @@ export var groupsEl = $("groups");
 
 export function prepare(d) {
   d.type = I.typeIcon[d.type] ? d.type : "generic";
-  d._hay = [d.name, d.ip, d.mac, d.brand, d.vendor, d.title, typeLabel(d.type), typePlural(d.type), familiesOf(d.type) ? familyLabel(familyOf(d)) : ""]
+  d._hay = [d.name, d.ip, d.mac, d.brand, d.vendor, d.title, d.note, typeLabel(d.type), typePlural(d.type), familiesOf(d.type) ? familyLabel(familyOf(d)) : ""]
     .filter(Boolean).join(" ").toLowerCase();
   return d;
 }

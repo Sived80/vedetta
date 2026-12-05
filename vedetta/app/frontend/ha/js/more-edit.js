@@ -37,6 +37,18 @@ export function renderFocus(d) {
   const input = $("fc-note");
   if (input) input.focus();
 }
+// The free note of the card (#88): for the person (the room, the connection, an ID printed on it); the search finds it, the export for the developer leaves it out.
+export function renderNote(d) {
+  dlg.innerHTML = '<div class="mi">' + miHeader(null, t("js.ha.note.title"), true) +
+    '<form class="mi-body" id="note-form" autocomplete="off">' +
+    '<label class="field"><textarea id="nt-note" rows="5" maxlength="500" placeholder=" ">' + esc(d.note || "") + '</textarea><span class="field-label">' + esc(t("js.ha.note.label")) + "</span></label>" +
+    '<div class="field-hint">' + esc(t("js.ha.note.hint")) + "</div>" +
+    '<div class="mi-actions"><button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + "</button>" +
+    (d.note ? '<button type="button" class="btn outlined rp" data-act="note-off">' + esc(t("js.ha.note.remove")) + "</button>" : "") +
+    '<button type="submit" class="btn filled rp">' + esc(t("js.ha.note.save")) + "</button></div></form></div>";
+  const input = $("nt-note");
+  if (input) input.focus();
+}
 export function renderBrandEdit(d) {
   dlg.innerHTML = '<div class="mi">' + miHeader(null, t("js.ha.brand.title"), true) +
     '<form class="mi-body" id="brand-form" autocomplete="off">' +
@@ -397,6 +409,8 @@ dlg.addEventListener("click", function (e) {
     case "rename": S.mi.view = "rename"; renderMore(); break;
     case "brand-edit": S.mi.view = "brand"; renderMore(); break;
     case "focus": S.mi.view = "focus"; renderMore(); break;
+    case "note": S.mi.view = "note"; renderMore(); break;
+    case "note-off": if (d) saveOverride(d, { note: null }).then(function () { S.mi.view = "main"; renderMore(); }); break;
     case "focus-off": if (d) saveOverride(d, { focus: false }).then(function () { S.mi.view = "main"; renderMore(); snack(t("js.ha.focus.removed"), { kind: "success" }); }); break;
     case "type-menu": if (d) openTypeMenu(act, d, "type"); break;
     case "family-menu": if (d) openTypeMenu(act, d, "family"); break;
@@ -450,6 +464,12 @@ dlg.addEventListener("submit", function (e) {
     var submitF = e.target.querySelector('[type="submit"]');
     if (submitF) submitF.disabled = true;
     saveOverride(d, { focus: true, focus_note: $("fc-note").value.trim() || null }).then(function () { S.mi.view = "main"; renderMore(); snack(t("js.ha.focus.saved"), { kind: "success" }); });
+    return;
+  }
+  if (e.target.id === "note-form") {
+    var submitN = e.target.querySelector('[type="submit"]');
+    if (submitN) submitN.disabled = true;
+    saveOverride(d, { note: $("nt-note").value.trim() || null }).then(function () { S.mi.view = "main"; renderMore(); });
     return;
   }
   if (e.target.id === "brand-form") {

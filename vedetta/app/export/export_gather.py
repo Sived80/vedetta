@@ -10,6 +10,7 @@ from ..ha import ha_data, health_view
 from ..scan import host_load
 from ..ha import ha_registry, ha_tz, mqtt_ha
 import json
+import yaml
 from . import export_zip as legacy
 from .. import maintenance, paths
 import platform
@@ -118,7 +119,10 @@ def _collect_data_file(p: Prepared, f: Path) -> None:
         if text is None:
             p.manifest["notes"].append(f"{f.name}: binary file not included")
             return
-        p.add(f"data/{f.name}", _convert_data_text(f, text, p.since, p.until))
+        text = _convert_data_text(f, text, p.since, p.until)
+        if getattr(p, "dest", None) == "dev" and f.name == devices_config.DEVICES_PATH.name:
+            text = _cards_file_without_notes(text)
+        p.add(f"data/{f.name}", text)
     except Exception as exc:               # an unreadable file must not stop the export
         p.manifest["notes"].append(f"{f.name}: {exc!r}")
 
@@ -142,6 +146,27 @@ def _text_of(path: Path) -> str | None:
         return path.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError):
         return None
+
+
+def _cards_file_without_notes(text: str) -> str:
+    """The file of the cards for the developer: the free note of every card (#88) left out, the person's own words (a room, a serial number)."""
+    try:
+        data = yaml.safe_load(text)
+    except yaml.YAMLError:
+        return text
+    if not isinstance(data, dict) or not isinstance(data.get("devices"), list):
+        return text
+    noted = [card for card in data["devices"] if isinstance(card, dict) and "note" in card]
+    if not noted:
+        return text                    # untouched: the file as it is when no card has a note
+    for card in noted:
+        card.pop("note")
+    return yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
+
+
+def without_notes(cards: list) -> list:
+    """The cards for the developer without their free note (#88)."""
+    return [{k: v for k, v in c.items() if k != "note"} if isinstance(c, dict) else c for c in cards]
 
 
 def _convert_data_text(f: Path, text: str, since: float | None, until: float | None) -> str:
@@ -235,6 +260,7 @@ def _focus_entries(flagged: list[dict], ha_data_, dbg: dict, evi: dict, h_since:
             continue
         card = ha_data_.compact_device(dev, cfg)
         card.pop("focus_note", None)
+        card.pop("note", None)                                   # the free note of the card (#88) never goes to the analysis
         entries.append({"id": did, "name": dev.get("name"), "note": _clean_note(cfg.get("focus_note")), "card": card, "evidence": evi.get(did),
                         "debug": (dbg.get(did) or {}).get("debug"), "history": history.device_focus(did, h_since)})
     return entries
@@ -245,7 +271,8 @@ def _gather_state_snapshots(p, dbg, evi, ha_data_):
     dump = lambda obj: json.dumps(legacy.without_entity_names(obj), ensure_ascii=False, indent=1, default=str)             # noqa: E731
     add("state/devices_debug.json", dump(dbg))
     add("state/evidence.json", dump(evi))
-    add("state/devices_compact.json", dump(ha_data_.compact_all(state.sorted_devices())))
+    compact = ha_data_.compact_all(state.sorted_devices())
+    add("state/devices_compact.json", dump(without_notes(compact) if getattr(p, "dest", None) == "dev" else compact))
     try:
         add("state/analysis.json", dump(export_analysis.build_analysis_snapshot()))
     except Exception:

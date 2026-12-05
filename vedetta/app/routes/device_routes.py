@@ -229,10 +229,14 @@ async def api_device_override(device_id: str, request: Request):
         updated = _set_focus(device_id, body) or updated
     if "watch" in body:      # "tell me if it disappears" (sentinel_view): true or false
         updated = devices_config.set_override(device_id, "watch", "1" if body["watch"] is True else None) or updated
+    if "note" in body:       # the free note of the card (#88); empty = no note
+        note = str(body.get("note") or "").strip()[:devices_config.NOTE_MAX] or None
+        updated = devices_config.set_override(device_id, "note", note) or updated
     updated = _set_brand_type(device_id, body) or updated
     if not updated:
         raise HTTPException(404, "Dispositivo non trovato")
-    logger.info("Scelta manuale su %s: %s", device_id, {k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch") if k in body})
+    logger.info("Scelta manuale su %s: %s", device_id, {k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch") if k in body}
+                | ({"note": "…"} if "note" in body else {}))      # never the text of the note in the log
     # The device is read again behind the answer (a probe over the network takes seconds): the page already shows the choice,
     # and the card is sent again to it (event) as soon as the reading is done.
     _bg(state.refresh_device(device_id))

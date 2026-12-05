@@ -1275,4 +1275,34 @@ def o1_install_remove_return(code_dir: str) -> dict:
     return {"labels": labels, "steps": steps}
 
 
-SCENARIOS = {"S1": s1_stable, "S4": s4_extender_holds, "S5": s5_inherited_name, "S10": s10_two_extenders, "S11": s11_console_takes_address, "S11B": s11b_laptop_comes_back, "S11C": s11c_automatic_name, "S12": s12_camera_ignores_broadcast, "S13": s13_any_pair, "S13L": s13l_link_holds, "S11L": s11l_laptop_followed, "S31": s31_swap, "S32": s32_move, "S33": s33_replaced, "S35": s35_tv_away_stays_listed, "S37": s37_new_device_found_by_the_slices, "S38": s38_button_lists_the_quiet_tv, "S39": s39_phone_rotates_its_mac, "S40": s40_two_phones_same_model, "S41": s41_routed_new_device, "S42": s42_routed_card_goes_away, "S43": s43_on_at_install_is_listed, "S36": s36_console_at_linked_address, "S30": s30_upgrade_and_back, "S14": s14_shared_address, "S14B": s14b_slower_relay, "S14C": s14c_continuous, "S15": s15_drop_together, "S16": s16_restart_every_150s, "S17": s17_gateway_slows_down, "S10D": lambda code_dir: s10_two_extenders(code_dir, dense=True), "S44": s44_add_all_large, "O1": o1_install_remove_return}
+# O2: a phone in power saving, as seen in a real export: it answers for about 165 s, then is silent for about 365 s, again and again, while a TV stays on.
+# The real interval (30 s), so that the tolerance to missed checks is the one a person has.
+INTERMITTENT_PHONE = ("phone", "3e:00:00:00:0c:01", 60)       # a private MAC
+STEADY_TV = ("tv", "3c:00:00:00:0c:02", 61)
+INTERMITTENT_ON_S, INTERMITTENT_OFF_S, INTERMITTENT_ROUNDS = 165, 365, 4
+
+
+def o2_phone_comes_and_goes(code_dir: str) -> dict:
+    """Both devices are on when Vedetta starts and the person adds both. Then the phone answers for INTERMITTENT_ON_S and is silent for INTERMITTENT_OFF_S,
+    INTERMITTENT_ROUNDS times. Returns the table after each half round: is the phone online, and how many online/offline events did it leave (the "changes" column)."""
+    with Lan() as lan:
+        macs = dict(_base_macs())
+        for name, mac, n in (INTERMITTENT_PHONE, STEADY_TV):
+            macs[lan.add_client(name, mac, n)] = mac
+        labels = {INTERMITTENT_PHONE[1]: "phone", STEADY_TV[1]: "tv", ROUTER_MAC: "router", EXTENDER_MAC: "extender"}
+        with VedettaProcess(code_dir, poll_interval=30) as vedetta:
+            vedetta.post("/api/scan/quick", {})
+            vedetta.post("/api/devices/add", {"devices": [{"ip": "%s.%d" % (SUBNET, n), "name": ""} for _, _, n in (INTERMITTENT_PHONE, STEADY_TV)]})
+            vedetta.wait_cycles(SETTLE)
+            steps = [("0 added", observe.take(vedetta, macs))]
+            for k in range(1, INTERMITTENT_ROUNDS + 1):
+                lan.link("phone", False)
+                time.sleep(INTERMITTENT_OFF_S)
+                steps.append(("%d silent %d s" % (k, INTERMITTENT_OFF_S), observe.take(vedetta, macs)))
+                lan.link("phone", True)
+                time.sleep(INTERMITTENT_ON_S)
+                steps.append(("%d answering %d s" % (k, INTERMITTENT_ON_S), observe.take(vedetta, macs)))
+    return {"labels": labels, "steps": steps}
+
+
+SCENARIOS = {"S1": s1_stable, "S4": s4_extender_holds, "S5": s5_inherited_name, "S10": s10_two_extenders, "S11": s11_console_takes_address, "S11B": s11b_laptop_comes_back, "S11C": s11c_automatic_name, "S12": s12_camera_ignores_broadcast, "S13": s13_any_pair, "S13L": s13l_link_holds, "S11L": s11l_laptop_followed, "S31": s31_swap, "S32": s32_move, "S33": s33_replaced, "S35": s35_tv_away_stays_listed, "S37": s37_new_device_found_by_the_slices, "S38": s38_button_lists_the_quiet_tv, "S39": s39_phone_rotates_its_mac, "S40": s40_two_phones_same_model, "S41": s41_routed_new_device, "S42": s42_routed_card_goes_away, "S43": s43_on_at_install_is_listed, "S36": s36_console_at_linked_address, "S30": s30_upgrade_and_back, "S14": s14_shared_address, "S14B": s14b_slower_relay, "S14C": s14c_continuous, "S15": s15_drop_together, "S16": s16_restart_every_150s, "S17": s17_gateway_slows_down, "S10D": lambda code_dir: s10_two_extenders(code_dir, dense=True), "S44": s44_add_all_large, "O1": o1_install_remove_return, "O2": o2_phone_comes_and_goes}

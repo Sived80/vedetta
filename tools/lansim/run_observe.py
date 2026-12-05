@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-"""Runs an observation of the virtual LAN (O1) on one version of the code, or on two, and prints what Vedetta believes about every device after each step and,
-with two versions, what differs between them at each step. A change is judged by these tables, not by reading its code. Linux and root only, about ten minutes a version:
+"""Runs an observation of the virtual LAN (O1: a card removed and its device back; O2: a phone that comes and goes) on one version of the code, or on two, and prints what Vedetta believes about every device after each step and,
+with two versions, what differs between them at each step. A change is judged by these tables, not by reading its code. Linux and root only, about ten minutes a version (O2: about forty):
 
     python3 tools/lansim/run_observe.py --code-dir <a folder holding app/> [--other-code-dir <another>] [--out steps.json]
 
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from tools.lansim import observe  # noqa: E402
 from tools.lansim.scenarios import SCENARIOS  # noqa: E402
 
-OBSERVATIONS = ("O1",)
+OBSERVATIONS = ("O1", "O2")
 
 
 def report(name: str, result: dict) -> str:

@@ -89,7 +89,7 @@ Do not expose Vedetta to the Internet: it is a map of your home network. Use a V
 
 ```bash
 cd /opt/vedetta
-nano docker-compose.yml          # the new version in the image line, e.g. ghcr.io/sived80/vedetta:1.1.3
+nano docker-compose.yml          # the new version in the image line, e.g. ghcr.io/sived80/vedetta:1.2.0
 docker compose pull && docker compose up -d
 ```
 
@@ -98,7 +98,7 @@ Vedetta never updates itself. It asks GitHub for the latest release every 12 hou
 Every image is built and signed on GitHub from the tagged commit. Anyone can check it:
 
 ```bash
-gh attestation verify oci://ghcr.io/sived80/vedetta:1.1.3 -R Sived80/vedetta
+gh attestation verify oci://ghcr.io/sived80/vedetta:1.2.0 -R Sived80/vedetta
 ```
 
 ## Derived image (tools inside)
@@ -106,11 +106,11 @@ gh attestation verify oci://ghcr.io/sived80/vedetta:1.1.3 -R Sived80/vedetta
 By default the container installs Nmap, its scripts and arp-scan from Alpine Linux at its first start: that start needs the Internet, and their versions are not fixed by the signed image. To have them inside instead, build a small image of your own on the published one, pinned by its digest:
 
 ```dockerfile
-FROM ghcr.io/sived80/vedetta:1.1.3@sha256:<digest>
+FROM ghcr.io/sived80/vedetta:1.2.0@sha256:<digest>
 RUN apk add --no-cache nmap nmap-scripts arp-scan
 ```
 
-`docker buildx imagetools inspect ghcr.io/sived80/vedetta:1.1.3` shows the digest. Build it with `docker build -t vedetta-local .` and write `image: vedetta-local` in `docker-compose.yml`. Vedetta then finds the tools and downloads nothing; every start writes their versions in the log (`Network tools: nmap …, nmap-scripts …, arp-scan …`). Rebuild it at every update. Keep that image for yourself: the licences of the tools ([notices](../THIRD_PARTY_NOTICES.md)) are why the published image does not carry them.
+`docker buildx imagetools inspect ghcr.io/sived80/vedetta:1.2.0` shows the digest. Build it with `docker build -t vedetta-local .` and write `image: vedetta-local` in `docker-compose.yml`. Vedetta then finds the tools and downloads nothing; every start writes their versions in the log (`Network tools: nmap …, nmap-scripts …, arp-scan …`). Rebuild it at every update. Keep that image for yourself: the licences of the tools ([notices](../THIRD_PARTY_NOTICES.md)) are why the published image does not carry them.
 
 ## Backup and removal
 

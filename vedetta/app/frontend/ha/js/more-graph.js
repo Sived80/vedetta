@@ -82,7 +82,10 @@ function paintGraph(win, hours) {
     return;
   }
   const from = win.from, to = win.to, span = to - from, longRange = hours > 24;
-  const outages = win.segments.filter(function (s) { return !s.online; }).length;
+  // #104: a device offline most of the time (a sleep sensor that joins the network for a few minutes a night) counts the times it was seen, not its outages
+  const mostlyOff = win.online_pct != null && win.online_pct < 50;
+  const count = win.segments.filter(function (s) { return mostlyOff ? s.online : !s.online; }).length;
+  const countKey = mostlyOff ? "js.ha.more.appearances" : "js.ha.more.outages";
   const label = { on: t("js.ha.more.tip_online_seg"), off: t("js.ha.more.tip_offline_seg"), nodata: t("js.ha.more.nodata") };
   const strip = bucketsFor(win).map(function (b) {
     const left = (b.a - from) / span * 100, w = Math.max(0.4, (b.b - b.a) / span * 100);
@@ -98,7 +101,7 @@ function paintGraph(win, hours) {
   const pct = win.online_pct;
   el.innerHTML =
     '<div class="stats">' +
-    '<div class="stat"><span class="stat-v">' + outages + '</span><span class="stat-l">' + esc(t("js.ha.more.outages", { n: outages })) + "</span></div></div>" +
+    '<div class="stat"><span class="stat-v">' + count + '</span><span class="stat-l">' + esc(t(countKey, { n: count })) + "</span></div></div>" +
     '<div class="chart" role="img" aria-label="' + esc(t("js.ha.more.chart_aria")) + '">' +
       '<div class="tl">' + strip + "</div>" +
       '<div class="axis">' + ticks.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +

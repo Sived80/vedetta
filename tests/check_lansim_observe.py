@@ -36,9 +36,9 @@ check("a card outside the scenario is a row by the MAC it shows", rows["3c:00:00
 check("a row of the list without a MAC and outside the scenario is not a row", any(r["ip"] == "10.0.20.11" for r in rows.values()), False)
 check("known_macs of a MAC that is no row adds none", "aa:bb" in rows, False)
 check("no presence read: no changes counted", rows[TV]["changes"], 0)
-flaps = observe.table(cards, new_rows, known, {"10.9.0.54": 1}, MACS, {TV: 6, "3c:00:00:00:0b:77": 2})
-check("the online/offline changes of a device, by its MAC", flaps[TV]["changes"], 6)
-check("changes of a MAC that is no row add none", "3c:00:00:00:0b:77" in flaps, False)
+flaps = observe.table(cards, new_rows, known, {"10.9.0.54": 1}, MACS, {"d1": 6, "d77": 2})
+check("the online/offline changes of a device, by its card", flaps[TV]["changes"], 6)
+check("changes of a card that is no row add none", any(r["changes"] == 2 for r in flaps.values()), False)
 check("a different number of changes is a difference", observe.changes(rows, flaps, {TV: "tv"}), ["tv changes: 0 -> 6"])
 
 later = observe.table(cards[:1], new_rows[:1] + [{"mac": PRINTER, "ip": "10.9.0.51"}], {**known, PRINTER: "new"}, {"10.9.0.54": 1}, MACS)
@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as data:
     db.executemany("INSERT INTO presence_events (device_id, ip, mac, online, ts) VALUES ('d1', '10.9.0.50', ?, ?, ?)", [(TV.upper(), 1, 1), (TV, 0, 2), (None, 1, 3)])
     db.commit()
     db.close()
-    check("presence changes read from the database, by MAC (an event without a MAC does not count)", observe.presence_from_db(data), {TV: 2})
+    check("presence changes read from the database, by card (an offline event carries no MAC and counts)", observe.presence_from_db(data), {"d1": 3})
     with open(os.path.join(data, "journal.jsonl"), "w", encoding="utf-8") as f:
         f.write('{"key": "alert.new_device", "params": {"ip": "10.9.0.54"}}\nnot json\n{"key": "journal.added", "params": {"ip": "10.9.0.50"}}\n')
     check("new-device alerts read from the journal", observe.alerts_from_journal(data), {"10.9.0.54": 1})

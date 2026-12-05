@@ -20,7 +20,7 @@ def _mac(value) -> str:
 def table(cards: list, new_rows: list, known: dict, alerts: dict, macs_by_ip: dict, presence: dict | None = None) -> dict:
     """{mac: row}. cards: /api/ha/devices; new_rows: /api/new-devices; known: {mac: status} of known_macs; alerts: {address: new-device alerts};
     macs_by_ip: what the scenario knows, {address: MAC} (a card is the device whose MAC the scenario put at its address, else the MAC the card shows);
-    presence: {mac: online/offline events} of presence_events."""
+    presence: {card id: online/offline events} of presence_events (an offline event carries no MAC: it is counted by the card)."""
     truth = {ip: _mac(m) for ip, m in macs_by_ip.items()}
     rows: dict = {}
 
@@ -34,7 +34,8 @@ def table(cards: list, new_rows: list, known: dict, alerts: dict, macs_by_ip: di
         if not mac:
             continue
         r = row(mac)
-        r.update(ip=r["ip"] or card.get("ip"), card=card.get("name") or card.get("ip") or "?", type=card.get("type"), online=card.get("online"))
+        r.update(ip=r["ip"] or card.get("ip"), card=card.get("name") or card.get("ip") or "?", type=card.get("type"), online=card.get("online"),
+                 changes=(presence or {}).get(card.get("id"), 0))
     for entry in new_rows or ():
         mac = _mac(entry.get("mac")) or truth.get(entry.get("ip"))
         if mac:
@@ -45,9 +46,6 @@ def table(cards: list, new_rows: list, known: dict, alerts: dict, macs_by_ip: di
             row(_mac(mac))["known"] = status
     for r in rows.values():
         r["alerts"] = (alerts or {}).get(r["ip"], 0) if r["ip"] else 0
-    for mac, count in (presence or {}).items():
-        if _mac(mac) in rows:
-            row(_mac(mac))["changes"] = count
     return rows
 
 
@@ -96,13 +94,13 @@ def known_from_db(data_dir: str) -> dict:
 
 
 def presence_from_db(data_dir: str) -> dict:
-    """{mac: online/offline events} of presence_events, the database opened read-only (empty when it is not there yet)."""
+    """{card id: online/offline events} of presence_events, the database opened read-only (empty when it is not there yet)."""
     path = os.path.join(data_dir, "vedetta.db")
     if not os.path.exists(path):
         return {}
     db = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
     try:
-        return {_mac(m): n for m, n in db.execute("SELECT lower(mac), COUNT(*) FROM presence_events WHERE mac IS NOT NULL GROUP BY lower(mac)")}
+        return dict(db.execute("SELECT device_id, COUNT(*) FROM presence_events GROUP BY device_id").fetchall())
     except sqlite3.Error:
         return {}
     finally:

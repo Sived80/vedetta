@@ -9,6 +9,7 @@ them, all in one arp-scan run whose packets are INTERVAL_MS apart; arp-scan give
 500 ms then 750 ms), and the whole run is killed after TIMEOUT_S. So a cycle with cards about to drop costs about 1.5 s more, at most 5 s.
 Behind the router nothing changes: ARP does not cross it, the ping of the sweep (presence.complete_with_ping) stays the rule there."""
 import ipaddress
+import time
 
 from .. import netutil
 from ..applog import logger
@@ -27,11 +28,17 @@ def _on_main_network(ip: str | None) -> bool:
 
 
 def _about_to_drop(state, device: dict, result) -> bool:
-    """Online until now, offline in this check, and this miss reaches the tolerance."""
+    """Online until now, offline in this check, and this miss reaches the tolerance; not a device held through the usual silence of its rhythm (state_support.Presence.held)."""
     if not isinstance(result, dict) or result.get("online"):
         return False
     before = state.devices.get(device["id"]) or {}
-    return bool(before.get("online")) and state._misses.get(device["id"], 0) + 1 >= state._miss_limit() and _on_main_network(device.get("ip"))
+    return (bool(before.get("online")) and state._misses.get(device["id"], 0) + 1 >= state._miss_limit() and _on_main_network(device.get("ip"))
+            and not _held(state, device["id"]))
+
+
+def _held(state, device_id: str) -> bool:
+    presence = getattr(state, "_presence", None)      # the presence of DeviceState (state_support.Presence); a state without one holds nothing
+    return bool(presence and presence.held(device_id, time.time()))
 
 
 async def _answers(ips: list[str]) -> dict[str, dict]:

@@ -24,6 +24,7 @@ Why a device may look wrong in the first hours, and what to try when something d
 | `\\homeassistant.local` does not open | Use the IP address of Home Assistant, and check that **Samba share** is started. |
 | The page opens but no devices appear | Open the app's **Log** tab. If you have several network cards, set the `interface` option (for example `enp0s18`). |
 | A card is offline while another device answers at its address | A card follows the MAC of its device, not the address: it waits for its own device. If the new one replaced it, open the card and press **This is a new device**: the button appears when the card is tied to its device and the new one has answered for 10 minutes. |
+| A phone goes offline and back every few minutes | A phone saving battery answers only now and then. Once it has come back three times from a short silence, Vedetta keeps it online through silences like those, up to 10 minutes; a longer absence is still told, from the moment it was last seen. |
 | An iPhone is called *Apple mobile* | Phones with a private Wi-Fi address announce nothing. Set the name once by hand and it stays. |
 | After an update something looks old | Press <kbd>Ctrl</kbd> + <kbd>F5</kbd> in the browser. |
 | *Networks seen by Home Assistant* shows no devices | Your router integration in Home Assistant must track the clients, and they must not be in Vedetta already. See [Networks seen by Home Assistant](HA_NETWORKS.md#if-it-does-not-work). |

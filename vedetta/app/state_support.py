@@ -50,12 +50,41 @@ class Activity:
 
 # --- Who is online: the consecutive failed checks, when each device was last seen online and what the history last recorded of it (was py)
 
+# A device that comes and goes on a rhythm (a phone in power saving answers for a few minutes, then is silent for a few minutes, again and again) would be
+# told offline and back every few minutes. Once it has come back RETURNS_TO_LEARN times in RHYTHM_WINDOW_S from silences no longer than HOLD_MAX_S, a silence
+# up to HOLD_MARGIN times the longest of them is held online. A longer one is a real absence: offline, dated at the instant it was last seen, at most HOLD_MAX_S late.
+RETURNS_TO_LEARN = 3
+HOLD_MAX_S = 600
+RHYTHM_WINDOW_S = 6 * 3600
+HOLD_MARGIN = 1.25
+_RETURNS_KEPT = 12
+
+
 class Presence:
     def __init__(self, background: set) -> None:
         self.misses: dict[str, int] = {}
         self.last_seen: dict[str, float] = {}
         self.db_state: dict[str, bool] = {}
+        self.dropped: dict[str, float] = {}                     # instant a device was last seen before its offline event
+        self.returns: dict[str, list[tuple[float, float]]] = {}  # (instant, silence) of its recent returns from a short silence
         self._background = background      # the set that keeps the writing tasks alive
+
+    def came_back(self, device_id: str, now: float, silence: float) -> None:
+        """A return after `silence` seconds without an answer: one more mark of a rhythm when the silence was short."""
+        if silence > HOLD_MAX_S:
+            return
+        kept = [r for r in self.returns.get(device_id, ()) if now - r[0] <= RHYTHM_WINDOW_S] + [(now, silence)]
+        self.returns[device_id] = kept[-_RETURNS_KEPT:]
+
+    def hold_s(self, device_id: str, now: float) -> float:
+        """Seconds of silence held online for this device: 0 without a rhythm."""
+        recent = [g for t, g in self.returns.get(device_id, ()) if now - t <= RHYTHM_WINDOW_S]
+        return min(HOLD_MAX_S, max(recent) * HOLD_MARGIN) if len(recent) >= RETURNS_TO_LEARN else 0.0
+
+    def held(self, device_id: str, now: float) -> bool:
+        """A silent device still within the silence its rhythm allows."""
+        seen = self.last_seen.get(device_id)
+        return seen is not None and now - seen < self.hold_s(device_id, now)
 
     async def load(self, history, last_mac: dict) -> None:
         """Restarts from the saved state: without it, after every restart the "last seen" of offline devices would be lost."""
@@ -79,6 +108,10 @@ class Presence:
             return
         known = device_id in self.db_state           # the first state of a card is not a change (a card just added)
         self.db_state[device_id] = online
+        if not online:
+            self.dropped[device_id] = ts
+        elif device_id in self.dropped:
+            self.came_back(device_id, ts, ts - self.dropped.pop(device_id))
         if known:
             sentinel_view.on_presence(result, online, ts)
         task = asyncio.create_task(self._write(history, device_id, result.get("ip"), result.get("mac"), online, ts))
@@ -95,6 +128,8 @@ class Presence:
         self.misses.pop(device_id, None)
         self.last_seen.pop(device_id, None)
         self.db_state.pop(device_id, None)
+        self.dropped.pop(device_id, None)
+        self.returns.pop(device_id, None)
 
 
 # --- Data per MAC for later analysis (export/mac_shadow.py) and the judgement of a card: two different devices behind it? (ha/identity_shift.py) (was py)

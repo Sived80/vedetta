@@ -246,6 +246,8 @@ def settle(state, device_id: str, result: dict, previous: dict | None, now: floa
     """Online or offline, last seen and response time of a checked device; returns the result to keep."""
     if result["online"]:
         latency.tracker.add(device_id, sample)
+        if previous and previous["online"] and state._misses.get(device_id, 0) >= state._miss_limit() and device_id in state._last_seen:
+            state._presence.came_back(device_id, now, now - state._last_seen[device_id])     # held through a silence: its rhythm goes on
         state._misses[device_id] = 0
         state._last_seen[device_id] = now
         state._record_presence(result, True, now)
@@ -260,10 +262,11 @@ def settle(state, device_id: str, result: dict, previous: dict | None, now: floa
 
 
 def _after_miss(state, device_id: str, result: dict, previous: dict | None, now: float) -> dict:
-    """The device did not answer: it stays online (with the data observed before) until the limit of misses is passed."""
+    """The device did not answer: it stays online (with the data observed before) until the limit of misses is passed, or while a device that comes and goes on a
+    rhythm is within its usual silence (state_support.Presence.held)."""
     misses = state._misses.get(device_id, 0) + 1
     state._misses[device_id] = misses
-    if previous is not None and previous["online"] and misses < state._miss_limit():
+    if previous is not None and previous["online"] and (misses < state._miss_limit() or state._presence.held(device_id, now)):
         return {**result, "online": True, "extra": {**previous["extra"], **result["extra"]}, **{k: previous.get(k) for k in OBSERVED}}
     # The event carries the instant the device was last seen online, not the moment it was noticed: the chart starts from the real moment of the drop.
     state._record_presence(result, False, state._last_seen.get(device_id, now))

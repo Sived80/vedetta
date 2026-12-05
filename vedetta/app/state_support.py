@@ -50,9 +50,10 @@ class Activity:
 
 # --- Who is online: the consecutive failed checks, when each device was last seen online and what the history last recorded of it (was py)
 
-# A device that comes and goes on a rhythm (a phone in power saving answers for a few minutes, then is silent for a few minutes, again and again) would be
+# A phone or tablet that comes and goes on a rhythm (power saving: it answers for a few minutes, then is silent for a few minutes, again and again) would be
 # told offline and back every few minutes. Once it has come back RETURNS_TO_LEARN times in RHYTHM_WINDOW_S from silences no longer than HOLD_MAX_S, a silence
 # up to HOLD_MARGIN times the longest of them is held online. A longer one is a real absence: offline, dated at the instant it was last seen, at most HOLD_MAX_S late.
+# Only a mobile card is held (state_cycle._after_miss): a fixed device that keeps dropping is a fault to see (H05).
 RETURNS_TO_LEARN = 3
 HOLD_MAX_S = 600
 RHYTHM_WINDOW_S = 6 * 3600

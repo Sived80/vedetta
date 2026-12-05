@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-"""A device that comes and goes on a rhythm (a phone in power saving: it answers for a few minutes, then is silent for a few minutes, again and again) is not
+"""A phone or a tablet that comes and goes on a rhythm (power saving: it answers for a few minutes, then is silent for a few minutes, again and again) is not
 told offline and back every few minutes. After it has come back RETURNS_TO_LEARN times from a short silence, a silence as long as the ones it showed is held
 online; a longer one is a real absence and goes offline, dated at the instant it was last seen, as always. A device with no such rhythm keeps the tolerance
-of the settings. Cycles of 30 s on a made-up clock; the addresses and the MAC are made up."""
+of the settings, and so does a FIXED device on the same rhythm: a plug that keeps restarting is a fault the doctor must see (H05, lansim S16).
+Cycles of 30 s on a made-up clock; the addresses and the MAC are made up."""
 import asyncio
 import os
 import sys
@@ -40,9 +41,12 @@ def fresh():
     return st
 
 
+IPS = {"phone": 5, "tv": 6, "plug": 7}
+
+
 def result(device_id, online):
-    return {"id": device_id, "ip": "10.0.0.%d" % (5 if device_id == "phone" else 6), "online": online, "mac": "3e:00:00:00:0c:01" if device_id == "phone" else "3c:00:00:00:0c:02",
-            "name": device_id, "extra": {}}
+    return {"id": device_id, "ip": "10.0.0.%d" % IPS[device_id], "online": online, "mac": "3e:00:00:00:0c:01" if device_id == "phone" else "3c:00:00:00:0c:%02d" % IPS[device_id],
+            "name": device_id, "extra": {}, "is_mobile": device_id == "phone"}
 
 
 def rows(device_id):
@@ -86,6 +90,7 @@ async def scenario():
     check("a device held through its silence is not asked once more by ARP", presence_confirm._about_to_drop(st, {"id": "phone", "ip": "10.0.0.5"}, {"online": False}), False)
     presence_confirm.time.time = lambda: st._last_seen["phone"] + state_support.HOLD_MAX_S + 1
     check("past its silence it is, as before", presence_confirm._about_to_drop(st, {"id": "phone", "ip": "10.0.0.5"}, {"online": False}), True)
+    state_mod.time.time = lambda: CLOCK[0]       # one time module for all: the made-up clock back for the rest
     st._misses["phone"] = 0
     last_answer = CLOCK[0]
     gone = await run(st, "phone", False, state_support.HOLD_MAX_S + 300)
@@ -97,6 +102,14 @@ async def scenario():
     await run(steady, "tv", True, 600)
     left = await run(steady, "tv", False, 300)
     check("a device with no rhythm goes offline after the misses of the settings, as before", left[:4], [True, True, False, False])
+
+    # a fixed device on the same rhythm is a fault the doctor must see (a plug that restarts, H05; lansim S16): never held
+    plug = fresh()
+    await run(plug, "plug", True, 60)
+    for _ in range(state_support.RETURNS_TO_LEARN + 3):
+        await run(plug, "plug", False, 360)
+        await run(plug, "plug", True, 150)
+    check("a fixed device with the same rhythm leaves every absence and return", len(rows("plug")), 1 + 2 * (state_support.RETURNS_TO_LEARN + 3))
 
     long_gaps = fresh()
     await run(long_gaps, "phone", True, 60)

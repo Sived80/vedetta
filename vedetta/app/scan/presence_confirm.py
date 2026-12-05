@@ -37,8 +37,10 @@ def _about_to_drop(state, device: dict, result) -> bool:
 
 
 def _held(state, device_id: str) -> bool:
+    """A phone or tablet held through the usual silence of its rhythm (only a mobile card is held: state_cycle._after_miss)."""
     presence = getattr(state, "_presence", None)      # the presence of DeviceState (state_support.Presence); a state without one holds nothing
-    return bool(presence and presence.held(device_id, time.time()))
+    mobile = bool((state.devices.get(device_id) or {}).get("is_mobile"))
+    return bool(mobile and presence and presence.held(device_id, time.time()))
 
 
 async def _answers(ips: list[str]) -> dict[str, dict]:

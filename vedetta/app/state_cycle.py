@@ -262,11 +262,12 @@ def settle(state, device_id: str, result: dict, previous: dict | None, now: floa
 
 
 def _after_miss(state, device_id: str, result: dict, previous: dict | None, now: float) -> dict:
-    """The device did not answer: it stays online (with the data observed before) until the limit of misses is passed, or while a device that comes and goes on a
-    rhythm is within its usual silence (state_support.Presence.held)."""
+    """The device did not answer: it stays online (with the data observed before) until the limit of misses is passed, or while a phone or tablet that comes and
+    goes on a rhythm is within its usual silence (state_support.Presence.held). Only a mobile card: a fixed device that keeps dropping is a fault the doctor
+    must see (H05, a plug that restarts; lansim S16)."""
     misses = state._misses.get(device_id, 0) + 1
     state._misses[device_id] = misses
-    if previous is not None and previous["online"] and (misses < state._miss_limit() or state._presence.held(device_id, now)):
+    if previous is not None and previous["online"] and (misses < state._miss_limit() or (previous.get("is_mobile") and state._presence.held(device_id, now))):
         return {**result, "online": True, "extra": {**previous["extra"], **result["extra"]}, **{k: previous.get(k) for k in OBSERVED}}
     # The event carries the instant the device was last seen online, not the moment it was noticed: the chart starts from the real moment of the drop.
     state._record_presence(result, False, state._last_seen.get(device_id, now))

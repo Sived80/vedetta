@@ -3,7 +3,7 @@ import { $, FAMILY_MIN, REDUCED, api, esc, familiesOf, familyIcon, familyLabel, 
 import { S, animateNumber, renderLive, snack } from "./core-ui.js";
 import { isPending, syncDeepBusy, updateDeepBadge } from "./deep.js";
 import { mountHealth } from "./health-card.js";
-import { newEl, renderNew } from "./new-devices.js";
+import { newEl, newWaitingCount, renderNew } from "./new-devices.js";
 import { netsEl } from "./ha-networks.js";
 import { schedule } from "./live.js";
 import { bindGauge, gaugeHTML, paintCycle, paintGauge, paintNewDot } from "./net-gauge.js";
@@ -310,12 +310,13 @@ export function doScan() {
       once[h.ip] = true;
       return true;
     });
-    const n = S.found.length;
     S.scanned = true;
     S.scanDone = true;
     S.dismissedNew = {};      // a search the user asks for shows again what the app had seen by itself
     try { localStorage.setItem("vedetta-ha-scanned", "1"); } catch (err) { /* ignore */ }
     renderNew();
+    // #105: the message counts what the card shows; the search also lists a device it saw earlier that is silent now, which the card leaves out
+    const n = newWaitingCount();
     snack(n === 0 ? t("js.ha.toast.scan_none") : t("js.ha.toast.scan_found", { n: n }), { kind: "success" });
     // No scrolling: the card opens where it is, under the network card, and pushes the rest down (see renderNew).
   }).catch(function () {

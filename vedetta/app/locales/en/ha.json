@@ -278,6 +278,7 @@
   "js.ha.new.found_one": "{n} device found",
   "js.ha.new.found_other": "{n} devices found",
   "js.ha.new.add_all": "Add all",
+  "js.ha.new.old_mac": "Probably an old MAC of {name}",
   "js.ha.menu.speed": "Responsiveness",
   "js.ha.menu.speed_fast": "Fast",
   "js.ha.menu.speed_normal": "Normal",

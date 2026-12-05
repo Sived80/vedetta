@@ -19,7 +19,7 @@ A module may import from its own layer or from a lower one, never from a higher 
 - **layer 1**: `auth/`, `frontend_serving`, `i18n`, `inventory`, `lifecycle`, `linkview`, `macclassify`, `macidentity`, `maclayer`, `macpresence`, `networks/`, `pause`, `routedinv`, `storage/`, `twins`
 - **layer 2**: `analysis/`, `cardlink`, `health/`, `recognition/`, `topology/`
 - **layer 3**: `scan/`
-- **layer 4**: `arpview`, `cardlink_cycle`, `ha/`, `identity_upkeep`, `inventory_view`, `maintenance`, `name_origin`, `newdevicewatch`, `routedwatch`, `sentinel_view`, `state_cycle`, `state_support`, `state`
+- **layer 4**: `arpview`, `cardlink_cycle`, `ha/`, `identity_upkeep`, `inventory_view`, `maintenance`, `name_origin`, `newdevicewatch`, `old_macs`, `routedwatch`, `sentinel_view`, `state_cycle`, `state_support`, `state`
 - **layer 5**: `export/`
 - **layer 6**: `access`, `ingress`, `routes/`
 - **layer 7**: `main`
@@ -94,6 +94,7 @@ The functions that were restructured have a reference test that was generated fr
 | `name_origin.py` | Which MAC announced the name of a card: noted whenever the MAC behind the card says the very name the card carries (the rule is in recognition/name_owner.py). |
 | `netutil.py` | Network helpers: the local network of the host (get_local_network: subnet and own address, on the interface chosen in iface) and filter_local_ips, which keeps only the addresses that belong to that network. |
 | `newdevicewatch.py` | Watch for MACs never seen on the network: compares what the inventory shows (the ARP view of the cycle and the devices it confirms, 1.0 step P7: inventory_view) and DHCP with the known ones and warns once for each new one. |
+| `old_macs.py` | A row of the new devices whose MAC the presence history saw behind a card that still exists, while that card answers now with another MAC, is probably an old MAC of that card: a laptop or a phone that changed its private MAC (#97, case 2, a trace of a laptop added again as a new device). |
 | `paths.py` | Data paths and environment parameters: a single source of truth. |
 | `pause.py` | Pause of the periodic check: when it ends, how long it was, and its survival to a service restart (pause.json). |
 | `procfs.py` | Tolerant, lazy reading of the text tables the kernel exposes (/proc/net/route, /proc/net/arp, /proc/self/status). |
@@ -362,7 +363,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/net-rotator.js` | 317 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/netpanel.js` | 494 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/network.js` | 60 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/new-devices.js` | 400 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/new-devices.js` | 402 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/settings.js` | 144 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -380,7 +381,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `css/40-network.css` | 553 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/42-health.css` | 103 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/50-tile.css` | 233 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/60-new-devices.css` | 86 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/60-new-devices.css` | 87 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/61-night.css` | 14 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/62-ha-networks.css` | 43 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/63-netpanel.css` | 191 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

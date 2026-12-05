@@ -10,7 +10,7 @@ from ..storage import blocklist, devices_config, journal, newdevices
 from ..networks import registry
 from ..applog import logger
 from ..scan import pipeline
-from .. import i18n, inventory_view, maclayer, routedwatch
+from .. import i18n, inventory_view, maclayer, old_macs, routedwatch
 from ..storage.history import history
 from .bodies import json_dict, list_field
 from ..scan import scanner
@@ -58,6 +58,7 @@ async def _run_quick_scan() -> tuple[list[dict], int]:
         state.set_new_devices(await asyncio.to_thread(newdevices.list_new))
         # Ignored ones are not shown; their count goes in the header.
         visible = [h for h in found if not blocklist.matches(mac=h["mac"], ip=h["ip"], name=h["hostname"])]
+        visible = await asyncio.to_thread(old_macs.mark_rows, visible, state)      # #97 case 2: «probably an old MAC of <card>»
         return visible, len(found) - len(visible)
     finally:
         state.search_finished()

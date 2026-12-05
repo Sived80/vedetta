@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 import asyncio
-from .. import i18n
+from .. import i18n, old_macs
 from .bodies import json_dict
 from ..ha import ha_notify, notify_queue
 from ..scan import router_arp
@@ -58,7 +58,11 @@ async def api_settings_set(request: Request):
 
 @router.get("/api/new-devices")
 async def api_new_devices():
-    return await asyncio.to_thread(newdevices.list_new)
+    listed = await asyncio.to_thread(newdevices.list_new)
+    rows = listed.get("devices") if isinstance(listed, dict) else listed
+    if isinstance(rows, list):
+        await asyncio.to_thread(old_macs.mark_rows, rows, state)                    # #97 case 2: «probably an old MAC of <card>»
+    return listed
 
 
 @router.get("/api/new-devices/ignored")

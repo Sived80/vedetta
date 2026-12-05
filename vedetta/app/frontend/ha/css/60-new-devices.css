@@ -54,6 +54,7 @@
   #card-new .nd-row { flex-wrap: wrap; min-height: 56px; box-sizing: border-box; padding: 6px 0; gap: 4px 12px; }
   #card-new .nd-text { flex: 1 1 130px; }
   #card-new .nd-sub { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+  #card-new .nd-old { color: var(--warning-text-color); font-weight: 500; }        /* #97 case 2: probably an old MAC of a card */
   /* Plain icon buttons as in HA: no background, the 24 px icon centred in 36 px, like the three lines of the menu (same right edge as
      the menu button: on narrow windows the header padding is 12 and the content 16, hence the 4 px). The action that adds is blue. */
   #card-new .nd-sym .mdi, #card-new .nd-sym svg { width: 24px; height: 24px; top: 0; }

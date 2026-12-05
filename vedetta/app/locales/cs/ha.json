@@ -287,6 +287,7 @@
   "js.ha.new.found_one": "Nalezeno {n} zařízení",
   "js.ha.new.found_other": "Nalezeno {n} zařízení",
   "js.ha.new.add_all": "Přidat vše",
+  "js.ha.new.old_mac": "Nejspíš stará MAC zařízení {name}",
   "js.ha.menu.speed": "Rychlost odezvy",
   "js.ha.menu.speed_fast": "Vysoká",
   "js.ha.menu.speed_normal": "Normální",

@@ -44,13 +44,13 @@ function newRows() {
   }
   S.found.forEach(function (h) {
     if (asleep({ lastSeen: h.last_seen })) return;
-    take({ src: "found", ip: h.ip, mac: h.mac, name: h.hostname || "", lastSeen: h.last_seen });
+    take({ src: "found", ip: h.ip, mac: h.mac, name: h.hostname || "", lastSeen: h.last_seen, oldOf: h.old_mac_of || null });
   });
   // Never-seen MACs detected on the network are added only after a completed scan.
   const list = (S.scanDone || S.newReady) ? S.newDevices.devices : [];
   list.forEach(function (d) {
     if (!shownNew(d)) return;     // closed with "Cancel" (it comes back only for a device not seen before), or not answering now
-    take({ src: "new", ip: d.ip, mac: d.mac, name: d.hostname || "", lastSeen: d.last_seen, net: d.network });     // P11: "network" behind the router
+    take({ src: "new", ip: d.ip, mac: d.mac, name: d.hostname || "", lastSeen: d.last_seen, net: d.network, oldOf: d.old_mac_of || null });     // P11: "network" behind the router
   });
   const ad = S.adding;
   if (ad) Object.keys(ad.ips).forEach(function (ip) { if (ad.meta[ip]) take(ad.meta[ip]); });
@@ -117,7 +117,9 @@ function renderNewCard() {
     const fresh = state === "done" && ad.fresh[d.ip] && Date.now() - ad.fresh[d.ip] < 900;
     const ic = state === "idle" ? icon("devices") : state === "skip" ? icon("alert-circle") : ndRing(state, fresh);
     // A row not added says why in place of its MAC (the reason is what the person needs now).
-    const sub = state === "skip" ? '<span class="nd-why">' + esc(skipText(ad.skip[d.ip])) + "</span>" : esc(d.ip && d.mac ? d.mac : "");
+    // #97 case 2: a MAC the history saw behind a card that answers now with another one is probably an old MAC of that card (said, and left out of «Add all»)
+    const old = state === "idle" && d.oldOf ? '<span class="nd-old">' + esc(t("js.ha.new.old_mac", { name: d.oldOf.name })) + "</span> · " : "";
+    const sub = state === "skip" ? '<span class="nd-why">' + esc(skipText(ad.skip[d.ip])) + "</span>" : old + esc(d.ip && d.mac ? d.mac : "");
     return '<div class="nd-row nd-' + state + '" data-ip="' + esc(d.ip || "") + '"><span class="nd-ic">' + ic + '</span><div class="nd-text"><div class="nd-name">' + esc(label) +
       '</div><div class="nd-sub">' + sub + '</div></div><div class="nd-actions">' + cells + "</div></div>";
   }).join("");
@@ -311,7 +313,7 @@ newEl.addEventListener("click", function (e) {
   const all = e.target.closest("[data-add-all]");
   if (all) {
     var map = {};
-    const todo = newRows().filter(function (r) { return r.ip; });
+    const todo = newRows().filter(function (r) { return r.ip && !r.oldOf; });      // an old MAC of a card is added only by its own +
     todo.forEach(function (r) { map[r.ip] = r.name || ""; });
     addDevices(todo.map(function (r) { return r.ip; }), map, "batch");  // those already in progress are skipped (and join the batch)
     return;

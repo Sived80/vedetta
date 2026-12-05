@@ -280,6 +280,7 @@
   "js.ha.new.found_one": "Найдено {n} устройство",
   "js.ha.new.found_other": "Найдено {n} устройства",
   "js.ha.new.add_all": "Добавить все",
+  "js.ha.new.old_mac": "Вероятно, старый MAC устройства {name}",
   "js.ha.menu.speed": "Скорость проверки",
   "js.ha.menu.speed_fast": "Быстрая",
   "js.ha.menu.speed_normal": "Обычная",

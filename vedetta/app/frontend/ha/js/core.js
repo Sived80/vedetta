@@ -163,7 +163,7 @@ export function logoTint(d) {
 // The button only appears where a page for people really answers. web_open: true/false once the open ports have been
 // requested; null for devices analysed before that check existed (old rule until the next deep search).
 export function canOpen(d) {
-  if (d.title || d.web_open === true) return true;
+  if (d.web_url || d.title || d.web_open === true) return true;       // web_url: the address written by hand (#104)
   if (d.web_open === false) return false;
   return (d.ports || []).some(function (p) { return p.category === "web"; });
 }

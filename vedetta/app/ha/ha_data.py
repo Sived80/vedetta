@@ -204,6 +204,7 @@ def compact_device(device: dict, cfg: dict | None = None) -> dict:
         "focus": bool(cfg.get("focus")),
         "focus_note": cfg.get("focus_note"),
         "note": cfg.get("note"),                                     # the free note of the card (#88)
+        "web_url": cfg.get("web_url"),                               # the web address written by hand (#104); "url" stays the one Vedetta found
         "online": online,
         "last_seen": None if online else device.get("last_seen"),
         "uptime": device.get("uptime"),

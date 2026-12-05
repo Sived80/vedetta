@@ -319,7 +319,7 @@ groupsEl.addEventListener("click", function (e) {
     e.stopPropagation();
     var od = S.devices.get(opn.closest(".tile").dataset.id);
     // When offline the button is grey and does nothing.
-    if (od && od.online) openExternal(od.url || "http://" + od.ip + (od.port && od.port !== 80 ? ":" + od.port : ""));
+    if (od && od.online) openExternal(od.web_url || od.url || "http://" + od.ip + (od.port && od.port !== 80 ? ":" + od.port : ""));
     return;
   }
   const wake = e.target.closest(".tile-wake");

@@ -262,7 +262,7 @@ assert mine["sample"] == want["sample"]
 comp = [o[1] for o in out if o[0] == "compact"]
 kin = [o[1] for o in out if o[0] == "kinds"]
 assert sum(1 for c in comp if c["keys"]) > 1000 and sum(1 for c in comp if c["keys"] is None) > 20
-assert all(c["keys"][0] == "id" for c in comp if c["keys"]) and any(c["keys"] and len(c["keys"]) == 45 for c in comp)
+assert all(c["keys"][0] == "id" for c in comp if c["keys"]) and any(c["keys"] and len(c["keys"]) == 46 for c in comp)
 assert sum(1 for c in comp if c["keys"] and c["res"]["attrs"]) > 500 and sum(1 for c in comp if c["keys"] and c["res"]["ports"]) > 150
 assert {c["res"]["mobile_mode"] for c in comp if c["keys"]} == {"auto", "yes", "no"}
 assert any(c["res"]["logo"] == "acme" for c in comp if c["keys"]) and any(c["res"]["logo"] == {} for c in comp if c["keys"])

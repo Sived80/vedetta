@@ -12,6 +12,7 @@ from ..ha import ha_data
 from ..storage.history import history
 from .. import cardlink_cycle, device_groups, i18n, inventory_view, studio_events
 import ipaddress
+import re
 from ..applog import logger
 from ..ha.mqtt_ha import service as mqtt_service
 from ..recognition import naming
@@ -229,6 +230,8 @@ async def api_device_override(device_id: str, request: Request):
         updated = _set_focus(device_id, body) or updated
     if "watch" in body:      # "tell me if it disappears" (sentinel_view): true or false
         updated = devices_config.set_override(device_id, "watch", "1" if body["watch"] is True else None) or updated
+    if "web_url" in body:    # the web address written by hand (#104); empty = back to the one Vedetta found
+        updated = devices_config.set_override(device_id, "web_url", _web_url(body.get("web_url"))) or updated
     if "note" in body:       # the free note of the card (#88); empty = no note
         note = str(body.get("note") or "").strip()[:devices_config.NOTE_MAX] or None
         updated = devices_config.set_override(device_id, "note", note) or updated
@@ -236,7 +239,7 @@ async def api_device_override(device_id: str, request: Request):
     if not updated:
         raise HTTPException(404, "Dispositivo non trovato")
     logger.info("Scelta manuale su %s: %s", device_id, {k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch") if k in body}
-                | ({"note": "…"} if "note" in body else {}))      # never the text of the note in the log
+                | ({"note": "…"} if "note" in body else {}) | ({"web_url": "…"} if "web_url" in body else {}))      # never the note or the address in the log
     # The device is read again behind the answer (a probe over the network takes seconds): the page already shows the choice,
     # and the card is sent again to it (event) as soon as the reading is done.
     _bg(state.refresh_device(device_id))
@@ -253,6 +256,20 @@ def _bg(coro) -> None:
         if not t.cancelled() and t.exception():
             logger.error("Aggiornamento in secondo piano non riuscito: %s", t.exception())
     task.add_done_callback(done)
+
+
+_WEB_URL = re.compile(r"https?://[^\s<>\"'`]+", re.IGNORECASE)
+
+
+def _web_url(value) -> str | None:
+    """Only an http or https address, without spaces or quotes, at most WEB_URL_MAX characters (never javascript: or a file: on the button
+    that opens it); empty = none. Anything else: 400, nothing changed."""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    if len(text) > devices_config.WEB_URL_MAX or not _WEB_URL.fullmatch(text):
+        raise HTTPException(400, "Indirizzo web non valido")
+    return text
 
 
 def _set_focus(device_id: str, body: dict):

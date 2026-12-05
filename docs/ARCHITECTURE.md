@@ -352,11 +352,11 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/learning.js` | 30 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/live.js` | 281 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/log.js` | 235 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-attrs.js` | 245 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-edit.js` | 534 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-attrs.js` | 249 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-edit.js` | 558 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-evidence.js` | 148 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-graph.js` | 145 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-info.js` | 103 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-info.js` | 104 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-month.js` | 71 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-gauge.js` | 147 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-icons.js` | 24 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -389,6 +389,6 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `css/66-alerts.css` | 123 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/67-studio.css` | 220 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/70-log.css` | 61 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/80-more-info.css` | 294 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/80-more-info.css` | 296 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/82-more-month.css` | 20 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 

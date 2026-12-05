@@ -49,6 +49,20 @@ export function renderNote(d) {
   const input = $("nt-note");
   if (input) input.focus();
 }
+// The web address written by hand (#104): a reverse proxy, a page on another port; only http or https (the server refuses the rest too).
+var WEB_URL_RE = /^https?:\/\/[^\s<>"'`]+$/i;
+export function renderWeb(d) {
+  dlg.innerHTML = '<div class="mi">' + miHeader(null, t("js.ha.web.title"), true) +
+    '<form class="mi-body" id="web-form" autocomplete="off" novalidate>' +
+    '<label class="field"><input type="url" id="wu-url" maxlength="300" placeholder=" " value="' + esc(d.web_url || "") + '"><span class="field-label">' + esc(t("js.ha.web.label")) + "</span></label>" +
+    '<div class="field-error" hidden>' + esc(t("js.ha.web.invalid")) + "</div>" +
+    '<div class="field-hint">' + esc(t("js.ha.web.hint")) + "</div>" +
+    '<div class="mi-actions"><button type="button" class="btn text rp" data-act="back">' + esc(t("js.ha.cancel")) + "</button>" +
+    (d.web_url ? '<button type="button" class="btn outlined rp" data-act="web-off">' + esc(t("js.ha.web.remove")) + "</button>" : "") +
+    '<button type="submit" class="btn filled rp">' + esc(t("js.ha.web.save")) + "</button></div></form></div>";
+  const input = $("wu-url");
+  if (input) input.focus();
+}
 export function renderBrandEdit(d) {
   dlg.innerHTML = '<div class="mi">' + miHeader(null, t("js.ha.brand.title"), true) +
     '<form class="mi-body" id="brand-form" autocomplete="off">' +
@@ -410,6 +424,8 @@ dlg.addEventListener("click", function (e) {
     case "brand-edit": S.mi.view = "brand"; renderMore(); break;
     case "focus": S.mi.view = "focus"; renderMore(); break;
     case "note": S.mi.view = "note"; renderMore(); break;
+    case "web": S.mi.view = "web"; renderMore(); break;
+    case "web-off": if (d) saveOverride(d, { web_url: null }).then(function () { S.mi.view = "main"; renderMore(); }); break;
     case "note-off": if (d) saveOverride(d, { note: null }).then(function () { S.mi.view = "main"; renderMore(); }); break;
     case "focus-off": if (d) saveOverride(d, { focus: false }).then(function () { S.mi.view = "main"; renderMore(); snack(t("js.ha.focus.removed"), { kind: "success" }); }); break;
     case "type-menu": if (d) openTypeMenu(act, d, "type"); break;
@@ -464,6 +480,14 @@ dlg.addEventListener("submit", function (e) {
     var submitF = e.target.querySelector('[type="submit"]');
     if (submitF) submitF.disabled = true;
     saveOverride(d, { focus: true, focus_note: $("fc-note").value.trim() || null }).then(function () { S.mi.view = "main"; renderMore(); snack(t("js.ha.focus.saved"), { kind: "success" }); });
+    return;
+  }
+  if (e.target.id === "web-form") {
+    var url = $("wu-url").value.trim(), err = e.target.querySelector(".field-error");
+    if (url && !WEB_URL_RE.test(url)) { if (err) err.hidden = false; return; }
+    var submitW = e.target.querySelector('[type="submit"]');
+    if (submitW) submitW.disabled = true;
+    saveOverride(d, { web_url: url || null }).then(function () { S.mi.view = "main"; renderMore(); });
     return;
   }
   if (e.target.id === "note-form") {

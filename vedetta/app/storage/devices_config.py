@@ -169,10 +169,11 @@ def update_device(device_id: str, new_name: str, new_port: int | None = None, mo
     return _edit_card(device_id, change)
 
 
-OVERRIDE_FIELDS = ("brand_user", "type_user", "family_user", "kind_user", "wol_ok", "ha_share", "focus", "focus_note", "watch", "note")   # watch: "tell me if it disappears" (sentinel_view); kind_user: the finer kind (its icon) chosen by hand
+OVERRIDE_FIELDS = ("brand_user", "type_user", "family_user", "kind_user", "wol_ok", "ha_share", "focus", "focus_note", "watch", "note", "web_url")   # watch: "tell me if it disappears" (sentinel_view); kind_user: the finer kind (its icon) chosen by hand
 FOCUS_MAX = 5           # devices that can be flagged for the report at the same time
 FOCUS_NOTE_MAX = 500
 NOTE_MAX = 500          # the free note of a card (#88): the room, the connection, an ID printed on the device
+WEB_URL_MAX = 300       # the web address of a card written by hand (#104): a reverse proxy, a page on another port
 
 
 @_locked

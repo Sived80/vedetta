@@ -56,7 +56,7 @@ export function miAttrs(d) {
   row(t("js.ha.attr.name"), evRowCells("name", t("js.ha.attr.name")), '<button type="button" class="icon-btn small touch rp mi-ed" data-act="rename" title="' + esc(t("js.ha.act.rename")) +
     '" aria-label="' + esc(t("js.ha.act.rename")) + '">' + icon("pencil") + "</button>", true, "ev-attr");
   if (d.ip) row(t("js.ha.attr.ip"), esc(d.ip + (d.port && d.port !== 80 ? ":" + d.port : "")),
-    d.url && canOpen(d) ? '<a class="icon-btn small touch rp" href="' + esc(d.url) + '" target="_blank" rel="noopener" title="' + esc(t("js.ha.act.open")) +
+    (d.web_url || d.url) && canOpen(d) ? '<a class="icon-btn small touch rp" href="' + esc(d.web_url || d.url) + '" target="_blank" rel="noopener" title="' + esc(t("js.ha.act.open")) +
       '" aria-label="' + esc(t("js.ha.act.open")) + '">' + icon("open-in-new") + "</a>" : "", true);
   if (d.mac) row(t("js.ha.attr.mac"), '<span class="mono">' + esc(d.mac) + "</span>",
     '<button type="button" class="icon-btn small touch rp" data-copy="' + esc(d.mac) + '" title="' + esc(t("js.ha.act.copy_mac")) + '" aria-label="' + esc(t("js.ha.act.copy_mac")) + '">' + icon("content-copy") + "</button>", true);
@@ -113,6 +113,10 @@ export function miAttrs(d) {
       '<button type="button" class="icon-btn small touch rp mi-ed" data-act="kind-menu" aria-haspopup="true" title="' + esc(t("js.ha.act.edit_kind")) +
       '" aria-label="' + esc(t("js.ha.act.edit_kind")) + '">' + icon("chevron-down") + "</button>", true);
   }
+  // the web address written by hand (#104): shown when there is one; without one the row is only in the edit mode, to write it
+  row(t("js.ha.attr.web"), d.web_url ? '<span class="mi-note">' + esc(d.web_url) + "</span>" : '<span class="mi-note empty">' + esc(t("js.ha.web.auto")) + "</span>",
+    '<button type="button" class="icon-btn small touch rp mi-ed" data-act="web" title="' + esc(t("js.ha.web.edit")) + '" aria-label="' + esc(t("js.ha.web.edit")) + '">' +
+    icon("pencil") + "</button>", true, d.web_url ? "" : "web-empty");
   // the free note of the card (#88): shown when there is one, its lines kept; without one the row is only in the edit mode, to write it
   row(t("js.ha.attr.note"), d.note ? '<span class="mi-note">' + esc(d.note) + "</span>" : '<span class="mi-note empty">' + esc(t("js.ha.note.none")) + "</span>",
     '<button type="button" class="icon-btn small touch rp mi-ed" data-act="note" title="' + esc(t("js.ha.note.edit")) + '" aria-label="' + esc(t("js.ha.note.edit")) + '">' +

@@ -149,24 +149,29 @@ def _text_of(path: Path) -> str | None:
 
 
 def _cards_file_without_notes(text: str) -> str:
-    """The file of the cards for the developer: the free note of every card (#88) left out, the person's own words (a room, a serial number)."""
+    """The file of the cards for the developer: the free note (#88) and the web address written by hand (#104) of every card left out, the
+    person's own words (a room, a serial number) and addresses (a domain names its owner)."""
     try:
         data = yaml.safe_load(text)
     except yaml.YAMLError:
         return text
     if not isinstance(data, dict) or not isinstance(data.get("devices"), list):
         return text
-    noted = [card for card in data["devices"] if isinstance(card, dict) and "note" in card]
+    noted = [card for card in data["devices"] if isinstance(card, dict) and PERSONAL_FIELDS & set(card)]
     if not noted:
-        return text                    # untouched: the file as it is when no card has a note
+        return text                    # untouched: the file as it is when no card has a note or an address of its own
     for card in noted:
-        card.pop("note")
+        for key in PERSONAL_FIELDS:
+            card.pop(key, None)
     return yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
 
 
+PERSONAL_FIELDS = {"note", "web_url"}      # written by the person on a card: never in the export for the developer
+
+
 def without_notes(cards: list) -> list:
-    """The cards for the developer without their free note (#88)."""
-    return [{k: v for k, v in c.items() if k != "note"} if isinstance(c, dict) else c for c in cards]
+    """The cards for the developer without the free note (#88) and the web address written by hand (#104)."""
+    return [{k: v for k, v in c.items() if k not in PERSONAL_FIELDS} if isinstance(c, dict) else c for c in cards]
 
 
 def _convert_data_text(f: Path, text: str, since: float | None, until: float | None) -> str:
@@ -260,7 +265,8 @@ def _focus_entries(flagged: list[dict], ha_data_, dbg: dict, evi: dict, h_since:
             continue
         card = ha_data_.compact_device(dev, cfg)
         card.pop("focus_note", None)
-        card.pop("note", None)                                   # the free note of the card (#88) never goes to the analysis
+        for key in PERSONAL_FIELDS:                              # the note (#88) and the address written by hand (#104) never go to the analysis
+            card.pop(key, None)
         entries.append({"id": did, "name": dev.get("name"), "note": _clean_note(cfg.get("focus_note")), "card": card, "evidence": evi.get(did),
                         "debug": (dbg.get(did) or {}).get("debug"), "history": history.device_focus(did, h_since)})
     return entries

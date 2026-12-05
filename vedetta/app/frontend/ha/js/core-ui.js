@@ -44,6 +44,7 @@ export var S = {
   found: [],              // devices found by the last scan and not yet added
   missLimit: 3,           // consecutive failed checks before going offline (shared setting)
   phoneHold: true,
+  studio: false,          // the Studio (alpha): its switch in General and its entry in the menu (shared setting studio)
   tileMac: false,         // every card shows its MAC under the address (shared setting tile_mac, the switch in the menu)        // a silent phone that the router in Home Assistant sees at home stays online (shared setting phone_hold_ha)
   dirty: { ids: new Set(), layout: false, net: false, more: false },
   flushQueued: false,

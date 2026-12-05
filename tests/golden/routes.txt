@@ -39,6 +39,7 @@
 ['GET'] /api/sentinel/services
 ['GET'] /api/settings
 ['GET'] /api/snmp
+['GET'] /api/studio/events
 ['GET'] /ha
 ['GET'] /healthz
 ['GET'] /login

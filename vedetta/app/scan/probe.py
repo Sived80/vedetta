@@ -3,6 +3,7 @@
 returns a single record. The decisions about names are in probe_names, the web address in probe_web."""
 import re
 from . import dhcp, presence, touch_policy
+from .. import studio_events
 from .probe_record import Brand, Facts, Naming, Signal, _build_probe_record
 from .adapters import ADAPTERS
 from ..formatters import should_show_title, wifi_quality, lan_quality
@@ -46,13 +47,17 @@ async def probe_device(device: dict, arp_task=None) -> dict:
 async def _probe_device_gather(device, arp_task):
     ip = device["ip"]
     port = device.get("port", 80)
-    adapter_fn = ADAPTERS.get(touch_policy.adapter_of(device))
+    adapter = touch_policy.adapter_of(device)
+    adapter_fn = ADAPTERS.get(adapter)
 
     result = {"online": False}
     early = presence.start_ping(device, ip)   # behind the router, a card whose port was closed: the ping runs together with the adapter
     if adapter_fn and touch_policy.may_touch(device):   # a device that must not be touched is not asked: ARP alone says if it is there
         try:
-            result = await adapter_fn(ip, port)
+            job = adapter_fn(ip, port)
+            # the Studio: the question of every cycle (the ping adapter already records its echo in latency.icmp_ms)
+            result = await (job if adapter == "ping" else studio_events.timed("check", "tcp" if adapter == "generic" else "http", ip, job,
+                                                                                found=lambda r: bool(r.get("online"))))
         except Exception:
             result = {"online": False}
 

@@ -19,6 +19,7 @@ import uuid
 import xml.etree.ElementTree as ET
 from urllib.parse import unquote
 
+from .. import studio_events
 from ..applog import logger
 from . import httpcap, scan_common
 import contextlib
@@ -204,6 +205,7 @@ class _Locations(asyncio.DatagramProtocol):
         location = m.group(1).decode("latin-1", "replace") if m else None
         if location and scan_common.safe_location(location, addr[0]):      # a URL that a device names is fetched only if it points back at that device (see check_ssdp_location.py)
             self.found.setdefault(addr[0], set()).add(location)
+            studio_events.note("ssdp", "ssdp", addr[0], result="heard", direction="in")   # the device answered the SSDP question
 
 
 def parse_description(xml_text: str) -> dict:
@@ -226,11 +228,15 @@ async def ssdp_devices(own_ip: str | None = None, timeout: float = 3.0, http_tra
     `http_transport` lets a test replace the HTTP network (httpx.MockTransport)."""
     import httpx  # late: only needed here
 
+    sent = studio_events.now()
     proto = await _collect(_Locations, _MSEARCH.encode(), SSDP_ADDR, own_ip, timeout, "SSDP")
+    studio_events.note("ssdp", "search", "", ts=sent, end=studio_events.now(), direction="out", result="found" if proto and proto.found else "none")
     locations = {ip: sorted(locs)[:4] for ip, locs in proto.found.items() if ip not in skip} if proto else {}
 
     async with httpx.AsyncClient(timeout=4, transport=http_transport) as client:
-        results = await asyncio.gather(*(_describe_ssdp(client, ip, urls) for ip, urls in locations.items()))
+        results = await asyncio.gather(*(studio_events.timed("web", "upnp", ip, _describe_ssdp(client, ip, urls),
+                                                             found=lambda r: bool(r[1].get("types") or r[1].get("name")))
+                                         for ip, urls in locations.items()))
     return {ip: info for ip, info in results if info.get("types") or info.get("name")}
 
 

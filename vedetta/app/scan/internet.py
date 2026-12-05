@@ -21,7 +21,7 @@ import struct
 import time
 import xml.etree.ElementTree as ET
 
-from .. import external
+from .. import external, studio_events
 from ..networks import registry
 from . import upnp_wan
 from ..applog import logger
@@ -109,6 +109,7 @@ async def _ask(name: str, qtype: int, parse, timeout: float | None):
         transport, proto = await loop.create_datagram_endpoint(_Reply, remote_addr=(OPENDNS, 53))
     except OSError:
         return None
+    sent, data = studio_events.now(), None
     try:
         transport.sendto(build_query(qid, name, qtype))
         data = await asyncio.wait_for(proto.data, timeout or DNS_TIMEOUT_S)
@@ -117,6 +118,14 @@ async def _ask(name: str, qtype: int, parse, timeout: float | None):
         return None
     finally:
         transport.close()
+        _note(sent, data)
+
+
+def _note(sent: float, data) -> None:
+    """The Studio's record of this question out of the house and its answer (or its silence), with the times measured here."""
+    end = studio_events.now()
+    studio_events.note("internet", "dns", OPENDNS, ts=sent, end=end, ms=(end - sent) * 1000 if data is not None else None,
+                       result="answered" if data is not None else "timeout")
 
 
 async def public_ip(timeout: float | None = None) -> str | None:
@@ -242,7 +251,7 @@ async def _router_wan(hops: list[str]) -> str | None:
     if len(classify(hops)["private_hops"]) < 2:
         return None
     try:
-        return await upnp_wan.wan_address(hops[0])
+        return await studio_events.timed("upnp", "igd", hops[0], upnp_wan.wan_address(hops[0]))
     except Exception as exc:  # noqa: BLE001  (the check of the way out must not fail for the router's UPnP)
         logger.info("UPnP del router non letto (%r)", exc)
         return None

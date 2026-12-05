@@ -74,7 +74,8 @@ function renderSettings() {
       switchRow("hold", !!S.phoneHold, t("js.ha.menu.phone_hold"), t("js.ha.menu.phone_hold_hint"))) +
     section(t("js.ha.settings.sec_organise"),
       linkRow("grouporder", t("js.ha.order.menu"), "", "format-list-numbered") +
-      linkRow("nets", t("js.ha.nets.menu"), netsCountHtml(), "lan")) +
+      linkRow("nets", t("js.ha.nets.menu"), netsCountHtml(), "lan") +
+      switchRow("studio", !!S.studio, t("js.ha.studio.title"), t("js.ha.studio.hint"))) +
     "</div>" +
     '<div class="mi-actions"><button type="button" class="btn filled rp" data-set-close="1">' + esc(t("js.ha.more.close")) + "</button></div></div>";
 }
@@ -108,6 +109,11 @@ setDlg.addEventListener("click", function (e) {
     setSetting({ tile_mac: S.tileMac });
     redrawTiles();
     return redraw("[data-tilemac]");
+  }
+  if (e.target.closest("[data-studio]")) {
+    S.studio = !S.studio;
+    setSetting({ studio: S.studio });
+    return redraw("[data-studio]");
   }
   if (e.target.closest("[data-hold]")) {
     S.phoneHold = !S.phoneHold;

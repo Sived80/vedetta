@@ -22,7 +22,7 @@ import ipaddress
 import re
 import time
 
-from .. import macverdict, netutil
+from .. import macverdict, netutil, studio_events
 from ..scan import dhcp, discovery, touch_policy
 from ..applog import logger
 from ..networks import registry
@@ -235,6 +235,14 @@ class _DnsReply(asyncio.DatagramProtocol):
 
 
 async def answers_dns(ip: str, timeout: float = 1.0) -> bool:
+    sent = studio_events.now()
+    ok = await _answers_dns(ip, timeout)
+    end = studio_events.now()
+    studio_events.note("dns", "dns", ip, ts=sent, end=end, ms=(end - sent) * 1000 if ok else None, result="answered" if ok else "timeout")
+    return ok
+
+
+async def _answers_dns(ip: str, timeout: float) -> bool:
     import secrets
     loop = asyncio.get_running_loop()
     qid = secrets.randbelow(65535) + 1      # not guessable

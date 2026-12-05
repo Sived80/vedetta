@@ -18,7 +18,7 @@ import time
 from collections import deque
 import contextlib
 
-from .. import procfs
+from .. import procfs, studio_events
 from ..networks import registry
 
 TIMEOUT = 1.0
@@ -157,12 +157,23 @@ def arp_known(ip: str, table: str = ARP_TABLE, iface: str | None = None) -> bool
 async def measure(ip: str, port: int = 80, timeout: float = TIMEOUT) -> float | None:
     """Response time in ms (None if it does not respond): ICMP if `ping` exists,
     otherwise TCP. No second attempt: a powered-off host would cost 2 timeouts."""
+    sent = studio_events.now()
     if _PING:
         ms = await _icmp_ms(ip, timeout)
+        proto = "icmp"
         if ms is None:
             ms = await _arp_ms(ip)   # ping dropped by a firewall: try the ARP round trip
+            proto = "arp" if ms is not None else "icmp"
+        _tell(ip, proto, sent, ms)
         return ms
-    return await _tcp_ms(ip, port, timeout)
+    ms = await _tcp_ms(ip, port, timeout)
+    _tell(ip, "tcp", sent, ms)
+    return ms
+
+
+def _tell(ip: str, proto: str, sent: float, ms: float | None) -> None:
+    """The Studio's record of this question and its answer (or its silence), with the times measured here (studio_events.py)."""
+    studio_events.note("ping", proto, ip, ts=sent, end=studio_events.now(), ms=ms, result="answered" if ms is not None else "timeout")
 
 
 async def _icmp_ms(ip: str, timeout: float) -> float | None:
@@ -184,7 +195,12 @@ async def _icmp_ms(ip: str, timeout: float) -> float | None:
 
 async def icmp_ms(ip: str, timeout: float) -> float | None:
     """One ICMP echo, its time in ms (None without answer or without `ping`): the ping adapter's question."""
-    return await _icmp_ms(ip, timeout) if _PING else None
+    if not _PING:
+        return None
+    sent = studio_events.now()
+    ms = await _icmp_ms(ip, timeout)
+    _tell(ip, "icmp", sent, ms)
+    return ms
 
 
 async def _arp_ms(ip: str, timeout: float = 3.0) -> float | None:

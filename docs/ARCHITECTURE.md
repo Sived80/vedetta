@@ -15,7 +15,7 @@ This page is written to be read in ten minutes. The index at the end is generate
 
 A module may import from its own layer or from a lower one, never from a higher one. `tests/check_structure.py` enforces it (and forbids import cycles), so the dependencies always point down:
 
-- **layer 0**: `applog`, `assets`, `atomic`, `cyclestats`, `datafile`, `device_groups`, `eventbus`, `external`, `formatters`, `identity_changes`, `iface`, `macaddr`, `macverdict`, `netutil`, `paths`, `procfs`, `runtime`, `sentinel`, `sse`
+- **layer 0**: `applog`, `assets`, `atomic`, `cyclestats`, `datafile`, `device_groups`, `eventbus`, `external`, `formatters`, `identity_changes`, `iface`, `macaddr`, `macverdict`, `netutil`, `paths`, `procfs`, `runtime`, `sentinel`, `sse`, `studio_events`
 - **layer 1**: `auth/`, `frontend_serving`, `i18n`, `inventory`, `lifecycle`, `linkview`, `macclassify`, `macidentity`, `maclayer`, `macpresence`, `networks/`, `pause`, `routedinv`, `storage/`, `twins`
 - **layer 2**: `analysis/`, `cardlink`, `health/`, `recognition/`, `topology/`
 - **layer 3**: `scan/`
@@ -105,6 +105,7 @@ The functions that were restructured have a reference test that was generated fr
 | `state.py` | The shared state of the service: DeviceState keeps the card of every device and drives the periodic check. |
 | `state_cycle.py` | The periodic check of DeviceState and its decisions: one cycle (probes, response times and the network table together, the results applied, what is gone forgotten, the housekeeping that follows), the loop that repeats it, and the online/offline decision of a checked device (settle, publish). |
 | `state_support.py` | What DeviceState keeps and reports besides the cards, in four small parts: the activities in progress (scans and searches, kept here and not only in the browser that started them, so that after changing page the blinking LED and the search button are found as they were), who is online (presence), the MAC shadow jobs, and the numbers of the diagnostics for the export. |
+| `studio_events.py` | The Studio's record of what Vedetta really does on the network (alpha): one small event for each question Vedetta asks a device and each message it hears, with the real times. |
 | `twins.py` | Twin cards: one machine with an address on two networks (the router of the house and its leg on a VLAN, Home Assistant with an address on a VLAN) has two cards, one per address. |
 
 ### analysis/
@@ -233,6 +234,7 @@ The functions that were restructured have a reference test that was generated fr
 | `routes/passive_routes.py` | Routes of the devices that Home Assistant sees ("Networks seen by Home Assistant"): the switch, the reading, the list to choose from, the adoption, and the changes to an adopted device. |
 | `routes/scan_routes.py` | scan_routes: moved out of main.py (see tools/split_module.py). |
 | `routes/settings_routes.py` | settings_routes: moved out of main.py (see tools/split_module.py). |
+| `routes/studio_routes.py` | The Studio (alpha): the read-only record of what Vedetta really does on the network (studio_events.py), for the Studio page. |
 
 ### scan/
 
@@ -327,8 +329,8 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/about.js` | 37 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/alerts.js` | 243 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/app.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/core-menu.js` | 277 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/core-ui.js` | 221 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/core-menu.js` | 280 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/core-ui.js` | 222 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/core.js` | 298 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/debug.js` | 50 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/deep.js` | 169 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -346,7 +348,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/ignored.js` | 348 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/inventory.js` | 60 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/learning.js` | 30 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/live.js` | 280 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/live.js` | 281 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/log.js` | 168 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-attrs.js` | 241 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-edit.js` | 514 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -362,7 +364,10 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/new-devices.js` | 400 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/settings.js` | 138 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/settings.js` | 144 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/studio-layout.js` | 95 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/studio-panel.js` | 149 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/studio.js` | 580 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/tile.js` | 375 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/update.js` | 44 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/10-base.css` | 175 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -380,6 +385,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `css/63-netpanel.css` | 191 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/65-update.css` | 18 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/66-alerts.css` | 123 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/67-studio.css` | 220 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/70-log.css` | 55 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/80-more-info.css` | 291 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/82-more-month.css` | 20 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

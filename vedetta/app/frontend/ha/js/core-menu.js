@@ -13,6 +13,7 @@ import { logMenuEl, toggleLogMenu } from "./log.js";
 import { openNetPanel } from "./netpanel.js";
 import { onOpenNetworks } from "./net-rotator.js";
 import { openSettings } from "./settings.js";
+import { openStudio } from "./studio.js";
 onOpenNetworks(openNetPanel);                          // the tile of a proposed or paused network opens this panel (net-rotator.js)
 
 // ----------------------------------------------------------------- guided typing
@@ -186,6 +187,7 @@ function langGroup() {
 function buildMenu() {
   let html = '<div class="menu-title">' + esc(t("js.ha.settings.title")) + "</div>" + langGroup() + starEntry();
   html += '<button type="button" class="menu-item menu-link rp" data-settings="1">' + esc(t("js.ha.menu.general")) + icon("tune-variant") + "</button>";
+  if (S.studio) html += '<button type="button" class="menu-item menu-link rp" data-studio-open="1">' + esc(t("js.ha.studio.title")) + icon("radar") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-flows="1">' + esc(t("js.ha.menu.flows")) + icon("cog") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-alerts="1">' + esc(t("js.ha.alerts.menu")) + icon("bell-outline") + "</button>";
   html += '<button type="button" class="menu-item menu-link next rp" data-netpanel="1">' + esc(t("js.networks.ui.title")) + icon("router-network") + "</button>";
@@ -237,6 +239,7 @@ menuEl.addEventListener("click", function (e) {
     return;
   }
   if (e.target.closest("[data-settings]")) { toggleMenu(false); openSettings(); return; }
+  if (e.target.closest("[data-studio-open]")) { toggleMenu(false); openStudio(); return; }
   if (e.target.closest("[data-netpanel]")) { toggleMenu(false); openNetPanel(); return; }
   if (e.target.closest("[data-export]")) { toggleMenu(false); openExport(); return; }
   if (e.target.closest("[data-alerts]")) { toggleMenu(false); openAlerts(); return; }

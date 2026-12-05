@@ -3,6 +3,7 @@
 from .pipeline_plan import _log_skipped, compose_nmap_args, resolve_plan
 import asyncio
 from . import discovery, host_load, localapi, scanner
+from .. import studio_events
 from ..applog import logger
 from .adapters import shelly_gen1, shelly_gen2
 
@@ -67,7 +68,7 @@ async def _gather_probes(nmap_args, ip, chosen):
     """The nmap scan, the protocol scan (NetBIOS/SNMP) and the RTSP probe, run in parallel: (nmap XML or None, protocol info, RTSP info)."""
     nmap_job = scanner._run_nmap(nmap_args) if nmap_args else None
     proto_job = scanner.protocol_scan(ip) if "netbios_snmp" in chosen else None
-    rtsp_job = discovery.rtsp_probe(ip) if "rtsp" in chosen else None
+    rtsp_job = studio_events.timed("rtsp", "rtsp", ip, discovery.rtsp_probe(ip)) if "rtsp" in chosen else None
     jobs = [j for j in (nmap_job, proto_job, rtsp_job) if j is not None]
     results = await asyncio.gather(*jobs) if jobs else []
     xml_text = results.pop(0) if nmap_job is not None else None
@@ -138,14 +139,15 @@ async def _read_tls_ssh_and_local_api(chosen, info, ip):
         # Without known ports (slow devices that exceed the nmap timeout) port 80 is
         # tried anyway: it is a single documented GET, with a short timeout.
         try:
-            info.update(await localapi.probe(ip, [p["port"] for p in info["ports"]] or [80]))
+            info.update(await studio_events.timed("api", "http", ip, localapi.probe(ip, [p["port"] for p in info["ports"]] or [80])))
         except Exception as exc:
             logger.info("%s: interfaccia locale non letta (%r)", ip, exc)
 
 
 async def _confirm_web_identity(chosen, ip, info):
     if "http_title" in chosen:
-        await scanner._confirm_http_ports(ip, info["ports"])
+        await studio_events.timed("web", "http", ip, scanner._confirm_http_ports(ip, info["ports"]),
+                                  found=lambda _: any(p.get("has_http_title") or p.get("http_body_size") for p in info["ports"]))
         # Server and title found by the GET: they help recognize what it is
         # (nmap's title, if present, takes precedence).
         found = scanner.web_identity(info["ports"])
@@ -179,7 +181,7 @@ async def _probe_shelly_adapter(chosen, info, ip, adapter, extra):
 
 async def _shelly_gen1_answer(ip) -> dict:
     try:
-        return await shelly_gen1.probe(ip, 80)
+        return await studio_events.timed("api", "http", ip, shelly_gen1.probe(ip, 80), found=lambda r: bool(r.get("mac")))
     except Exception:
         return {}
 
@@ -187,7 +189,7 @@ async def _shelly_gen1_answer(ip) -> dict:
 async def _shelly_gen2_battery(ip, info) -> None:
     """Not a Gen1: maybe a Gen2+ (RPC API), where "devicepower" reveals the battery."""
     try:
-        gen2 = await shelly_gen2.battery_probe(ip, 80)
+        gen2 = await studio_events.timed("api", "http", ip, shelly_gen2.battery_probe(ip, 80))
     except Exception:
         gen2 = {}
     if gen2:

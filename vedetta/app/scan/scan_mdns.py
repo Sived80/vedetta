@@ -8,7 +8,7 @@ import struct
 from ..formatters import truncate_name
 from .mdns_parse import _MDNS_MANUFACTURER_KEYS, _MDNS_META_TYPE, _MDNS_MODEL_KEYS, _MDNS_NAME_KEYS, _MDNS_SLUG_RE, _MDNS_USER_NAMED, _props_to_txt, parse_mdns_txt  # noqa: F401
 from . import mdns_listener, mdns_parse
-from .. import netutil
+from .. import netutil, studio_events
 from .mdns_browsing import Browsing
 
 
@@ -35,7 +35,11 @@ async def mdns_scan() -> dict[str, str]:
     also runs where there is none (Home Assistant add-on). A single passive
     browse covers the whole LAN."""
     found: list[tuple[str, str, str, str]] = []
-    if await _browse_into(found):
+    sent = studio_events.now()
+    stop = await _browse_into(found)
+    ips = sorted({f[2] for f in found if len(f) > 2 and is_valid_ipv4(f[2])})
+    studio_events.note("mdns", "dns-sd", "", ts=sent, end=studio_events.now(), result="found" if ips else "none", ips=ips)
+    if stop:
         return {}
     best, seen_meta = _best_names(found)
     _store_meta(seen_meta)
@@ -240,7 +244,7 @@ async def resolve_names(ips: list[str], passive_names: dict[str, str] | None = N
     names = dict(passive_names) if passive_names is not None else await mdns_scan()
     missing = [ip for ip in ips if ip not in names]
     if missing:
-        resolved = await asyncio.gather(*(resolve_mdns_name(ip) for ip in missing))
+        resolved = await asyncio.gather(*(studio_events.timed("mdns", "ptr", ip, resolve_mdns_name(ip)) for ip in missing))
         for ip, name in zip(missing, resolved):
             if name:
                 names[ip] = name

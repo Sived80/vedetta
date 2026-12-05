@@ -10,7 +10,7 @@ from ..storage import blocklist, devices_config, ignored_cards, journal, newdevi
 from ..networks import registry
 from ..ha import ha_data
 from ..storage.history import history
-from .. import cardlink_cycle, device_groups, i18n, inventory_view
+from .. import cardlink_cycle, device_groups, i18n, inventory_view, studio_events
 import ipaddress
 from ..applog import logger
 from ..ha.mqtt_ha import service as mqtt_service
@@ -147,6 +147,7 @@ async def api_device_wake(device_id: str):
     if not sent:
         raise HTTPException(500, "Invio non riuscito")
     logger.info("Wake-on-LAN inviato a %s (%s)", device.get("name") or device["ip"], mac)
+    studio_events.note("wol", "wol", device.get("ip") or "", result="sent", direction="out")   # one packet, no answer by design
     # The packet gets no reply: we check whether the device turns on within 2 minutes and, if so,
     # we remember that wake-up works (wol_ok), so the button stays offered for that device.
     asyncio.create_task(_watch_wake(device_id))

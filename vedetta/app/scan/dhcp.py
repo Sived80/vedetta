@@ -12,6 +12,7 @@ import socket
 import time
 
 
+from .. import studio_events
 from ..atomic import write_atomic
 from ..paths import DATA_DIR as CONFIG_DIR
 from . import scan_common
@@ -172,6 +173,7 @@ class _Listener(asyncio.DatagramProtocol):
         if not parsed:
             return
         mac, info = parsed
+        studio_events.note("dhcp", "dhcp", info.get("ip") or "", result="heard", direction="in")    # a DHCP message heard
         server = info.pop("server_id", None)
         if server:
             servers[server] = time.time()

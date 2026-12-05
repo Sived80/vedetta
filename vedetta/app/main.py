@@ -25,7 +25,7 @@ from .frontend_serving import mount_frontend
 from .routes import flows as routes_flows
 from .routes.bodies import json_dict
 from .routes import brands as routes_brands, export_routes as routes_export, ignored as routes_ignored, ha as routes_ha, mqtt as routes_mqtt, passive_routes as routes_passive
-from .routes import network_routes as routes_network, auth_routes as routes_auth
+from .routes import network_routes as routes_network, auth_routes as routes_auth, studio_routes as routes_studio
 from .ha.mqtt_ha import service as mqtt_service
 from .state import state
 from .sse import SSE_HEADERS, _sse  # noqa: F401
@@ -94,7 +94,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Vedetta", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)   # no automatic API pages: nobody needs them
 for _routes in (routes_brands, routes_ignored, routes_flows, routes_ha, routes_export, routes_mqtt, routes_passive, routes_scan_routes,
-                routes_device_routes, routes_settings_routes, routes_network, routes_auth):      # in this order: the first route that matches answers
+                routes_device_routes, routes_settings_routes, routes_network, routes_auth, routes_studio):      # in this order: the first route that matches answers
     app.include_router(_routes.router)
 
 

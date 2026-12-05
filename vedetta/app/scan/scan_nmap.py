@@ -6,6 +6,7 @@ import ipaddress
 from .scan_common import NO_REQUEST_PORTS, clean_text, is_no_talk_port, is_valid_ipv4, timed_out, version_exclusion
 from ..applog import logger
 from . import work_time
+from .. import studio_events
 from .scan_cert import parse_ssh_hostkey, parse_ssl_cert
 from ..recognition.vendor_lookup import resolve_vendor_info
 import time
@@ -177,6 +178,8 @@ async def _run_nmap(args: list[str], semaphore: asyncio.Semaphore | None = None)
         # so it deserves a different level than a normally successful scan.
         configured = _configured_host_timeout(args)
         target = args[-1] if args else ""
+        studio_events.note("nmap", _nmap_code(args), _studio_target(target), took_s=elapsed, ms=elapsed * 1000,
+                           result="timeout" if configured is not None and elapsed >= configured - 1.5 else "found")
         if configured is not None and elapsed >= configured - 1.5:
             if is_valid_ipv4(target):
                 timed_out.add(target)
@@ -185,6 +188,11 @@ async def _run_nmap(args: list[str], semaphore: asyncio.Semaphore | None = None)
             timed_out.discard(target)
             logger.info("Completata (%.1fs): %s", elapsed, label)
         return out.decode(errors="replace")
+
+
+def _studio_target(target: str) -> str:
+    """The address of a run for the Studio: "" (the whole network) for a script that only starts nmap on 127.0.0.1 (SSDP, IGMP, DHCP)."""
+    return target if is_valid_ipv4(target) and not target.startswith("127.") else ""
 
 
 def nmap_command(args: list[str]) -> list[str]:
@@ -205,10 +213,20 @@ def _is_target(value: str) -> bool:
 def _hung(args: list[str], label: str, elapsed: float) -> str:
     """A nmap that did not come back in time was stopped: the address is marked as slow (like a host timeout) and the answer is empty."""
     target = args[-1] if args else ""
+    studio_events.note("nmap", _nmap_code(args), _studio_target(target), took_s=elapsed, ms=elapsed * 1000, result="timeout")
     if is_valid_ipv4(target):
         timed_out.add(target)
     logger.warning("nmap fermato dopo %.0fs senza risposta: %s", elapsed, label)
     return ""
+
+
+_NMAP_CODES = (("broadcast-upnp-info", "ssdp"), ("broadcast-dhcp-discover", "dhcp"), ("--top-ports", "pilot"), ("broadcast-igmp-discovery", "igmp"),
+               ("ssl-cert,ssh-hostkey", "tls"), ("--traceroute", "traceroute"), ("-sU", "udp"), ("-sV", "services"))
+
+
+def _nmap_code(args: list[str]) -> str:
+    """What a nmap run does, as a short code for the Studio (the same cases as _describe_nmap, which writes the log line)."""
+    return next((code for flag, code in _NMAP_CODES if flag in args), "ports")
 
 
 def _describe_nmap(args: list[str]) -> str:

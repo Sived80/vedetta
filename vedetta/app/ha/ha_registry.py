@@ -16,6 +16,7 @@ import re
 import time
 from functools import lru_cache
 
+from .. import studio_events
 from .. import datafile, paths, runtime
 from ..applog import logger
 from ..atomic import write_atomic
@@ -274,6 +275,7 @@ async def refresh() -> bool:
         with contextlib.suppress(OSError):
             write_atomic(CACHE_PATH, lambda f: json.dump(cache, f, ensure_ascii=False), ".ha-registry-", durable=False)   # a cache: rebuilt if lost
         logger.info("Registro di Home Assistant letto: %d dispositivi, %d con MAC, %d con IP", len(raw["devices"]), len(index["by_mac"]), len(index["by_ip"]))
+        studio_events.note("ha", "registry", "", result="found", label=str(len(raw["devices"])))
         n = len(raw["devices"])
         _tell("connected", "Home Assistant connected: %d device%s in its registry" % (n, "" if n == 1 else "s"))
         return True

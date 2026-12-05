@@ -7,6 +7,7 @@ from ..macaddr import device_mac, is_device_mac
 from ..networks import registry
 from .arpplan import parse_neighbor_entries, parse_neighbors
 import contextlib
+from .. import studio_events
 
 
 
@@ -28,6 +29,7 @@ async def arp_scan(targets: list[str] | None = None, timeout: float = ARP_TIMEOU
 
     interval_ms: minimum pause between two packets (arp-scan --interval, milliseconds). Without it arp-scan sends about 500 packets a
     second, a burst that a weak Wi-Fi, a repeater or a mesh feels; with 20 ms the same sweep is spread over a few seconds."""
+    sent = studio_events.now()
     args = ["arp-scan", f"--interface={registry.main_interface()}", "-x"] + (["--file=-"] if targets else ["--localnet"])
     if interval_ms:
         args.append(f"--interval={int(interval_ms)}")
@@ -43,6 +45,9 @@ async def arp_scan(targets: list[str] | None = None, timeout: float = ARP_TIMEOU
         await proc.wait()
         raise
     hosts = parse_arp_scan(out.decode(errors="replace"))
+    # One block for the whole sweep: arp-scan does not give the time of each answer, so none is invented (studio_events.py).
+    studio_events.note("arp", "arp", "", ts=sent, end=studio_events.now(), result="found" if hosts else "none", label=str(len(targets) if targets else "localnet"),
+                       ips=[h["ip"] for h in hosts])
     if not hosts and proc.returncode not in (0, None):
         raise RuntimeError("arp-scan ended with code %s" % proc.returncode)   # not an empty network: the check keeps the last result
     return hosts

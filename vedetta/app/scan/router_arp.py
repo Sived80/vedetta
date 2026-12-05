@@ -12,7 +12,7 @@ a restart the twins by SNMP are there at once, not after the first sweep (up to 
 import json
 import time
 
-from .. import paths
+from .. import paths, studio_events
 from ..applog import logger
 from ..atomic import write_atomic
 from ..storage import settings
@@ -34,7 +34,7 @@ async def table() -> dict[str, str]:
     if not (cfg["snmp_router"] and cfg["snmp_community"]):
         return {}
     try:
-        found = await snmp.arp_table(cfg["snmp_router"], cfg["snmp_community"])
+        found = await studio_events.timed("snmp", "arp", cfg["snmp_router"], snmp.arp_table(cfg["snmp_router"], cfg["snmp_community"]))
     except Exception as exc:
         _fail(f"{type(exc).__name__}: {exc}"[:200] if str(exc) else type(exc).__name__)
         return {}
@@ -67,7 +67,7 @@ def _kept_own(router: str) -> frozenset:
 async def _own(cfg: dict) -> frozenset:
     """The router's own addresses; empty when it does not give them (said in the log at debug level only: the table is what counts)."""
     try:
-        return frozenset(await snmp.own_addresses(cfg["snmp_router"], cfg["snmp_community"]))
+        return frozenset(await studio_events.timed("snmp", "own", cfg["snmp_router"], snmp.own_addresses(cfg["snmp_router"], cfg["snmp_community"])))
     except Exception as exc:
         logger.debug("Indirizzi propri del router non letti via SNMP (%s)", type(exc).__name__)
         return frozenset()

@@ -14,6 +14,7 @@ import json
 import re
 import time
 
+from .. import studio_events
 from .. import macverdict, netutil, paths
 from ..atomic import write_atomic
 from . import mdns_parse, scan_common
@@ -263,6 +264,7 @@ async def _listen() -> None:
 def _remember(reading: tuple) -> None:
     short, instance, address, txt = reading
     record(address, short, instance, txt)
+    studio_events.note("mdns", short, address, result="heard", direction="in")       # the device spoke: an announcement heard
 
 
 def _save() -> None:

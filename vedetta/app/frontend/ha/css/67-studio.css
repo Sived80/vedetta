@@ -1,0 +1,220 @@
+/* SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE */
+/* The Studio (alpha, studio.js): a window like the others (X first, title), as wide and tall as the screen allows; the view fills it, a tap
+   on a device opens its pop-up next to it, a legend under the view says what every colour means. Colours from the page theme (light, dark). */
+dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: min(900px, 100vh - 16px); max-height: none; }
+.st { position: relative; }
+.st-kpis { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 16px 0; }
+.st-kpi { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: var(--ha-font-size-s);
+  color: var(--secondary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); }
+.st-kpi strong { color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
+.st-kpi-on strong { color: var(--green-color); }
+.st-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 16px; }
+.st-tabs, .st-shapes, .st-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.st-tools[hidden] { display: none; }
+.st-zb svg { width: 20px; height: 20px; }
+.st-main { flex: 1; min-height: 0; position: relative; display: flex; border-top: 1px solid var(--divider-color); }
+.st-main > .st-body { flex: 1; }
+.st-body { padding: 8px 12px; overflow: auto; min-height: 0; }
+/* the window of a device, a network or the Internet: a window of Vedetta (X first, title, address) on the right side of the view; from the
+   bottom on a phone */
+.st-pop { position: absolute; z-index: 3; top: 12px; right: 12px; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 24px);
+  display: flex; flex-direction: column; overflow: hidden; color: var(--primary-text-color); background: var(--card-background-color);
+  border: 1px solid var(--divider-color); border-radius: 24px; animation: dialog-in 0.24s cubic-bezier(0.2, 0, 0, 1);
+  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12); }
+.st-pop[hidden] { display: none; }
+.st-pop .mi-header { padding: 8px 16px 0 8px; }
+.st-pop .mi-title { font-size: 18px; line-height: 24px; }
+.st-win-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 16px; }
+.st-pop .st-detail { padding: 0; background: none; border: 0; border-radius: 0; }
+.st-pop .st-d-name { display: none; }                                  /* the name is the title of the window */
+@media (max-width: 600px) {
+  .st-pop { top: auto; right: 0; left: 0; bottom: 0; width: 100%; max-height: 70%; border-radius: 24px 24px 0 0; border-bottom: 0; }
+}
+/* the legend: what the colours of the dots and of the devices mean */
+.st-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 16px; font-size: var(--ha-font-size-s); color: var(--secondary-text-color);
+  border-top: 1px solid var(--divider-color); }
+.st-lg { display: inline-flex; align-items: center; gap: 6px; }
+.st-lg-title { font-weight: 700; color: var(--primary-text-color); }
+.st-lg-dot, .st-lg-dev { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; }
+.st-lg-dot { background: var(--svc, var(--secondary-text-color)); }
+.st-lg-dev { width: 12px; height: 12px; background: var(--cc, var(--grey-color, #9e9e9e)); border: 2px solid var(--card-background-color); box-shadow: 0 0 0 1px var(--divider-color); }
+.st-lg-out { background: var(--secondary-text-color); }
+.st-lg-back { background: transparent; border: 2.5px solid var(--secondary-text-color); }
+.st-lg-miss { background: var(--error-color); }
+.st-lg-ring { background: transparent; border: 2.5px solid; box-shadow: none; }
+.st-lg-recent { border-color: var(--amber-color); }
+.st-lg-off { border-color: var(--error-color); }
+.st-lg-badge { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; font-style: normal; font-size: 10px;
+  font-weight: 700; color: #fff; background: var(--error-color); }
+/* the colour of each service: the same in both themes, hues far apart (and light against dark where two are close), none red (red says
+   no answer). Frequent ones (Ping / TCP, ARP, nmap, mDNS, SSDP, Web) get the most distant hues. */
+.st-s-ping { --svc: #1f77b4; }
+.st-s-arp { --svc: #2ca02c; }
+.st-s-nmap { --svc: #9467bd; }
+.st-s-mdns { --svc: #e377c2; }
+.st-s-upnp { --svc: #ff7f0e; }
+.st-s-dhcp { --svc: #bcbd22; }
+.st-s-cam { --svc: #8c564b; }
+.st-s-web { --svc: #f2c40f; }
+.st-s-snmp { --svc: #c5b0d5; }
+.st-s-ha { --svc: #17becf; }
+.st-s-net { --svc: #9e9e9e; }
+.st-s-wol { --svc: #98df8a; }
+.st-note, .st-wait { color: var(--secondary-text-color); font-size: var(--ha-font-size-s); margin: 4px 4px 8px; }
+.st-foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 12px; border-top: 1px solid var(--divider-color); }
+.st-slider { flex: 1; min-width: 0; accent-color: var(--primary-color); }
+.st-clock { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); font-size: var(--ha-font-size-s); min-width: 64px; text-align: right; }
+
+/* badges and chips (status colours) */
+.st-badge { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
+.st-b-on { color: var(--green-color); background: color-mix(in srgb, var(--green-color) 14%, transparent); border-color: color-mix(in srgb, var(--green-color) 42%, transparent); }
+.st-b-recent { color: var(--amber-color); background: color-mix(in srgb, var(--amber-color) 14%, transparent); border-color: color-mix(in srgb, var(--amber-color) 42%, transparent); }
+.st-b-off { color: var(--error-color); background: color-mix(in srgb, var(--error-color) 14%, transparent); border-color: color-mix(in srgb, var(--error-color) 42%, transparent); }
+.st-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.st-chip { padding: 1px 8px; border-radius: 99px; font-size: 11px; color: var(--secondary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); }
+
+/* the panel of the selected device */
+.st-detail { padding: 11px 13px; border-radius: 12px; background: var(--secondary-background-color); border: 1px solid color-mix(in srgb, var(--primary-color) 45%, transparent);
+  display: flex; flex-direction: column; gap: 6px; }
+.st-d-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.st-d-name { font-weight: 700; color: var(--primary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-d-mono { font-family: var(--ha-font-family-code, monospace); font-size: 12px; color: var(--secondary-text-color); word-break: break-all; }
+.st-d-sec { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--secondary-text-color); margin-top: 4px; }
+.st-path { font-size: 12.5px; color: var(--primary-text-color); }
+.st-arrow { color: var(--secondary-text-color); }
+.st-points { font-size: 12.5px; font-weight: 700; }
+.st-p-on { color: var(--green-color); }
+.st-p-recent { color: var(--amber-color); }
+.st-p-off { color: var(--error-color); }
+.st-clue { display: grid; grid-template-columns: minmax(0, 1fr) 80px 34px; align-items: center; gap: 6px; font-size: 12px; }
+.st-clue-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--primary-text-color); }
+.st-clue .st-bar { height: 6px; border-radius: 3px; background: var(--divider-color); overflow: hidden; display: block; padding: 0; }
+.st-clue .st-bar i { display: block; height: 100%; background: var(--primary-color); border-radius: 3px; }
+.st-clue-pts { text-align: right; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
+.st-ev-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.st-ev-row { display: grid; grid-template-columns: 64px 1fr auto; gap: 6px; }
+
+.st-row-name { font-size: 13px; font-weight: 700; color: var(--primary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-row-meta { font-size: 11.5px; color: var(--secondary-text-color); font-family: var(--ha-font-family-code, monospace); }
+
+/* tooltip */
+.st-tip { position: fixed; z-index: 5; pointer-events: none; max-width: 260px; padding: 8px 10px; border-radius: 10px; font-size: 12px; line-height: 1.4;
+  color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid color-mix(in srgb, var(--primary-color) 45%, transparent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
+.st-tip[hidden] { display: none; }
+
+/* flow */
+.st-flow { width: 100%; height: auto; display: block; }
+.st-link { fill: none; stroke-opacity: 0.45; }
+.st-link:hover, .st-link.st-sel { stroke-opacity: 0.95; }
+.st-has-sel .st-link:not(.st-sel) { stroke-opacity: 0.15; }
+.st-c0 { stroke: var(--green-color); }
+.st-c1 { stroke: var(--light-blue-color); }
+.st-c2 { stroke: var(--purple-color); }
+.st-node { fill: var(--primary-text-color); font-size: 13px; dominant-baseline: middle; }
+.st-pickable { cursor: pointer; }
+.st-pickable.st-sel { font-weight: 700; fill: var(--primary-color); }
+
+/* radar */
+.st-radar { width: 100%; height: auto; display: block; margin: 0 auto; touch-action: pan-y; user-select: none; }
+/* the radar takes the whole height left in the window and keeps its proportions (the viewBox), so all of it is always in view */
+.st-body.st-fill { display: flex; flex-direction: column; overflow: hidden; }
+.st-fill > .st-radar { flex: 1 1 auto; min-height: 0; height: 100%; }
+.st-radar.st-zoomed { touch-action: none; cursor: grab; }
+.st-radar:focus { outline: none; }
+.st-radar:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+.st, .st-radar, .st-radar * { -webkit-tap-highlight-color: transparent; }
+.st-main, .st-body { outline: none; }
+.st-ring { fill: none; stroke: var(--divider-color); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.st-spoke { stroke: var(--secondary-text-color); stroke-width: 1.2; stroke-dasharray: 4 6; stroke-opacity: 0.55; vector-effect: non-scaling-stroke; }
+.st-leaf { stroke-opacity: 0.35; }
+.st-leaf[class*=" c"] { stroke: var(--cc); stroke-opacity: 0.5; }
+.st-spokes[hidden] { display: none; }
+.st-hname { fill: var(--secondary-text-color); font-size: 15px; font-weight: 600; }
+.st-dname { fill: var(--secondary-text-color); font-size: 12px; }
+/* the middle: the router of the house, Vedetta next to it, the Internet at the edge */
+.st-router.st-clear > circle { fill: transparent; stroke: var(--secondary-text-color); stroke-width: 2; }
+.st-router.st-clear .st-ic { fill: var(--primary-text-color); }
+.st-router.st-clear.st-sel > circle { stroke: var(--primary-color); stroke-width: 4; }
+.st-vedetta circle { fill: var(--primary-color); }
+.st-vedetta text, .st-internet text { fill: var(--primary-text-color); font-size: 14px; font-weight: 600; }
+.st-internet circle { fill: var(--secondary-background-color); stroke: #78909c; stroke-width: 2; }
+.st-internet .st-ic { fill: #78909c; }
+.st-internet.st-sel circle { stroke: var(--primary-color); stroke-width: 4; }
+.st-internet:focus-visible circle { stroke: var(--primary-text-color); stroke-width: 3; }
+.st-hub, .st-dev, .st-more, .st-internet { cursor: pointer; outline: none; }
+.st-hub circle { fill: var(--secondary-background-color); stroke: var(--cc, var(--primary-color)); stroke-width: 3; }
+.st-ic { fill: var(--card-background-color); pointer-events: none; }
+.st-hub .st-ic { fill: var(--cc, var(--primary-color)); }
+.st-hub.st-sel circle { fill: color-mix(in srgb, var(--cc, var(--primary-color)) 18%, var(--secondary-background-color)); }
+.st-dev > circle { fill: var(--cc, var(--grey-color, #9e9e9e)); stroke: var(--card-background-color); stroke-width: 3; }
+.st-dev:focus-visible circle, .st-hub:focus-visible circle, .st-more:focus-visible circle { stroke: var(--primary-text-color); stroke-width: 3; }
+.st-dev.st-sel > circle:not(.st-halo), .st-hub.st-sel circle { stroke: var(--primary-color); stroke-width: 4; }
+/* not online: a ring around the device (amber seen in the last day, red not seen); the device keeps its colour, a little faded */
+.st-halo { fill: none; stroke-width: 3; }
+.st-dev.st-recent .st-halo { stroke: var(--amber-color); }
+.st-dev.st-off .st-halo { stroke: var(--error-color); }
+.st-dev.st-recent > circle:not(.st-halo) { opacity: 0.8; }
+.st-dev.st-off > circle:not(.st-halo) { opacity: 0.6; }
+.st-has-sel .st-dev:not(.st-sel) { opacity: 0.35; }
+/* the alert of the Sentinel: a watched device that is offline */
+.st-alert circle { fill: var(--error-color); stroke: var(--card-background-color); stroke-width: 1.5; }
+.st-alert text { fill: #fff; font-size: 10px; font-weight: 700; pointer-events: none; }
+.st-more circle { fill: var(--secondary-background-color); stroke: var(--divider-color); }
+.st-more text { fill: var(--primary-text-color); font-size: 14px; }
+/* an exchange is a dot of the colour of its service that travels along the dashed lines: full when Vedetta asks, a ring when the answer comes
+   back or the device speaks, red without an answer */
+.st-dot { fill: var(--svc, var(--secondary-text-color)); stroke: var(--card-background-color); stroke-width: 2; }
+.st-dot.st-wait { opacity: 0.7; }
+.st-dot.st-back, .st-dot.st-in { fill: var(--card-background-color); stroke: var(--svc, var(--secondary-text-color)); stroke-width: 3.5; }
+.st-dot.st-miss { fill: var(--error-color); }
+.st-has-sel .st-dot:not(.st-mine) { opacity: 0.2; }
+.st-dot.st-mine { stroke: var(--primary-text-color); }
+.st-pulse { fill: none; stroke: var(--svc, var(--secondary-text-color)); stroke-width: 3; opacity: 0.6; }
+
+/* live list */
+.st-list { list-style: none; margin: 0; padding: 0; font-size: var(--ha-font-size-s); }
+.st-row { display: grid; grid-template-columns: 72px 1fr 1fr auto; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--divider-color); }
+.st-row[data-st-dev] { cursor: pointer; }
+.st-row.st-sel { background: color-mix(in srgb, var(--primary-color) 12%, transparent); }
+.st-t, .st-res { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
+.st-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-r-timeout .st-res { color: var(--error-color); }
+
+/* the layout: one column (narrow screens): the controls, the view, the legend, the time */
+.st-left, .st-right { display: contents; }
+.st > .st-left > .mi-header { order: 1; }
+.st > .st-left > .st-kpis { order: 2; }
+.st > .st-left > .st-bar { order: 3; }
+.st > .st-main { order: 4; }
+.st > .st-right > .st-legend { order: 5; }
+.st > .st-left > .st-foot { order: 6; }
+/* a wide screen: the height is the limit of the circle, so nothing above or under the view: the controls on the left, the legend on the right */
+@media (min-width: 900px) {
+  .st { display: grid; grid-template-columns: 260px minmax(0, 1fr) 230px; grid-template-rows: minmax(0, 1fr); }
+  .st-left, .st-right { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+  .st-left { grid-column: 1; border-right: 1px solid var(--divider-color); padding-bottom: 8px; }
+  .st > .st-main { grid-column: 2; grid-row: 1; border-top: 0; }
+  .st-right { grid-column: 3; border-left: 1px solid var(--divider-color); }
+  .st-left .mi-header { align-items: flex-start; }
+  .st-left .mi-title, .st-left .mi-sub { white-space: normal; }
+  .st-left .st-kpis { padding: 8px 16px 0; }
+  .st-left .st-bar { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .st-left .st-foot { margin-top: auto; flex-wrap: wrap; border-top: 1px solid var(--divider-color); }
+  .st-left .st-slider { flex-basis: 100%; }
+  .st-right .st-legend { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 6px; padding: 12px 16px; border-top: 0; }
+  .st-right .st-lg-title { margin-top: 8px; }
+  .st-right .st-lg-title:first-child { margin-top: 0; }
+}
+@media (max-width: 899px) {
+  .st-legend { gap: 4px 10px; font-size: 12px; padding: 6px 12px; }      /* one column: the legend under the view stays short */
+}
+@media (max-width: 600px) {
+  dialog.studio-dlg { width: 100vw; height: 100%; max-height: 100%; }      /* full screen on a phone, like every window */
+}
+@media (max-width: 420px) {
+  .st-row { grid-template-columns: 60px 1fr auto; }
+  .st-k { display: none; }
+  .st-kpi-min { display: none; }
+  .st-bar { padding: 6px 12px; }
+}

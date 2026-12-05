@@ -3,6 +3,7 @@
 import asyncio
 from dataclasses import dataclass, field
 from . import discovery, flows, scanner
+from .. import studio_events
 from .scan_common import version_exclusion
 from ..networks import registry
 from ..applog import logger
@@ -146,4 +147,4 @@ async def _wsd() -> dict[str, dict]:
         _, own_ip = await registry.main()
     except Exception:
         own_ip = None
-    return await discovery.wsd_scan(own_ip)
+    return await studio_events.timed("onvif", "ws-discovery", "", discovery.wsd_scan(own_ip), ips_of=lambda r: list(r))

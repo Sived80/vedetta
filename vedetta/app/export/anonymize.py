@@ -15,6 +15,7 @@ import ipaddress
 import re
 
 from .anonymize_patterns import _SSH_FP, _TLS_FP, _DOMAIN, _EMAIL, _NOTIFY, _NOTIFY_KEEP, _HOME_DOT, _IPV4, _IPV4_SEP, _IPV6, _KEEP, _MAC, _NEVER, _PRIVATE_KEYS, products, _PUBLIC_DOMAINS, _SECRET_KEY, _SECRET_PAIR, _TLDS, _URL_CREDS, _V6_PLACEHOLDER, _VERSION_WORD, _WELL_KNOWN, _WORD, _brand_keys, _ip_ok, _norm, _pattern, _public_domain, names_regex, sub_names, _v6_ok  # noqa: F401
+from .anonymize_patterns import _URL_TOKEN, url_token
 from .anonymize_audit import AuditMixin
 from .anonymize_registry import Registry
 
@@ -127,6 +128,7 @@ class Anonymizer(Registry, AuditMixin):
         s = _NOTIFY.sub(self._notify_sub, s)
         s = _URL_CREDS.sub(r"\1***:***@", s)
         s = _SECRET_PAIR.sub(r"\1\2***", s)
+        s = _URL_TOKEN.sub(lambda m: m.group(1) + ("***" if url_token(m.group(2)) else m.group(2)), s)
         s = _TLS_FP.sub(self._tls_sub, s)
         s = _SSH_FP.sub(self._ssh_sub, s)                # before the MACs: a fingerprint is a longer run of the same digits
         s = _MAC.sub(self._mac, s)

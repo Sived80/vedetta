@@ -60,6 +60,14 @@ _SECRET_PAIR = re.compile(r"(?i)(?<![a-z])((?:[a-z]+_)?(?:pass(?:word|wd)?|pwd|t
 
 
 _URL_CREDS = re.compile(r"(://)[^/\s:@]+:[^/\s@]+@")
+# A long opaque value in the query string of an address (a guest portal's "ec=...", a session id): hidden like a password, the name of the
+# parameter stays. At least 20 characters with letters and digits: a page number, a language or a word stays as it is.
+_URL_TOKEN = re.compile(r"(?<=[?&])([A-Za-z_][\w-]{0,30}=)([A-Za-z0-9_\-.~%+]{20,})")
+
+
+def url_token(value: str) -> bool:
+    """Whether a value of a query string looks like a token (letters and digits mixed), not a word or a number."""
+    return any(c.isdigit() for c in value) and any(c.isalpha() for c in value)
 
 
 _SECRET_KEY = re.compile(r"pass|token|secret|api_?key|credential|authorization|community", re.IGNORECASE)

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
 """AuditMixin: methods of Anonymizer that belong together (moved out of anonymize.py by tools/split_class.py)."""
 from .anonymize_patterns import _SSH_FP, _TLS_FP, _DOMAIN, _EMAIL, _HOME_DOT, _IPV4, _IPV4_SEP, _IPV6, _KEEP, _SECRET_PAIR, _VERSION_WORD, _WELL_KNOWN, _ip_ok, _public_domain, _v6_ok
+from .anonymize_patterns import _URL_TOKEN, url_token
 from itertools import chain
 import ipaddress
 import re
@@ -69,6 +70,9 @@ class AuditMixin:
                 yield "password or token", m.group(3)
         for m in re.finditer(r"://([^/\s:@*]+:[^/\s@*]+)@", text):
             yield "password or token", m.group(1)
+        for m in _URL_TOKEN.finditer(text):
+            if url_token(m.group(2)):
+                yield "password or token", m.group(2)
         table = {**self._areas, **self._names}
         if table:
             rest = text

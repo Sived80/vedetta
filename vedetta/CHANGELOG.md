@@ -3,10 +3,12 @@
 ## 1.2.0 · Sestante
 Watch Vedetta work.
 
-- **The Engine room (beta)** takes the place of the log on the home page: no black box, every question Vedetta asks and every answer, as it happens. On by default; it starts off on a computer under the minimum Home Assistant recommends (2 GB, 2 processors), and your choice is kept.
-  - **Live** is the log of your devices, with its search and levels; at the **Detailed** level it also lists every ping, ARP round and announcement Vedetta hears, with its time or "no answer".
+- **Flows (beta)**, a new card above the log: no black box, every question Vedetta asks and every answer, as it happens. Three tiles open one full-screen window, always live. On by default; it starts off on a computer under the minimum Home Assistant recommends (2 GB, 2 processors), and your choice is kept.
   - **Radar**: one sector per network or VLAN, the router in the middle, the exchanges going out and coming back.
-  - **Flow**: the points behind each device's type.
+  - **Flow**: where each device's type comes from, Vedetta, the announcements on the network or Home Assistant, with the points behind it. Tap a step to see its way in and out; zoom and move it like the radar.
+  - **Live**: every ping, ARP round and announcement, newest first, with its time or "no answer". A service of the legend shows only its own.
+- **No more scrolling the page behind a window:** with a card, Settings or any window open, the wheel moves only the window.
+- **The keyboard in the menus:** every pop-up menu takes the focus when it opens, the arrows move among its choices, Esc gives the focus back.
 - **A note on every device** (#88): the room, cable or Wi-Fi, the ID on the label. The search finds it, the inventory export carries it, the export for the developer leaves it out.
 - **Your own web address for a device** (#104): a reverse proxy, another port; the open button uses it. Only http or https.
 - **"Probably an old MAC of <card>"** in the list of new devices (#97): a phone or a laptop with its old private MAC is not added twice; «Add all» leaves it out.

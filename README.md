@@ -10,15 +10,15 @@
 
 </div>
 
-## New in 1.2: the Engine room
+## New in 1.2: Flows
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/engine-room-dark.webp"><img src="docs/images/engine-room-light.webp" alt="The Engine room of Vedetta: a radar with one sector per network, the router in the middle, Vedetta and the Internet; dots go out to the devices and come back with their answers" width="720"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/flows-dark.webp"><img src="docs/images/flows-light.webp" alt="The Flows of Vedetta: a radar with one sector per network, the router in the middle, Vedetta and the Internet; dots go out to the devices and come back with their answers" width="720"></picture></p>
 
-**Watch it work.** No black box: every question Vedetta asks and every answer, as it happens. Beta, and on by default.
+**Watch it work.** No black box: every question Vedetta asks and every answer, as it happens. A card above the log, beta, on by default.
 
-**Live** · your devices' log, and at the Detailed level every ping, ARP round and announcement, with its time or "no answer".<br>
 **Radar** · one sector per network or VLAN, the exchanges going out and coming back.<br>
-**Flow** · the points behind each device's type.
+**Flow** · where each device's type comes from: Vedetta, the announcements on the network, Home Assistant. Tap a step, see its way.<br>
+**Live** · every ping, ARP round and announcement, with its time or "no answer".
 
 <sub>[What's new in 1.2](vedetta/CHANGELOG.md)</sub>
 

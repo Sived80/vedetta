@@ -1,7 +1,7 @@
 {
- "listeners": 109,
+ "listeners": 110,
  "timers": 4,
- "intervals": 8,
+ "intervals": 7,
  "requests": [
   "/api/ha/devices",
   "/api/ha/digest",

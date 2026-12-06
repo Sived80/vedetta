@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-"""How big the computer is, for the defaults that cost something (the Engine room records every question Vedetta asks).
+"""How big the computer is, for the defaults that cost something (the Flows record every question Vedetta asks).
 Poor = under the minimum Home Assistant recommends for itself, 2 GB of memory or 2 processors. A board sold with 2 GB reports a little less
 (the kernel keeps some), so the line is drawn at MIN_MEMORY_BYTES. What cannot be read (not Linux, a closed container) counts as a normal
 computer: never an error."""

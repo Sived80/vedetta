@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-// The side of the Studio window: the numbers on top, the list of devices, the panel of the selected device or network, and the tooltip.
+// The parts of the Flows window: the legend, the pop-ups of a device, a network and the Internet, and the tooltip.
 // Every value comes from Vedetta (the device list of the page, its debug data, the recorded events): nothing is computed that Vedetta did
 // not say. Read-only like the rest of the Studio.
 import { TYPE_ORDER, api, esc, t, typePlural } from "./core.js";
-import { S } from "./core-ui.js";
 
 // online, seen in the last day, or not seen: the colour of a dot and of its badge
 export function stp_statusOf(d) {
@@ -16,7 +15,7 @@ export function stp_isProblem(d) { return stp_statusOf(d) !== "on"; }
 export function stp_eventsOf(events, ip) {
   return events.filter(function (e) { return e.ip === ip || (e.ips && e.ips.indexOf(ip) >= 0); });
 }
-function stp_resultText(e) {
+export function stp_resultText(e) {
   if (e.result === "sent") return "";
   if (e.result === "timeout") return t("js.ha.studio.no_answer", { s: (e.end - e.ts).toFixed(1) + " s" });
   return e.ms !== null && e.ms !== undefined ? e.ms + " ms" : e.end > e.ts ? (e.end - e.ts).toFixed(1) + " s" : "";
@@ -26,15 +25,6 @@ export function stp_eventLabel(e) {
   if (e.kind === "mdns" && !e.ip) return t("js.ha.studio.k_mdns_query");                      // the search of the whole network
   const k = t("js.ha.studio.k_" + (stp_SERVICE[e.kind] ? e.kind : "ping"));
   return e.kind === "nmap" ? k + " · " + t("js.ha.studio.n_" + e.proto) : e.kind === "mdns" ? k + " · " + e.proto : k;
-}
-
-// ---- the numbers on top: devices, online, networks, the last minute of exchanges
-export function stp_kpiHtml(nets, events) {
-  const now = Date.now() / 1000, minute = events.filter(function (e) { return e.ts > now - 63 && e.ts <= now - 3; });
-  const online = S.list.filter(function (d) { return d.online; }).length;
-  function pill(label, value, cls) { return '<span class="st-kpi' + (cls ? " " + cls : "") + '"><strong>' + esc(String(value)) + "</strong> " + esc(label) + "</span>"; }
-  return pill(t("js.ha.studio.devices"), S.list.length) + pill(t("js.ha.studio.st_on"), online, "st-kpi-on") + pill(t("js.ha.studio.nets"), Math.max(1, nets.length)) +
-    '<span class="st-kpi st-kpi-min">' + esc(t("js.ha.studio.minute", { n: minute.length, m: minute.filter(function (e) { return e.result === "timeout"; }).length })) + "</span>";
 }
 
 // ---- the services: every kind of event has the colour of the service it uses (the same in the dots and in the legend)
@@ -48,27 +38,37 @@ export var STP_SERVICES = ["ping", "arp", "nmap", "mdns", "upnp", "dhcp", "cam",
 export function stp_serviceOf(e) { return stp_SERVICE[e.kind] || "ping"; }
 function stp_serviceName(k) { return k === "net" ? t("js.ha.studio.internet") : stp_SERVICE_NAME[k]; }
 
-// ---- the legend: the services seen in the record, the shapes of an exchange, the groups that are on the radar, what the badge means
-export function stp_legendHtml(events, devices) {
+// ---- the legend, three separate blocks, each with its title: the services seen in the record (chips of their colour; a tap shows only that
+// service, studio.js), the three shapes of an exchange (each drawn moving, as on the radar), the groups of the devices that are here with the
+// rings of a device not online and the alert badge.
+function stp_exSvg(kind) {
+  // a dashed way from Vedetta (left) to a device (right): the question goes right, the answer comes back left, no answer stays red at the end
+  const way = '<line class="st-lg-way" x1="4" y1="7" x2="38" y2="7"/><circle class="st-lg-end" cx="40" cy="7" r="3"/>';
+  const dot = kind === "out" ? '<circle class="st-lg-move st-lg-go" cx="6" cy="7" r="4"/>'
+    : kind === "back" ? '<circle class="st-lg-move st-lg-come" cx="34" cy="7" r="3.4"/>' : '<circle class="st-lg-miss-dot" cx="36" cy="7" r="4.2"/>';
+  return '<svg class="st-lg-ex st-lg-ex-' + kind + '" viewBox="0 0 46 14" aria-hidden="true" focusable="false">' + way + dot + "</svg>";
+}
+export function stp_legendHtml(events, devices, picked) {
   const seen = {};
   (events || []).forEach(function (e) { seen[stp_serviceOf(e)] = true; });
   const svc = STP_SERVICES.filter(function (k) { return seen[k]; }).map(function (k) {
-    return '<span class="st-lg st-lg-svc"><i class="st-lg-dot st-s-' + k + '"></i>' + esc(stp_serviceName(k)) + "</span>";
+    return '<button type="button" class="st-lg st-lg-svc st-s-' + k + '" data-st-svc="' + k + '" aria-pressed="' + (picked === k) + '"><i class="st-lg-dot"></i>' + esc(stp_serviceName(k)) + "</button>";
   }).join("");
   const shapes = [["out", "lg_out"], ["back", "lg_reply"], ["miss", "lg_miss"]].map(function (x) {
-    return '<span class="st-lg"><i class="st-lg-dot st-lg-' + x[0] + '"></i>' + esc(t("js.ha.studio." + x[1])) + "</span>";
+    return '<span class="st-lg">' + stp_exSvg(x[0]) + esc(t("js.ha.studio." + x[1])) + "</span>";
   }).join("");
   const here = {};
   (devices || []).forEach(function (d) { here[d.type] = true; });
   const groups = TYPE_ORDER.filter(function (k) { return here[k]; }).map(function (k) {
     return '<span class="st-lg"><i class="st-lg-dev gc-' + k + '"></i>' + esc(typePlural(k)) + "</span>";
-  }).join("");
-  return (svc ? '<span class="st-lg-title">' + esc(t("js.ha.studio.lg_svc")) + "</span>" + svc : "") +
-    '<span class="st-lg-title">' + esc(t("js.ha.studio.lg_ex")) + "</span>" + shapes +
-    '<span class="st-lg-title">' + esc(t("js.ha.studio.devices")) + "</span>" + groups +
+  }).join("") +
     '<span class="st-lg"><i class="st-lg-dev st-lg-ring st-lg-recent"></i>' + esc(t("js.ha.studio.st_recent")) + "</span>" +
     '<span class="st-lg"><i class="st-lg-dev st-lg-ring st-lg-off"></i>' + esc(t("js.ha.studio.st_off")) + "</span>" +
     '<span class="st-lg st-lg-alert"><i class="st-lg-badge">!</i>' + esc(t("js.ha.studio.lg_alert")) + "</span>";
+  function sec(key, title, items) { return '<div class="st-lg-sec" data-sec="' + key + '"><div class="st-lg-title">' + esc(t("js.ha.studio." + title)) + '</div><div class="st-lg-items">' + items + "</div></div>"; }
+  // on a phone the legend is closed under the view (one row, «Legend»): a tap opens it (67-studio.css; on a wide screen it is always open)
+  return '<button type="button" class="st-lg-toggle rp" data-st-lg-toggle="1">' + esc(t("js.ha.studio.legend")) + '<span class="st-lg-chev" aria-hidden="true"></span></button>' +
+    '<div class="st-lg-body">' + (svc ? sec("svc", "lg_svc", svc) : "") + sec("ex", "lg_ex", shapes) + sec("dev", "devices", groups) + "</div>";
 }
 
 // ---- the panel of the Internet: what Vedetta asks out of the house, how often it answers, the last questions

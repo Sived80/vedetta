@@ -52,10 +52,4 @@
   #card-log .log-search .search { flex: 1; min-width: 0; height: 36px; padding-left: 14px; }
   #card-log .log-search .search input { font-size: 15px; }
   .log-search #log-level-btn { flex: none; width: 48px; }
-  /* The Engine room in place of the Log (05/12): its three tabs above the search; Live is this card, Radar and Flow open the window */
-  #card-log .er-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 10px; }
-  #card-log .log-row.work .log-time, .st-log .log-row.work .log-time { white-space: nowrap; }
-  .st-levels { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
-  /* the chosen tab or level of the Engine room, on the card and in its window */
-  :is(.er-tabs, .st-tabs, .st-levels, .st-shapes) .pill[aria-pressed="true"] { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
 }

@@ -143,9 +143,8 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   // the names of the new kinds in Live
   dlg.querySelector('[data-st-tab="live"]').click();
   await wait(200);
-  dlg.querySelector('[data-st-level="detail"]').click();          // Live is the log: the work of Vedetta is at its Detailed level
   await wait(300);
-  const live = dlg.querySelector(".st-log").textContent;
+  const live = dlg.querySelector(".st-evs").textContent;
   check(live.includes(IT ? "Controllo periodico" : "Periodic check"), "Live: the periodic check has its name");
   check(live.includes(IT ? "Ricerca mDNS" : "mDNS search"), "Live: the mDNS search has its name");
   check(live.includes(IT ? "Domanda DNS" : "DNS question"), "Live: the DNS question has its name");

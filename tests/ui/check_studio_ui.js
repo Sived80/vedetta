@@ -2,7 +2,7 @@
 // The Studio (alpha, setting "studio"): off by default, a switch in General → Organise turns it on and the ⋮ menu gets its entry; the window
 // has the X first in its head and three tabs. It only READS (every call it makes is a GET) and it draws only real events, as dots of the
 // colour of their service on devices of the colour of their group; the measured times are in the pop-ups and in Live, never on the radar.
-// A ping without answer stays red; the Internet has its pop-up; the Live tab is the log, and at its Detailed level it lists the same events; the Flow tab is built from the points
+// A ping without answer stays red; the Internet has its pop-up; the Live tab lists the same events; the Flow tab is built from the points
 // Vedetta counted for each device.
 // Needs jsdom (see check_evidence_ui.js).   from the vedetta/ folder:  node ../tests/ui/check_studio_ui.js [it|en|ru]
 const fs = require("fs");
@@ -121,7 +121,7 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   const groupsHere = Array.from(new Set(DEVS.map((d) => d.type)));
   check(Array.from(nodes).every((n) => { const d = DEVS.find((x) => x.id === n.dataset.stDev); return d && n.classList.contains("gc-" + d.type); }), "every device has the colour of its group");
   const legend = dlg.querySelector(".st-legend");
-  check(!!legend && legend.querySelectorAll(".st-lg-dot:not(.st-lg-svc .st-lg-dot)").length === 3, "the legend has the three shapes of an exchange: asks, comes back, no answer");
+  check(!!legend && legend.querySelectorAll("svg.st-lg-ex").length === 3, "the legend has the three shapes of an exchange: asks, comes back, no answer");
   check(legend.querySelectorAll(".st-lg-dev").length >= 1 && legend.querySelectorAll(".st-lg-dev").length <= groupsHere.length + 2, "the legend has the groups that are here");
   check(!!legend.querySelector(".st-lg-alert"), "the legend says what the alert badge means");
   const alerts = DEVS.filter((d) => d.watch && !d.online).length;
@@ -137,12 +137,13 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   check(dlg.hasAttribute("open"), "a click outside the content does not close the window (a window, not a pop-up)");
   const svg = dlg.querySelector("svg.st-radar"), vb0 = svg.getAttribute("viewBox");
   check(+vb0.split(" ")[2] < 1000, "a few devices: a small radar (" + vb0 + ")");
-  dlg.querySelector('[data-st-zoom="in"]').click();
+  svg.focus();
+  svg.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "+", bubbles: true }));
   await wait(30);
-  check(svg.getAttribute("viewBox") !== vb0, "the zoom buttons change the view: " + vb0 + " -> " + svg.getAttribute("viewBox"));
+  check(svg.getAttribute("viewBox") !== vb0, "the key + still zooms in (no button for it): " + vb0 + " -> " + svg.getAttribute("viewBox"));
   dlg.querySelector('[data-st-zoom="fit"]').click();
   await wait(30);
-  check(svg.getAttribute("viewBox") === vb0, "fit brings the whole radar back");
+  check(svg.getAttribute("viewBox") === vb0, "Centre brings the whole radar back");
   await wait(250);
   check(!dlg.querySelector("[data-st-shape]") && dlg.querySelectorAll(".st-ring").length > 0, "rings only: no choice of another shape");
   check(!!dlg.querySelector(".st-router") && !!dlg.querySelector(".st-vedetta"), "the router is in the middle and Vedetta talks to it");
@@ -170,12 +171,9 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   check(!dlg.querySelector("#st-spokes").hasAttribute("hidden"), "another tap shows them again");
   dlg.querySelector('[data-st-tab="live"]').click();
   await wait(300);
-  check(!dlg.querySelector(".st-row"), "Live is the log: at the Normal level, no live work of Vedetta");
-  dlg.querySelector('[data-st-level="detail"]').click();
-  await wait(300);
-  const rows = Array.from(dlg.querySelectorAll(".st-row"));
-  check(rows.length === 3 && rows[0].classList.contains("st-r-timeout") && rows.some((r) => r.textContent.includes("3.2 ms")),
-    "Live at the Detailed level: the three events of the work, newest first, with their times");
+  const rows = Array.from(dlg.querySelectorAll(".st-ev"));
+  check(rows.length === 3 && rows.some((r) => r.classList.contains("st-r-timeout")) && rows.some((r) => r.textContent.includes("3.2 ms")),
+    "Live: the three exchanges, with their times");
   dlg.querySelector('[data-st-tab="flow"]').click();
   await wait(500);
   check(dlg.querySelectorAll(".st-flow .st-link").length >= 3, "Flow: links from the points Vedetta counted");

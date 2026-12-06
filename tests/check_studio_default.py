@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-"""The Engine room (setting "studio") is on by default and records from the start of Vedetta; on a computer below the minimum Home Assistant
+"""The Flows (setting "studio") are on by default and record from the start of Vedetta; on a computer below the minimum Home Assistant
 recommends (2 GB of memory, 2 processors) it starts off. A choice the person saved is kept either way. The memory and the processors are
 made up here (hardware.py reads /proc/meminfo and the processor count)."""
 import json

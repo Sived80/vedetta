@@ -6,7 +6,7 @@
 "group_order" = the order of the groups on the page, the same on every device ([] = the default order, device_groups.TYPE_ORDER; 1.0.4);
 "ha_help_hidden" = Docker: the person ticked «Do not show again» in the window that explains how to connect Home Assistant (1.1);
 "tile_mac" = every card shows the MAC of its device under the address (the switch in the menu, off by default; 1.1.1).
-"studio" = the Engine room (beta): the page that shows live what Vedetta asks and hears, and the record of those events (studio_events.py); on by default,
+"studio" = the Flows (beta): the page that shows live what Vedetta asks and hears, and the record of those events (studio_events.py); on by default,
 off by default on a computer under the minimum of Home Assistant (hardware.poor); a choice the person saved is kept.
 Unknown keys are ignored: the file contains only the known ones."""
 from ..atomic import write_atomic
@@ -187,7 +187,7 @@ def load() -> dict:
     result = dict(DEFAULTS)
     data = _read_file()
     if not (isinstance(data, dict) and "studio" in data) and hardware.poor():
-        result["studio"] = False            # the Engine room starts off on a poor computer; a saved choice wins
+        result["studio"] = False            # the Flows start off on a poor computer; a saved choice wins
     if isinstance(data, dict):
         for key in DEFAULTS:
             if key in data and valid_value(key, data[key]):

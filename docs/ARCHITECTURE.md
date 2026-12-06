@@ -73,7 +73,7 @@ The functions that were restructured have a reference test that was generated fr
 | `external.py` | The functions that reach the internet, and the add-on options that switch them off (config.yaml: internet_*; run.sh turns them into VEDETTA_INTERNET_*). |
 | `formatters.py` | Small text and number formatting shared by the whole app: the length limit of a device name, which web page titles are worth showing (and which are noise), uptime rounded for display, and the quality labels of a Wi-Fi signal and of a LAN link speed. |
 | `frontend_serving.py` | Serving of the front-end of the /ha page: ha.css and the script from their parts, the modules one by one, and the static folder. |
-| `hardware.py` | How big the computer is, for the defaults that cost something (the Engine room records every question Vedetta asks). |
+| `hardware.py` | How big the computer is, for the defaults that cost something (the Flows record every question Vedetta asks). |
 | `i18n.py` | Internationalization: one folder per language in app/locales/<code>/ with one or more flat JSON files key -> text (server.json for the templates and Python, js.json for the browser). |
 | `identity_changes.py` | Which changes of a card's identity are worth remembering (storage/history_identity.py). |
 | `identity_upkeep.py` | Upkeep of the identity of the cards: what to do when the same device shows up with another address or another card. |
@@ -350,8 +350,8 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/ignored.js` | 348 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/inventory.js` | 60 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/learning.js` | 30 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/live.js` | 281 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/log.js` | 235 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/live.js` | 283 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/log.js` | 168 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-attrs.js` | 249 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-edit.js` | 558 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-evidence.js` | 148 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -366,13 +366,14 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/new-devices.js` | 402 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/settings.js` | 144 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/settings.js` | 146 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/studio-card.js` | 91 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-layout.js` | 120 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-panel.js` | 149 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/studio.js` | 586 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/studio.js` | 777 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/tile.js` | 375 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/update.js` | 44 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/10-base.css` | 175 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/10-base.css` | 177 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/11-components.css` | 191 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/12-motion.css` | 207 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/20-export.css` | 96 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -387,8 +388,9 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `css/63-netpanel.css` | 191 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/65-update.css` | 18 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/66-alerts.css` | 123 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/67-studio.css` | 220 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/70-log.css` | 61 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/67-studio.css` | 295 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/68-studio-card.css` | 47 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/70-log.css` | 55 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/80-more-info.css` | 296 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/82-more-month.css` | 20 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 

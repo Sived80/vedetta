@@ -1,28 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-// The Studio (alpha, setting "studio"): a read-only window that shows what Vedetta really does on the network.
-//   Flow  — where each device's group comes from: source → clue → group → device, the widths are the points Vedetta counted (debug API);
+// The Flows (beta, setting "studio"; the card on the home page is studio-card.js): a read-only window that shows what Vedetta really does on
+// the network, always live.
 //   Radar — the router in the centre with Vedetta next to it, one hub per network, the infrastructure on the inner ring, the devices
 //           outside, coloured by their group as in the ring of the home page; the size follows the number of devices, then rows (studio-layout.js).
 //           Every dot is a real event of studio_events.py, coloured by its service: it travels along the dashed lines, leaves at the time
 //           Vedetta asked and comes back at the time of the answer, or stays red without one; the measured time is in the pop-up and in Live;
-//   Live  — the same events as a list.
-// A window like the others (X first, title): it stays open until its X or Esc. A tap on a device selects it inside the Studio (its panel on
-// the side, its lines in front); it never opens the card. Nothing is invented: no event, no line. The window only reads (GET): a test
-// checks that this module never writes.
+//   Flow  — where each device's group comes from: source → clue → group → device, the widths are the points Vedetta counted (debug API);
+//           drawn like the radar (the colours of the services and of the groups, moving lines); a tap on any node shows its way in and out;
+//   Live  — the same events as a list, newest first, in the colour of their service.
+// A clean window like the others (X first, title, the live light, the three tabs that never move, Lines and Fit on the radar): it stays open
+// until its X or Esc. A tap on a device selects it inside the window (its pop-up, its lines in front); it never opens the card. Nothing is
+// invented: no event, no line. The window only reads (GET): a test checks that this module never writes.
 import { $, api, esc, icon, t, typeIcon, typePlural } from "./core.js";
 import { S, raiseSnacks, snacksEl } from "./core-ui.js";
-import { fetchLog, logLevelPills, logListHtml, setLogLevel } from "./log.js";
 import { stl_foldDevices, stl_radarLayout, stl_route, stl_size, stl_zoomView } from "./studio-layout.js";
-import { stp_deviceHtml, stp_internetHtml, stp_isProblem, stp_kpiHtml, stp_legendHtml, stp_loadClues, stp_networkHtml, stp_placeTip, stp_serviceOf, stp_statusOf, stp_tipHtml } from "./studio-panel.js";
+import { stp_deviceHtml, stp_eventLabel, stp_internetHtml, stp_isProblem, stp_legendHtml, stp_loadClues, stp_networkHtml, stp_placeTip, stp_resultText, stp_serviceOf, stp_statusOf, stp_tipHtml } from "./studio-panel.js";
 
 var st_dlg = $("studiodlg");
 var st_POLL_MS = 1000, st_LAG_S = 2, st_SHOW_S = 2.5, st_FLY_S = 0.9, st_CAP = 8, st_ZOOM_MAX = 6;   // the live view runs st_LAG_S behind the clock, so every event is drawn at its real pace
+var st_TABS = ["radar", "flow", "live"], st_LIVE_MAX = 150;
 // Fixed places: the router of the house in the middle, Vedetta next to it (it talks to the router and, through it, to the other networks
 // and to the Internet), the Internet at the edge.
 var st_ROUTER = { x: 500, y: 500 }, st_VED = { x: 500, y: 570 }, st_NET = { x: 930, y: 70 }, st_LINES_KEY = "vedetta-studio-lines";
 var st_BASE = { x: 0, y: 0, w: 1000, h: 1000 };
-var st = { tab: "radar", lines: st_linesPref(), events: [], live: [], skew: 0, last: 0, on: false, timer: null, frame: null, nets: [], main: null, flow: null, replay: null, replayStart: 0,
-  sel: null, hub: null, inet: false, open: {}, view: null, base: st_BASE, layout: null, model: null, devHub: {}, folded: {}, drag: null, pinch: null, pointers: {} };
+var st = { tab: "radar", lines: st_linesPref(), events: [], live: [], skew: 0, last: 0, on: false, ok: null, timer: null, frame: null, nets: [], main: null, flow: null,
+  flowSel: null, svc: null, legendOpen: false, liveSeen: null, hot: "", sel: null, hub: null, inet: false, open: {}, view: null, base: st_BASE, layout: null, model: null, devHub: {}, folded: {},
+  drag: null, pinch: null, pointers: {} };
 
 function st_linesPref() { try { return localStorage.getItem(st_LINES_KEY) !== "0"; } catch (err) { return true; } }
 function st_saveLines() { try { localStorage.setItem(st_LINES_KEY, st.lines ? "1" : "0"); } catch (err) { /* only this browser forgets it */ } }
@@ -31,13 +34,17 @@ function st_saveLines() { try { localStorage.setItem(st_LINES_KEY, st.lines ? "1
 function st_pollEvents() {
   return api("/api/studio/events?after=" + st.last).then(function (d) {
     st.on = !!d.on;
+    st.ok = true;
     if (typeof d.now === "number") st.skew = d.now - Date.now() / 1000;      // the clock of the record: a phone a few seconds off still sees every dot
-    (d.events || []).forEach(function (e) { st.events.push(e); st.last = Math.max(st.last, e.id); });
+    const fresh = d.events || [];
+    fresh.forEach(function (e) { st.events.push(e); st.last = Math.max(st.last, e.id); });
     if (st.events.length > 12000) st.events = st.events.slice(-10000);
     st_pickLive();
     if (st.tab === "live") st_renderLive();
-    st_renderKpi();
-  }).catch(function () { /* the next poll tries again */ });
+    if (st.tab === "flow") st_flowPulse(fresh);
+    st_renderLegend();
+    st_paintLive();
+  }).catch(function () { st.ok = false; st_paintLive(); /* the next poll tries again */ });
 }
 function st_loadNets() {
   return api("/api/networks").then(function (d) {
@@ -67,40 +74,82 @@ function st_netOf(d) {
 }
 
 // ---- window
+// The head: X, title, the live light of Vedetta; then the tabs Radar · Flow · Live, always the same buttons in the same place, and the tools of
+// the radar (Lines, Fit) after them: on the other views the tools stay where they are, only invisible, so nothing moves.
 function st_header() {
-  const tabs = ["flow", "radar", "live"].map(function (k) {
+  const tabs = st_TABS.map(function (k) {
     return '<button type="button" class="pill md rp st-tab" data-st-tab="' + k + '" aria-pressed="' + (st.tab === k) + '">' + esc(t("js.ha.studio.tab_" + k)) + "</button>";
   }).join("");
   const lines = '<button type="button" class="pill md rp" data-st-lines="1" aria-pressed="' + st.lines + '">' + esc(t("js.ha.studio.lines")) + "</button>";
-  function zb(k, ic) { return '<button type="button" class="icon-btn rp st-zb" data-st-zoom="' + k + '" aria-label="' + esc(t("js.ha.studio.zoom_" + k)) + '" title="' + esc(t("js.ha.studio.zoom_" + k)) + '">' + icon(ic) + "</button>"; }
+  const fit = '<button type="button" class="icon-btn rp st-zb" data-st-zoom="fit" aria-label="' + esc(t("js.ha.studio.zoom_fit")) + '" title="' + esc(t("js.ha.studio.zoom_fit")) + '">' +
+    icon("fit-to-screen-outline") + "</button>";
   return '<div class="mi-header"><button type="button" class="icon-btn touch rp" data-st-close="1" aria-label="' + esc(t("js.ha.more.close")) + '">' + icon("close") +
-    '</button><div class="mi-titles"><h2 class="mi-title" id="studiodlg-title">' + esc(t("js.ha.studio.title")) + '</h2><div class="mi-sub">' +
-    esc(t("js.ha.studio.sub")) + '</div></div></div><div class="st-kpis" id="st-kpis"></div><div class="st-bar">' +
-    '<div class="st-tabs">' + tabs + '</div><div class="st-tools"' + (st.tab === "radar" ? "" : " hidden") + '><div class="st-shapes">' + lines + "</div>" +
-    zb("out", "minus") + zb("in", "plus") + zb("fit", "fit-to-screen-outline") + "</div></div>";
+    '</button><div class="mi-titles"><h2 class="mi-title" id="studiodlg-title">' + esc(t("js.ha.studio.title")) + "</h2></div>" +
+    '<span class="live st-live" id="st-live" role="status"><span class="live-dot"></span></span></div>' +
+    '<div class="st-bar"><div class="st-tabs" role="group">' + tabs + '</div><div class="st-tools" id="st-tools">' + lines + fit + "</div></div>";
 }
-// The layout: on a wide screen the view takes the whole height, the controls on the left (title, numbers, tabs, zoom, time) and the legend on
-// the right; on a narrow one the width is the limit, so everything goes in one column, the controls above the view and the legend under it
-// (67-studio.css: the two sides become "display: contents" and each part takes its place in the column).
+// The layout: on a wide screen the view takes the whole height, the controls on the left (title, tabs, tools) and the legend on the right; on
+// a narrow one the width is the limit, so everything goes in one column, the controls above the view and the legend under it (67-studio.css:
+// the two sides become "display: contents" and each part takes its place in the column).
 function st_render() {
-  st_dlg.innerHTML = '<div class="mi st"><div class="st-left">' + st_header() +
-    '<div class="st-foot"><input type="range" class="st-slider" id="st-slider" min="0" max="1000" value="1000" aria-label="' + esc(t("js.ha.studio.replay")) + '">' +
-    '<button type="button" class="btn text rp" data-st-live="1">' + esc(t("js.ha.studio.tab_live")) + '</button><span class="st-clock" id="st-clock"></span></div></div>' +
+  st_dlg.innerHTML = '<div class="mi st"><div class="st-left">' + st_header() + "</div>" +
     '<div class="st-main"><div class="mi-body st-body" id="st-body"></div><div class="st-pop" id="st-pop" role="dialog" aria-modal="false" hidden></div></div>' +
     '<div class="st-right"><div class="st-legend" id="st-legend"></div></div>' +
     '<div class="st-tip" id="st-tip" role="tooltip" hidden></div></div>';
+  st.legendKey = "";
+  st_markTabs();
   st_renderTab();
-  st_renderKpi();
+  st_renderLegend();
+  st_paintLive();
 }
-function st_renderKpi() {
-  const k = $("st-kpis"), lg = $("st-legend");
-  if (k) k.innerHTML = stp_kpiHtml(st.nets, st.events);
-  if (lg) { const html = stp_legendHtml(st.events, S.list.filter(function (d) { return d.ip; })); if (lg._html !== html) { lg._html = html; lg.innerHTML = html; } }
+// The light: green and pulsing while Vedetta answers and records, red when the window cannot reach it (the same light as the home page).
+function st_paintLive() {
+  const el = $("st-live");
+  if (!el) return;
+  const ok = st.ok === true && S.link !== false, bad = st.ok === false || S.link === false;
+  el.classList.toggle("ok", ok && st.on);
+  el.classList.toggle("bad", bad);
+  const label = bad ? t("js.ha.live.offline") : ok ? t("js.ha.live") : t("js.ha.live.connecting");
+  if (el.title !== label) { el.title = label; el.setAttribute("aria-label", label); }
+}
+function st_markTabs() {
+  st_dlg.querySelectorAll("[data-st-tab]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.stTab === st.tab)); });
+  const tools = $("st-tools");
+  if (tools) {
+    const off = st.tab !== "radar";
+    tools.classList.toggle("st-off", off);
+    if (off) tools.setAttribute("inert", ""); else tools.removeAttribute("inert");
+    tools.setAttribute("aria-hidden", String(off));
+  }
+}
+function st_setTab(k) {
+  if (st_TABS.indexOf(k) < 0 || k === st.tab) return;
+  st.tab = k;
+  st.flowSel = null;
+  st_select(null, null);
+  st_markTabs();
+  st_renderTab();
+}
+// The legend, three blocks: the services seen (a tap shows only that service; the one passing now lights up), the shapes of an exchange, the
+// groups of the devices that are here. Rebuilt only when what it lists changes.
+function st_renderLegend() {
+  const lg = $("st-legend");
+  if (!lg) return;
+  const html = stp_legendHtml(st.events, S.list.filter(function (d) { return d.ip; }), st.svc);
+  if (lg._html !== html) { lg._html = html; lg.innerHTML = html; st.hot = ""; st_markLegend(); }
+}
+function st_markLegend() {
+  const lg = $("st-legend"), b = lg && lg.querySelector("[data-st-lg-toggle]");
+  if (!lg) return;
+  lg.classList.toggle("st-lg-open", !!st.legendOpen);
+  if (b) b.setAttribute("aria-expanded", String(!!st.legendOpen));
 }
 function st_renderTab() {
   const body = $("st-body");
   if (!body) return;
   body.classList.toggle("st-fill", st.tab === "radar");          // the radar fits the height of the window, the lists scroll
+  body.classList.remove("st-has-sel");
+  body._html = "";
   if (st.tab === "flow") st_renderFlow(body);
   else if (st.tab === "radar") st_renderRadar(body);
   else st_renderLive();
@@ -180,43 +229,162 @@ function st_loadFlow() {
   }
   return Promise.all([next(), next(), next(), next()]).then(function () { return out; });
 }
+// The colour of a clue: the service it came through, the same colour as its dots on the radar (none for what Vedetta read in a name or a table).
+function st_clueSvc(family) {
+  const f = String(family || "");
+  if (/^(svc:|cast|androidtv)/.test(f)) return "mdns";
+  if (/^upnp:/.test(f)) return "upnp";
+  if (/^(port|nmap)/.test(f)) return "nmap";
+  if (/^api:/.test(f)) return "web";
+  if (/^(onvif|rtsp)$/.test(f)) return "cam";
+  if (/^(ha|ha_entities)$/.test(f)) return "ha";
+  return "none";
+}
+var st_SOURCE_ICON = { device: "devices", scan: "radar", ha: "home-assistant", net: "lan" };
+// The graph of the Flow: one node per source, clue, group and device, one line per pair, as wide as the points; the drawing follows the width
+// of the window in pixels (on a phone the column of the sources goes: the colour of a clue already says where it came from). Every node can be
+// tapped: its way in and out stays lit, the rest fades (st_markFlow).
+function st_flowGraph(width) {
+  const first = width < 600 ? 1 : 0, cols = [{}, {}, {}, {}], chains = [];
+  function node(c, k, make) { if (!cols[c][k]) cols[c][k] = make(); return cols[c][k]; }
+  st.flow.forEach(function (r) {
+    const src = st_sourceOf(r.e.family), svc = st_clueSvc(r.e.family), name = r.d.name || r.d.ip;
+    const n = [
+      node(0, src, function () { return { label: t("js.ha.studio.src_" + src), icon: st_SOURCE_ICON[src], pts: 0 }; }),
+      node(1, st_clueOf(r.e.family) + "\u0001" + svc, function () { return { label: st_clueOf(r.e.family), svc: svc, pts: 0 }; }),
+      node(2, r.d.type, function () { return { label: typePlural(r.d.type), type: r.d.type, pts: 0 }; }),
+      node(3, r.d.id, function () { return { label: name, type: r.d.type, dev: r.d, pts: 0 }; }),
+    ];
+    n.forEach(function (x) { x.pts += r.e.pts; });
+    chains.push({ nodes: n.slice(first), pts: r.e.pts, svc: svc, type: r.d.type });
+  });
+  const used = cols.slice(first), ncol = used.length, pad = 8, narrow = width < 600;
+  // the widths of the columns: the names of the devices get the most room
+  const frac = narrow ? [0.32, 0.3, 0.38] : [0.2, 0.22, 0.2, 0.38], xs = [], ws = [];
+  let at = pad;
+  frac.forEach(function (f) { xs.push(at); ws.push((width - 2 * pad) * f); at += (width - 2 * pad) * f; });
+  const gap = narrow ? 12 : 28, rowH = 30, top = 40;
+  const lists = used.map(function (col) { return Object.keys(col).map(function (k) { return col[k]; }).sort(function (a, b) { return b.pts - a.pts; }); });
+  // the devices in the order of their groups (the heaviest group first), one row each; every other node at the height of what it leads to
+  // (the mean of its lines, by points), pushed down only as far as needed to keep a row between two nodes: a group stands next to its
+  // devices, a clue next to its groups, so the lines stay short and cross little.
+  const gw = {};
+  chains.forEach(function (ch) { gw[ch.type] = (gw[ch.type] || 0) + ch.pts; });
+  lists[ncol - 1].sort(function (a, b) { return (gw[b.type] - gw[a.type]) || (b.pts - a.pts); });
+  lists.forEach(function (list, c) { list.forEach(function (x, i) { x.c = c; x.id = "n" + c + "_" + i; x.x = xs[c]; x.w = c === ncol - 1 ? ws[c] - 4 : ws[c] - gap; }); });
+  lists[ncol - 1].forEach(function (x, i) { x.y = top + i * rowH + rowH / 2; });
+  for (let c = ncol - 2; c >= 0; c--) {
+    const sum = {}, wt = {};
+    chains.forEach(function (ch) { const a = ch.nodes[c], b = ch.nodes[c + 1]; sum[a.id] = (sum[a.id] || 0) + b.y * ch.pts; wt[a.id] = (wt[a.id] || 0) + ch.pts; });
+    lists[c].forEach(function (x) { x.want = wt[x.id] ? sum[x.id] / wt[x.id] : top; });
+    lists[c].sort(function (a, b) { return a.want - b.want; });
+    let prev = -Infinity;
+    lists[c].forEach(function (x) { x.y = Math.max(x.want, prev + rowH, top + rowH / 2); prev = x.y; });
+  }
+  const bottom = Math.max.apply(null, lists.map(function (l) { return l.length ? l[l.length - 1].y : 0; }));
+  const links = {};
+  chains.forEach(function (ch) {
+    for (let c = 0; c < ch.nodes.length - 1; c++) {
+      const a = ch.nodes[c], b = ch.nodes[c + 1], id = a.id + "-" + b.id;
+      if (!links[id]) links[id] = { id: id, a: a, b: b, pts: 0, cls: b.c === ncol - 1 ? "gc-" + b.type : "st-s-" + ch.svc };
+      links[id].pts += ch.pts;
+    }
+    ch.links = [];
+    for (let c = 0; c < ch.nodes.length - 1; c++) ch.links.push(ch.nodes[c].id + "-" + ch.nodes[c + 1].id);
+  });
+  return { narrow: narrow, lists: lists, links: Object.keys(links).map(function (k) { return links[k]; }), chains: chains, ncol: ncol, first: first, W: width, H: bottom + rowH / 2 + 12, xs: xs };
+}
+function st_clip(s, room) { const n = Math.max(4, Math.floor(room / 6.6)); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+// a node: a pill of the colour of its service or group with a dot (on a phone without the dot: its colour is the pill), a device as on the radar
+function st_flowNode(x, last, narrow) {
+  const y = x.y.toFixed(1), attrs = ' data-st-node="' + x.id + '" data-col="' + x.c + '" tabindex="0" role="button" aria-pressed="false" aria-label="' + esc(x.label + " · " + x.pts) + '"';
+  if (last) {             // a device: the dot of its group with its icon, as on the radar, and its name
+    const s = stp_statusOf(x.dev);
+    return '<g class="st-fn st-fdev st-' + s + " gc-" + esc(x.type) + '"' + attrs + ' data-ip="' + esc(x.dev.ip || "") + '"><title>' + esc(x.label + " · " + (x.dev.ip || "")) + "</title>" +
+      '<circle cx="' + (x.x + 11).toFixed(1) + '" cy="' + y + '" r="10"/>' + st_glyph(st_iconPath(x.type), x.x + 11, x.y, 13) +
+      '<text x="' + (x.x + 27).toFixed(1) + '" y="' + y + '">' + esc(st_clip(x.label, x.w - 30)) + "</text></g>";
+  }
+  const cls = x.svc ? " st-fclue st-s-" + x.svc : x.type ? " st-fgroup gc-" + esc(x.type) : " st-fsrc";
+  const mark = narrow ? "" : x.icon ? st_glyph(st_paths()[x.icon] || "", x.x + 13, x.y, 14) : '<circle class="st-fdot" cx="' + (x.x + 12).toFixed(1) + '" cy="' + y + '" r="4.5"/>';
+  const tx = narrow ? 9 : 24;
+  return '<g class="st-fn' + cls + '"' + attrs + "><title>" + esc(x.label + " · " + x.pts) + "</title>" +
+    '<rect x="' + x.x.toFixed(1) + '" y="' + (x.y - 11).toFixed(1) + '" width="' + x.w.toFixed(1) + '" height="22" rx="11"/>' + mark +
+    '<text x="' + (x.x + tx).toFixed(1) + '" y="' + y + '">' + esc(st_clip(x.label, x.w - tx - 6)) + "</text></g>";
+}
 function st_renderFlow(body) {
   if (!st.flow) {
     body.innerHTML = '<p class="st-wait">' + esc(t("js.ha.studio.loading")) + "</p>";
     st_loadFlow().then(function (rows) { st.flow = rows; if (st.tab === "flow") st_renderFlow($("st-body")); });
     return;
   }
-  const cols = [{}, {}, {}, {}], links = {}, idOf = {};
-  st.flow.forEach(function (r) {
-    const keys = [t("js.ha.studio.src_" + st_sourceOf(r.e.family)), st_clueOf(r.e.family), typePlural(r.d.type), r.d.name || r.d.ip];
-    idOf[keys[3]] = r.d.id;
-    keys.forEach(function (k, c) { cols[c][k] = (cols[c][k] || 0) + r.e.pts; });
-    for (let c = 0; c < 3; c++) { const lk = c + "|" + keys[c] + "|" + keys[c + 1]; links[lk] = (links[lk] || 0) + r.e.pts; }
+  if (!st.flow.length) { body.innerHTML = '<p class="st-wait">' + esc(t("js.ha.studio.flow_none")) + "</p>"; return; }
+  const G = st_flowGraph(Math.max(320, (body.clientWidth || 1000) - 24));
+  st.graph = G;
+  const max = Math.max.apply(null, G.links.map(function (l) { return l.pts; }).concat([1])), moving = G.links.length <= 400;
+  let lines = "", flowing = "";
+  G.links.forEach(function (l) {
+    const x1 = l.a.x + l.a.w, y1 = l.a.y, x2 = l.b.x, y2 = l.b.y, mx = (x1 + x2) / 2;
+    const d = "M" + x1.toFixed(1) + "," + y1.toFixed(1) + " C" + mx.toFixed(1) + "," + y1.toFixed(1) + " " + mx.toFixed(1) + "," + y2.toFixed(1) + " " + x2.toFixed(1) + "," + y2.toFixed(1);
+    lines += '<path class="st-link ' + l.cls + '" data-st-link="' + l.id + '" d="' + d + '" stroke-width="' + (1.5 + 8 * l.pts / max).toFixed(1) + '"><title>' +
+      esc(l.a.label + " → " + l.b.label + ": " + l.pts) + "</title></path>";
+    if (moving) flowing += '<path class="st-flowing ' + l.cls + '" data-st-link="' + l.id + '" d="' + d + '"/>';
   });
-  const W = 1000, rowH = 22, x = [20, 290, 560, 800], pos = [{}, {}, {}, {}];
-  let H = 60;
-  cols.forEach(function (col, c) {
-    let y = 30;
-    Object.keys(col).sort(function (a, b) { return col[b] - col[a]; }).forEach(function (k) { pos[c][k] = y; y += rowH; });
-    H = Math.max(H, y + 10);
+  const heads = ["col_src", "col_clue", "col_group", "col_dev"].slice(G.first).map(function (k, c) {
+    return '<text class="st-fhead" x="' + G.xs[c].toFixed(1) + '" y="16">' + esc(t("js.ha.studio." + k)) + "</text>";
+  }).join("");
+  let nodes = "";
+  G.lists.forEach(function (list, c) { list.forEach(function (x) { nodes += st_flowNode(x, c === G.ncol - 1, G.narrow); }); });
+  body.innerHTML = '<svg class="st-flow" viewBox="0 0 ' + G.W.toFixed(0) + " " + G.H.toFixed(0) + '" width="' + G.W.toFixed(0) + '" role="group" aria-label="' + esc(t("js.ha.studio.tab_flow")) + '">' +
+    heads + '<g class="st-flines">' + lines + '</g><g class="st-fmove">' + flowing + '</g><g id="st-fpulse"></g>' + nodes + "</svg>";
+  st_markFlow();
+}
+// A tap on a node: every chain (one clue of one device) through it stays lit, with the nodes before and after it; a second tap, or a tap
+// anywhere else, brings back the whole flow. A device also opens its pop-up, as on the radar.
+function st_markFlow() {
+  const body = $("st-body"), G = st.graph;
+  if (!body || !G || st.tab !== "flow") return;
+  const nodes = {}, links = {};
+  if (st.flowSel) G.chains.forEach(function (ch) {
+    if (!ch.nodes.some(function (n) { return n.id === st.flowSel; })) return;
+    ch.nodes.forEach(function (n) { nodes[n.id] = true; });
+    ch.links.forEach(function (l) { links[l] = true; });
   });
-  let svg = '<svg class="st-flow" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t("js.ha.studio.tab_flow")) + '">';
-  const max = Math.max.apply(null, Object.keys(links).map(function (k) { return links[k]; }).concat([1]));
-  Object.keys(links).forEach(function (lk) {
-    const p = lk.split("|"), c = +p[0], y1 = pos[c][p[1]] - 4, y2 = pos[c + 1][p[2]] - 4, x1 = x[c] + 150, x2 = x[c + 1] - 6, mx = (x1 + x2) / 2;
-    const dev = c === 2 ? ' data-st-for="' + esc(idOf[p[2]] || "") + '"' : "";
-    svg += '<path class="st-link st-c' + c + '"' + dev + ' d="M' + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2 +
-      '" stroke-width="' + (1 + 7 * links[lk] / max).toFixed(1) + '"><title>' + esc(p[1] + " → " + p[2] + ": " + links[lk]) + "</title></path>";
+  body.classList.toggle("st-has-sel", !!st.flowSel);
+  body.querySelectorAll("[data-st-node]").forEach(function (n) {
+    const on = !!nodes[n.dataset.stNode];
+    n.classList.toggle("st-sel", on);
+    n.classList.toggle("st-picked", n.dataset.stNode === st.flowSel);
+    n.setAttribute("aria-pressed", String(n.dataset.stNode === st.flowSel));
   });
-  cols.forEach(function (col, c) {
-    Object.keys(col).forEach(function (k) {
-      const label = esc(k.length > 24 ? k.slice(0, 23) + "…" : k);
-      if (c === 3 && idOf[k]) svg += '<text class="st-node st-n3 st-pickable" data-st-dev="' + esc(idOf[k]) + '" tabindex="0" role="button" x="' + x[c] + '" y="' + pos[c][k] + '">' + label + "</text>";
-      else svg += '<text class="st-node st-n' + c + '" x="' + x[c] + '" y="' + pos[c][k] + '">' + label + "</text>";
-    });
+  body.querySelectorAll("[data-st-link]").forEach(function (l) { l.classList.toggle("st-sel", !!links[l.dataset.stLink]); });
+}
+function st_flowPick(id) {
+  st.flowSel = st.flowSel === id ? null : id;
+  const G = st.graph, last = G && G.lists[G.ncol - 1].find(function (x) { return x.id === st.flowSel; });
+  st.sel = last ? last.dev.id : null;
+  st.hub = null;
+  st.inet = false;
+  if (st.sel) st_showPop(); else st_hidePop();
+  st_markFlow();
+}
+// The live events on the Flow: the device that answers (or speaks) and the clue of the same service pulse once, in the colour of the service.
+function st_flowPulse(events) {
+  const body = $("st-body"), layer = $("st-fpulse"), G = st.graph;
+  if (!body || !layer || !G || !events.length) return;
+  const byIp = {}, bySvc = {};
+  G.lists[G.ncol - 1].forEach(function (x) { if (x.dev.ip) byIp[x.dev.ip] = x; });
+  G.lists[G.ncol - 3 >= 0 ? G.ncol - 3 : 0].forEach(function (x) { if (x.svc) bySvc[x.svc] = x; });
+  let html = "";
+  events.slice(-30).forEach(function (e) {
+    const svc = stp_serviceOf(e), ips = e.ips || (e.ip ? [e.ip] : []);
+    ips.forEach(function (ip) { const x = byIp[ip]; if (x) html += '<circle class="st-fping st-s-' + svc + '" cx="' + (x.x + 11).toFixed(1) + '" cy="' + x.y.toFixed(1) + '" r="10"/>'; });
+    const c = bySvc[svc];
+    if (c && ips.length) html += '<rect class="st-fping st-s-' + svc + '" x="' + c.x.toFixed(1) + '" y="' + (c.y - 11).toFixed(1) + '" width="' + c.w.toFixed(1) + '" height="22" rx="11"/>';
   });
-  body.innerHTML = '<p class="st-note">' + esc(t("js.ha.studio.flow_note")) + "</p>" + svg + "</svg>";
-  st_markSelection();
+  if (!html) return;
+  layer.insertAdjacentHTML("beforeend", html);
+  const added = Array.from(layer.children).slice(-((html.match(/st-fping/g) || []).length));
+  setTimeout(function () { added.forEach(function (n) { n.remove(); }); }, 1400);
 }
 
 // ---- radar
@@ -416,7 +584,6 @@ function st_now() { return Date.now() / 1000 + st.skew; }
 function st_gone(e) { return Math.max(e.end, e.ts + st_FLY_S) + st_FLY_S + st_SHOW_S; }      // after this the event draws nothing
 // The events a frame may still draw: picked again at every poll (once a second), not in every frame.
 function st_pickLive() {
-  if (st.replay !== null) { st.live = st.events; return; }
   const from = st_now() - st_LAG_S - 1;
   st.live = st.events.filter(function (e) { return st_gone(e) >= from; });
 }
@@ -429,47 +596,70 @@ function st_dotRadius() {
 function st_drawFrame() {
   st.frame = null;
   if (!st_dlg.open) return;
-  const clock = st.replay !== null ? st.replay + (Date.now() / 1000 - st.replayStart) : st_now() - st_LAG_S;
-  const clk = $("st-clock");
-  if (clk) clk.textContent = new Date(clock * 1000).toLocaleTimeString();
+  const clock = st_now() - st_LAG_S, hot = {};
   const g = $("st-lines");
+  st.live.forEach(function (e) { if (e.ts <= clock && clock <= st_gone(e)) hot[stp_serviceOf(e)] = true; });
   if (g && st.layout) {
     const byIp = st_byIp(), sel = st.sel && st_devById(st.sel), selIp = sel ? sel.ip : null;
     st_R = st_dotRadius();
     let html = "";
-    (st.replay !== null ? st.events : st.live).forEach(function (e) {
+    st.live.forEach(function (e) {
       if (e.ts > clock || clock > st_gone(e)) return;
+      if (st.svc && stp_serviceOf(e) !== st.svc) return;            // a service picked in the legend: only its dots
       html += st_eventDots(e, clock, byIp, selIp);
     });
     g.innerHTML = html;
   }
+  st_markHot(Object.keys(hot).sort().join());
   st.frame = requestAnimationFrame(st_drawFrame);
+}
+// The services passing now light up in the legend (a soft glow while their dots are on their way, never a flash).
+function st_markHot(key) {
+  if (key === st.hot) return;
+  st.hot = key;
+  const on = key ? key.split(",") : [];
+  st_dlg.querySelectorAll(".st-lg-svc[data-st-svc]").forEach(function (c) { c.classList.toggle("st-hot", on.indexOf(c.dataset.stSvc) >= 0); });
 }
 
 // ---- live list
-// Live is the log (decision of 05/12): the same rows as the card on the home page (log.js logListHtml), with the live work of Vedetta at the
-// Detailed level of the log. A row of a device opens its window.
+// Live: the exchanges of the record, newest first, each with the dot of its service in the shape of the radar (full: Vedetta asks; a ring: the
+// device speaks; red: no answer), what it was, with whom, the time and the measured time. A new row comes in with a soft light. A row of a
+// device selects it (its pop-up). A service picked in the legend keeps only its rows.
+function st_liveRow(e, byIp, fresh) {
+  const svc = stp_serviceOf(e), ip = e.ip || "", d = ip ? byIp[ip] : null, res = stp_resultText(e);
+  const who = d ? d.name || ip : ip || (e.ips ? t("js.ha.studio.n_addresses", { n: e.ips.length }) : "");
+  const shape = e.result === "timeout" ? "st-ev-miss" : e.dir === "in" ? "st-ev-in" : "st-ev-out";
+  return '<li class="st-ev st-s-' + svc + " st-r-" + esc(e.result || "heard") + (fresh ? " st-new" : "") + '"' + (d ? ' data-st-dev="' + esc(d.id) + '" role="button" tabindex="0"' : "") + ">" +
+    '<i class="st-ev-dot ' + shape + '"></i><span class="st-ev-t">' + esc(new Date(e.ts * 1000).toLocaleTimeString()) + "</span>" +
+    '<span class="st-ev-what"><b>' + esc(stp_eventLabel(e)) + "</b>" + (who ? '<span class="st-ev-who">' + esc(who) + "</span>" : "") + "</span>" +
+    '<span class="st-ev-res">' + esc(res) + "</span></li>";
+}
 function st_renderLive() {
   const body = $("st-body");
   if (!body || st.tab !== "live") return;
-  const html = '<div class="st-levels" role="group" aria-label="' + esc(t("js.ha.log.level")) + '">' + logLevelPills("st-level") + "</div>" +
-    '<div class="log-list st-log">' + logListHtml() + "</div>";
+  const byIp = st_byIp(), seen = st.liveSeen, now = {};
+  const list = st.events.filter(function (e) { return !st.svc || stp_serviceOf(e) === st.svc; }).slice(-st_LIVE_MAX).reverse();
+  const html = list.length ? '<ol class="st-evs">' + list.map(function (e) { now[e.id] = true; return st_liveRow(e, byIp, seen && !seen[e.id]); }).join("") + "</ol>"
+    : '<p class="st-wait">' + esc(t("js.ha.studio.off")) + "</p>";
+  st.liveSeen = now;
   if (body._html !== html) { body._html = html; body.innerHTML = html; }
   st_markSelection();
 }
 
 // ---- open, close, controls
 export function openStudio(tab) {
-  if (tab === "flow" || tab === "radar" || tab === "live") st.tab = tab;
+  st.tab = st_TABS.indexOf(tab) >= 0 ? tab : "radar";             // Radar first, unless a tile asked for another view
   st.flow = null;
+  st.flowSel = null;
+  st.liveSeen = null;
+  st.ok = null;
   st_render();
   if (!st_dlg.open) {
     if (typeof st_dlg.showModal === "function") st_dlg.showModal(); else st_dlg.setAttribute("open", "");
     if (snacksEl.children.length) raiseSnacks();
   }
-  st_loadNets().then(function () { if (st.tab === "radar") st_renderRadar($("st-body")); st_renderKpi(); });
+  st_loadNets().then(function () { if (st.tab === "radar") st_renderRadar($("st-body")); });
   st_pollEvents();
-  if (st.tab === "live") fetchLog().then(st_renderLive);
   clearInterval(st.timer);
   st.timer = setInterval(function () { if (st_dlg.open) st_pollEvents(); else clearInterval(st.timer); }, st_POLL_MS);
   if (!st.frame) st.frame = requestAnimationFrame(st_drawFrame);
@@ -485,7 +675,7 @@ st_dlg.addEventListener("keydown", function (e) {
   if (e.key === "Escape") { e.preventDefault(); if ($("st-pop") && !$("st-pop").hidden) st_select(null, null); else st_closeStudio(); return; }      // the inner window first
   const el = e.target && e.target.closest ? e.target : null;
   if (!el) return;
-  const pick = el.closest("[data-st-dev], [data-st-hub], [data-st-more], [data-st-inet]");
+  const pick = el.closest("[data-st-dev], [data-st-hub], [data-st-more], [data-st-inet], [data-st-node], [data-st-svc]");
   if ((e.key === "Enter" || e.key === " ") && pick) { e.preventDefault(); pick.dispatchEvent(new MouseEvent("click", { bubbles: true })); return; }
   if (st.tab === "radar" && el.closest("svg.st-radar")) {
     if (e.key === "+" || e.key === "=") { e.preventDefault(); st_zoom(1.6); }
@@ -496,9 +686,9 @@ st_dlg.addEventListener("keydown", function (e) {
 st_dlg.addEventListener("click", function (e) {
   if (st.drag && st.drag.moved) { st.drag = null; return; }            // the end of a pan is not a tap
   if (e.target.closest("[data-st-close]")) return st_closeStudio();
-  if (e.target.closest("[data-st-pop-close]")) return st_select(null, null);
+  if (e.target.closest("[data-st-pop-close]")) { if (st.flowSel) { st.flowSel = null; st_markFlow(); } return st_select(null, null); }
   const tab = e.target.closest("[data-st-tab]");
-  if (tab) { st.tab = tab.dataset.stTab; st_render(); if (st.tab === "live") fetchLog().then(st_renderLive); return; }
+  if (tab) { st_setTab(tab.dataset.stTab); return; }
   if (e.target.closest("[data-st-lines]")) {
     st.lines = !st.lines;
     st_saveLines();
@@ -508,8 +698,17 @@ st_dlg.addEventListener("click", function (e) {
     return;
   }
   const z = e.target.closest("[data-st-zoom]");
-  if (z) { if (z.dataset.stZoom === "fit") { st.view = null; st_applyView(); } else st_zoom(z.dataset.stZoom === "in" ? 1.6 : 1 / 1.6); return; }
-  if (e.target.closest("[data-st-live]")) { st.replay = null; st_pickLive(); const s = $("st-slider"); if (s) s.value = 1000; return; }
+  if (z) { st.view = null; st_applyView(); return; }               // Fit: the whole radar in the middle of the window
+  if (e.target.closest("[data-st-lg-toggle]")) { st.legendOpen = !st.legendOpen; st_markLegend(); return; }
+  const svc = e.target.closest("[data-st-svc]");
+  if (svc) {                                                         // a service of the legend: only its dots and rows; again: all
+    st.svc = st.svc === svc.dataset.stSvc ? null : svc.dataset.stSvc;
+    st_renderLegend();
+    if (st.tab === "live") st_renderLive();
+    return;
+  }
+  const fnode = e.target.closest("[data-st-node]");
+  if (fnode) return st_flowPick(fnode.dataset.stNode);
   const more = e.target.closest("[data-st-more]");
   if (more) { st.open[more.dataset.stMore] = true; st_renderRadar($("st-body")); return; }
   const hub = e.target.closest("[data-st-hub]");
@@ -518,18 +717,10 @@ st_dlg.addEventListener("click", function (e) {
   if (inet) return st_select(null, null, inet, true);
   const dev = e.target.closest("[data-st-dev]");
   if (dev) return st_select(dev.dataset.stDev, null, dev);
-  const lvl = e.target.closest("[data-st-level]");            // the level of the log, the same as the card on the home page
-  if (lvl) { setLogLevel(lvl.dataset.stLevel).then(st_renderLive); return; }
-  const row = e.target.closest(".st-log [data-id]");          // a row of the log in Live
-  if (row) return st_select(row.dataset.id, null, row);
-  if (!e.target.closest("#st-pop")) st_select(null, null);
-});
-st_dlg.addEventListener("input", function (e) {
-  if (e.target.id !== "st-slider" || !st.events.length) return;
-  const first = st.events[0].ts, now = st_now() - st_LAG_S, v = +e.target.value;
-  st.replay = v >= 1000 ? null : first + (now - first) * v / 1000;
-  st_pickLive();
-  st.replayStart = Date.now() / 1000;
+  if (!e.target.closest("#st-pop")) {
+    if (st.flowSel) { st.flowSel = null; st_markFlow(); }
+    st_select(null, null);
+  }
 });
 // hover: who is under the pointer (a mouse only: on a touch screen the tap selects)
 st_dlg.addEventListener("pointerover", function (e) {
@@ -582,5 +773,5 @@ st_dlg.addEventListener("wheel", function (e) {
   const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 800 : 1);
   st_zoom(Math.exp(Math.max(-0.5, Math.min(0.5, -dy * 0.01))), st_toMap(svg, e.clientX, e.clientY));
 }, { passive: false });
-// The card of the Engine room on the home page (log.js) opens this window on Radar or Flow.
+// Another part of the page may open this window on a view (an event, so it needs no import of this module).
 document.addEventListener("vedetta:engine-room", function (e) { openStudio(e.detail && e.detail.tab); });

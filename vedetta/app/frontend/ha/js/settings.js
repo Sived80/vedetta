@@ -10,6 +10,7 @@ import { closeSelect, pill, span } from "./core-menu.js";
 import { openOrder } from "./group-order.js";
 import { netsCount, openNets } from "./ha-networks.js";
 import { redrawTiles } from "./live.js";
+import { renderStudioCard } from "./studio-card.js";
 
 var setDlg = $("settingsdlg");
 
@@ -113,6 +114,7 @@ setDlg.addEventListener("click", function (e) {
   if (e.target.closest("[data-studio]")) {
     S.studio = !S.studio;
     setSetting({ studio: S.studio });
+    renderStudioCard();
     return redraw("[data-studio]");
   }
   if (e.target.closest("[data-hold]")) {

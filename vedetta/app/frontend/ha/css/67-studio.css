@@ -1,17 +1,22 @@
 /* SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE */
-/* The Studio (alpha, studio.js): a window like the others (X first, title), as wide and tall as the screen allows; the view fills it, a tap
-   on a device opens its pop-up next to it, a legend under the view says what every colour means. Colours from the page theme (light, dark). */
+/* The Flows (beta, studio.js): a clean window like the others (X first, title, the live light), as wide and tall as the screen allows; the
+   tabs Radar · Flow · Live never move; the view fills the window, a tap on a device opens its pop-up next to it, a legend in three blocks says
+   what every colour means. Colours from the page theme (light, dark). */
 dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: min(900px, 100vh - 16px); max-height: none; }
 .st { position: relative; }
-.st-kpis { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 16px 0; }
-.st-kpi { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: var(--ha-font-size-s);
-  color: var(--secondary-text-color); background: var(--secondary-background-color); border: 1px solid var(--divider-color); }
-.st-kpi strong { color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
-.st-kpi-on strong { color: var(--green-color); }
-.st-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 16px; }
-.st-tabs, .st-shapes, .st-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.st-tools[hidden] { display: none; }
+.st .mi-header { align-items: center; }
+.st .mi-header .st-live { margin: 0 8px 0 auto; }
+/* the tabs first, always in the same place; the tools of the radar after them: on the other views they keep their room, only invisible */
+.st-bar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; }
+.st-tabs, .st-tools { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
+.st-tools { flex: none; }
+.st-tools.st-off { visibility: hidden; }
 .st-zb svg { width: 20px; height: 20px; }
+.st-tools .pill[aria-pressed="true"] { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+/* the tabs: one segmented row, the same on a phone and on a computer */
+.st-tabs { gap: 0; padding: 3px; border-radius: 99px; background: var(--secondary-background-color); border: 1px solid var(--divider-color); }
+.st-tabs .st-tab { border: 0; background: transparent; min-width: 0; padding: 0 14px; }
+.st-tabs .st-tab[aria-pressed="true"] { background: var(--primary-color); color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
 .st-main { flex: 1; min-height: 0; position: relative; display: flex; border-top: 1px solid var(--divider-color); }
 .st-main > .st-body { flex: 1; }
 .st-body { padding: 8px 12px; overflow: auto; min-height: 0; }
@@ -30,17 +35,39 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
 @media (max-width: 600px) {
   .st-pop { top: auto; right: 0; left: 0; bottom: 0; width: 100%; max-height: 70%; border-radius: 24px 24px 0 0; border-bottom: 0; }
 }
-/* the legend: what the colours of the dots and of the devices mean */
-.st-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 16px; font-size: var(--ha-font-size-s); color: var(--secondary-text-color);
+/* the legend: three separate blocks, each with its title, each with its own shape: the services are chips of their colour (a tap keeps only
+   that service; the one passing now glows softly), the exchanges are small moving drawings, the devices are round like on the radar */
+.st-legend { display: flex; flex-direction: column; gap: 10px; padding: 10px 16px; font-size: var(--ha-font-size-s); color: var(--secondary-text-color);
   border-top: 1px solid var(--divider-color); }
+.st-lg-body { display: flex; flex-direction: column; gap: inherit; }
+.st-lg-toggle { display: none; }
+.st-lg-sec { display: flex; flex-direction: column; gap: 6px; }
+.st-lg-items { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .st-lg { display: inline-flex; align-items: center; gap: 6px; }
-.st-lg-title { font-weight: 700; color: var(--primary-text-color); }
-.st-lg-dot, .st-lg-dev { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; }
+.st-lg-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--secondary-text-color); }
+.st-lg-svc { gap: 6px; padding: 3px 10px 3px 8px; border-radius: 8px; font: inherit; font-size: 12px; color: var(--primary-text-color); cursor: pointer;
+  background: color-mix(in srgb, var(--svc) 12%, transparent); border: 1px solid color-mix(in srgb, var(--svc) 55%, transparent);
+  transition: box-shadow 0.4s, background 0.4s, opacity 0.2s; }
+.st-lg-svc:hover { background: color-mix(in srgb, var(--svc) 22%, transparent); }
+.st-lg-svc:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+.st-lg-svc.st-hot { background: color-mix(in srgb, var(--svc) 26%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--svc) 45%, transparent); }
+.st-lg-svc[aria-pressed="true"] { background: var(--svc); color: #fff; border-color: var(--svc); }
+.st-lg-items:has(.st-lg-svc[aria-pressed="true"]) .st-lg-svc:not([aria-pressed="true"]) { opacity: 0.45; }
+.st-lg-dot, .st-lg-dev { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; flex: none; }
 .st-lg-dot { background: var(--svc, var(--secondary-text-color)); }
-.st-lg-dev { width: 12px; height: 12px; background: var(--cc, var(--grey-color, #9e9e9e)); border: 2px solid var(--card-background-color); box-shadow: 0 0 0 1px var(--divider-color); }
-.st-lg-out { background: var(--secondary-text-color); }
-.st-lg-back { background: transparent; border: 2.5px solid var(--secondary-text-color); }
-.st-lg-miss { background: var(--error-color); }
+.st-lg-svc[aria-pressed="true"] .st-lg-dot { background: #fff; }
+.st-lg-dev { width: 14px; height: 14px; background: var(--cc, var(--grey-color, #9e9e9e)); border: 2px solid var(--card-background-color); box-shadow: 0 0 0 1px var(--divider-color); }
+.st-lg-ex { width: 46px; height: 14px; flex: none; overflow: visible; }
+.st-lg-way { stroke: var(--secondary-text-color); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: 0.6; }
+.st-lg-end { fill: var(--secondary-text-color); opacity: 0.6; }
+.st-lg-move { fill: var(--primary-text-color); stroke: var(--card-background-color); stroke-width: 1.5; }
+.st-lg-come { fill: var(--card-background-color); stroke: var(--primary-text-color); stroke-width: 2; }
+.st-lg-go { animation: st-lg-go 2.4s ease-in-out infinite; }
+.st-lg-come { animation: st-lg-come 2.4s ease-in-out infinite; }
+.st-lg-miss-dot { fill: var(--error-color); animation: st-lg-wait 2.4s ease-in-out infinite; }
+@keyframes st-lg-go { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 80% { transform: translateX(28px); opacity: 1; } 100% { transform: translateX(28px); opacity: 0; } }
+@keyframes st-lg-come { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 80% { transform: translateX(-28px); opacity: 1; } 100% { transform: translateX(-28px); opacity: 0; } }
+@keyframes st-lg-wait { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .st-lg-ring { background: transparent; border: 2.5px solid; box-shadow: none; }
 .st-lg-recent { border-color: var(--amber-color); }
 .st-lg-off { border-color: var(--error-color); }
@@ -61,9 +88,6 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
 .st-s-net { --svc: #9e9e9e; }
 .st-s-wol { --svc: #98df8a; }
 .st-note, .st-wait { color: var(--secondary-text-color); font-size: var(--ha-font-size-s); margin: 4px 4px 8px; }
-.st-foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 12px; border-top: 1px solid var(--divider-color); }
-.st-slider { flex: 1; min-width: 0; accent-color: var(--primary-color); }
-.st-clock { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); font-size: var(--ha-font-size-s); min-width: 64px; text-align: right; }
 
 /* badges and chips (status colours) */
 .st-badge { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
@@ -103,17 +127,42 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
 .st-tip[hidden] { display: none; }
 
-/* flow */
-.st-flow { width: 100%; height: auto; display: block; }
-.st-link { fill: none; stroke-opacity: 0.45; }
-.st-link:hover, .st-link.st-sel { stroke-opacity: 0.95; }
-.st-has-sel .st-link:not(.st-sel) { stroke-opacity: 0.15; }
-.st-c0 { stroke: var(--green-color); }
-.st-c1 { stroke: var(--light-blue-color); }
-.st-c2 { stroke: var(--purple-color); }
-.st-node { fill: var(--primary-text-color); font-size: 13px; dominant-baseline: middle; }
-.st-pickable { cursor: pointer; }
-.st-pickable.st-sel { font-weight: 700; fill: var(--primary-color); }
+/* flow: drawn like the radar. A clue has the colour of its service, a group and a device the colour of the group; the lines take the colour
+   of where they go and move from the source to the device; a tap on a node keeps its way lit and fades the rest */
+.st-flow { display: block; max-width: none; height: auto; margin: 0 auto; user-select: none; }
+.st-fhead { fill: var(--secondary-text-color); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.st-link { fill: none; stroke: var(--svc, var(--cc, var(--secondary-text-color))); stroke-opacity: 0.32; transition: stroke-opacity 0.25s; }
+.st-link.st-s-none, .st-flowing.st-s-none { --svc: var(--secondary-text-color); }
+.st-flowing { fill: none; stroke: var(--svc, var(--cc, var(--secondary-text-color))); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 16;
+  opacity: 0.85; pointer-events: none; animation: st-flow-run 1.6s linear infinite; transition: opacity 0.25s; }
+@keyframes st-flow-run { to { stroke-dashoffset: -16.1; } }
+.st-has-sel .st-link:not(.st-sel) { stroke-opacity: 0.07; }
+.st-has-sel .st-flowing:not(.st-sel) { opacity: 0; }
+.st-link.st-sel { stroke-opacity: 0.7; }
+.st-fn { cursor: pointer; outline: none; transition: opacity 0.25s; }
+.st-fn text { fill: var(--primary-text-color); font-size: 12.5px; dominant-baseline: central; pointer-events: none; }
+@media (max-width: 600px) { .st-fn text { font-size: 11.5px; } }
+.st-fn rect { fill: var(--secondary-background-color); stroke: var(--divider-color); stroke-width: 1.2; }
+.st-fclue rect { fill: color-mix(in srgb, var(--svc) 14%, var(--card-background-color)); stroke: color-mix(in srgb, var(--svc) 70%, transparent); }
+.st-fclue.st-s-none rect { fill: var(--secondary-background-color); stroke: var(--divider-color); }
+.st-fdot { fill: var(--svc, var(--secondary-text-color)); }
+.st-fgroup rect { fill: color-mix(in srgb, var(--cc) 16%, var(--card-background-color)); stroke: color-mix(in srgb, var(--cc) 70%, transparent); }
+.st-fgroup .st-fdot { fill: var(--cc); }
+.st-fsrc .st-ic { fill: var(--secondary-text-color); }
+.st-fdev > circle { fill: var(--cc, var(--grey-color, #9e9e9e)); stroke: var(--card-background-color); stroke-width: 2.5; }
+.st-fdev.st-recent > circle { stroke: var(--amber-color); }
+.st-fdev.st-off > circle { stroke: var(--error-color); opacity: 0.75; }
+.st-fn:hover rect, .st-fn:focus-visible rect { stroke-width: 2; stroke: var(--primary-text-color); }
+.st-fn:focus-visible > circle { stroke: var(--primary-text-color); }
+.st-has-sel .st-fn:not(.st-sel) { opacity: 0.25; }
+.st-fn.st-picked rect, .st-fn.st-picked > circle { stroke: var(--primary-color); stroke-width: 3; }
+.st-fn.st-sel text { font-weight: 700; }
+/* a live event: the device and the clue of its service pulse once */
+.st-fping { fill: none; stroke: var(--svc); stroke-width: 3; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: st-fping 1.3s ease-out forwards; }
+@keyframes st-fping { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+rect.st-fping { animation-name: st-fping-box; }
+@keyframes st-fping-box { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12, 1.5); } }
+.st-body:has(.st-flow) { overflow: auto; }
 
 /* radar */
 .st-radar { width: 100%; height: auto; display: block; margin: 0 auto; touch-action: pan-y; user-select: none; }
@@ -172,23 +221,40 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
 .st-dot.st-mine { stroke: var(--primary-text-color); }
 .st-pulse { fill: none; stroke: var(--svc, var(--secondary-text-color)); stroke-width: 3; opacity: 0.6; }
 
-/* live list */
-.st-list { list-style: none; margin: 0; padding: 0; font-size: var(--ha-font-size-s); }
-.st-row { display: grid; grid-template-columns: 72px 1fr 1fr auto; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--divider-color); }
-.st-row[data-st-dev] { cursor: pointer; }
-.st-row.st-sel { background: color-mix(in srgb, var(--primary-color) 12%, transparent); }
+/* live list: one row per exchange, the dot of its service in the shape of the radar (full: Vedetta asks; ring: the device speaks; red: no
+   answer), a thin bar of the same colour on the left; a new row comes in with a soft light */
 .st-t, .st-res { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
-.st-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-r-timeout .st-res { color: var(--error-color); }
+.st-evs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--ha-font-size-s); }
+.st-ev { display: grid; grid-template-columns: 14px 64px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--svc) 6%, transparent); box-shadow: inset 3px 0 0 var(--svc); }
+.st-ev[data-st-dev] { cursor: pointer; }
+.st-ev[data-st-dev]:hover { background: color-mix(in srgb, var(--svc) 14%, transparent); }
+.st-ev.st-sel { background: color-mix(in srgb, var(--primary-color) 16%, transparent); }
+.st-ev-dot { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; }
+.st-ev-out { background: var(--svc); }
+.st-ev-in { border: 3px solid var(--svc); }
+.st-ev-miss { background: var(--error-color); }
+.st-ev-t { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); font-size: 12px; }
+.st-ev-what { min-width: 0; display: flex; flex-wrap: wrap; column-gap: 8px; }
+.st-ev-what b { font-weight: 600; color: var(--primary-text-color); }
+.st-ev-who { color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.st-ev-res { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); font-size: 12px; white-space: nowrap; }
+.st-r-timeout { background: color-mix(in srgb, var(--error-color) 7%, transparent); }
+.st-r-timeout .st-ev-res { color: var(--error-color); }
+.st-ev.st-new { animation: st-ev-in 1.6s ease-out; }
+@keyframes st-ev-in { 0% { background: color-mix(in srgb, var(--svc) 34%, transparent); transform: translateY(-4px); } 25% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .st-flowing, .st-lg-go, .st-lg-come, .st-lg-miss-dot, .st-ev.st-new, .st-fping { animation: none; }
+  .st-flowing { display: none; }
+}
 
 /* the layout: one column (narrow screens): the controls, the view, the legend, the time */
 .st-left, .st-right { display: contents; }
 .st > .st-left > .mi-header { order: 1; }
-.st > .st-left > .st-kpis { order: 2; }
-.st > .st-left > .st-bar { order: 3; }
-.st > .st-main { order: 4; }
-.st > .st-right > .st-legend { order: 5; }
-.st > .st-left > .st-foot { order: 6; }
+.st > .st-left > .st-bar { order: 2; }
+.st > .st-main { order: 3; }
+.st > .st-right > .st-legend { order: 4; }
 /* a wide screen: the height is the limit of the circle, so nothing above or under the view: the controls on the left, the legend on the right */
 @media (min-width: 900px) {
   .st { display: grid; grid-template-columns: 260px minmax(0, 1fr) 230px; grid-template-rows: minmax(0, 1fr); }
@@ -198,23 +264,32 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
   .st-right { grid-column: 3; border-left: 1px solid var(--divider-color); }
   .st-left .mi-header { align-items: flex-start; }
   .st-left .mi-title, .st-left .mi-sub { white-space: normal; }
-  .st-left .st-kpis { padding: 8px 16px 0; }
-  .st-left .st-bar { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .st-left .st-foot { margin-top: auto; flex-wrap: wrap; border-top: 1px solid var(--divider-color); }
-  .st-left .st-slider { flex-basis: 100%; }
-  .st-right .st-legend { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 6px; padding: 12px 16px; border-top: 0; }
-  .st-right .st-lg-title { margin-top: 8px; }
-  .st-right .st-lg-title:first-child { margin-top: 0; }
+  .st-left .st-bar { flex-direction: column; align-items: stretch; gap: 12px; }
+  .st-left .st-tabs .st-tab { flex: 1; }
+  .st-left .st-tools { justify-content: space-between; }
+  .st-right .st-legend { gap: 16px; padding: 14px 16px; border-top: 0; }
+  .st-right .st-lg-items { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 6px; }
 }
+/* one column: under the view each block of the legend is one row, its title on the left in a column of its own, so the three never mix */
 @media (max-width: 899px) {
-  .st-legend { gap: 4px 10px; font-size: 12px; padding: 6px 12px; }      /* one column: the legend under the view stays short */
+  .st-legend { gap: 6px; font-size: 12px; padding: 4px 12px 8px; }
+  .st-lg-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 36px; padding: 0 4px; border: 0; border-radius: 8px;
+    background: transparent; font: inherit; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--secondary-text-color); cursor: pointer; }
+  .st-lg-chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-135deg); transition: transform 0.2s; margin-right: 6px; }
+  .st-legend:not(.st-lg-open) .st-lg-chev { transform: rotate(45deg); margin-top: -4px; }
+  .st-legend:not(.st-lg-open) .st-lg-body { display: none; }
+  .st-lg-body { max-height: 38vh; overflow-y: auto; }
+  .st-lg-sec { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: start; gap: 8px; padding-top: 6px; }
+  .st-lg-sec + .st-lg-sec { border-top: 1px solid var(--divider-color); }
+  .st-lg-title { padding-top: 4px; }
+  .st-lg-items { gap: 4px 10px; }
 }
 @media (max-width: 600px) {
   dialog.studio-dlg { width: 100vw; height: 100%; max-height: 100%; }      /* full screen on a phone, like every window */
 }
 @media (max-width: 420px) {
-  .st-row { grid-template-columns: 60px 1fr auto; }
-  .st-k { display: none; }
-  .st-kpi-min { display: none; }
-  .st-bar { padding: 6px 12px; }
+  .st-bar { padding: 6px 12px; gap: 4px; }
+  .st-tabs { gap: 4px; }
+  .st-ev { grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; }
+  .st-ev-t { display: none; }
 }

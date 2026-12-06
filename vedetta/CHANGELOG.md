@@ -8,6 +8,7 @@ Watch Vedetta work.
   - **Flow**: where each device's type comes from, Vedetta, the announcements on the network or Home Assistant, with the points behind it. Tap a step to see its way in and out; zoom and move it like the radar.
   - **Live**: every ping, ARP round and announcement, newest first, with its time or "no answer". A service of the legend shows only its own.
 - **No more scrolling the page behind a window:** with a card, Settings or any window open, the wheel moves only the window.
+- **The export for the developer hides a long token in an address** (a guest portal's, a session's), as it hides a password.
 - **The keyboard in the menus:** every pop-up menu takes the focus when it opens, the arrows move among its choices, Esc gives the focus back.
 - **A note on every device** (#88): the room, cable or Wi-Fi, the ID on the label. The search finds it, the inventory export carries it, the export for the developer leaves it out.
 - **Your own web address for a device** (#104): a reverse proxy, another port; the open button uses it. Only http or https.

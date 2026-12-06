@@ -212,18 +212,20 @@ async def api_ha_logbook(request: Request, limit: int = 30, level: str = "min"):
         events = [e for e in events if e.get("known") and not (state.devices.get(e["device_id"]) or {}).get("is_mobile")]
         events += _journal_events(limit, True)
         events = _newest(events, limit)
+    elif level == "detail" and i18n.current_lang.get() == "it":
+        # The trace of the service is written in Italian: only a viewer in Italian gets it at the Detailed level, and then the service
+        # entries of the event log, which are in the trace already, are left out (only the normal ones are kept).
+        events = _newest(events + _trace_events(limit) + _journal_events(limit, False), limit)
     else:
-        if level == "detail":
-            events += _trace_events(limit)
-        # In the detailed view the "service" entries of the event log are already in the trace: only the normal ones are kept.
-        events = _newest(events + _journal_events(limit, False), limit)
+        # Any other language (#107): the work of Vedetta comes from the event log, whose sentences are translated when they are read.
+        events = _newest(events + _journal_events(limit, False, "detail" if level == "detail" else "normal"), limit)
     return {"events": events, "level": level if wide else "min"}
 
 
-def _journal_events(limit: int, important_only: bool) -> list[dict]:
+def _journal_events(limit: int, important_only: bool, level: str = "normal") -> list[dict]:
     return [{"id": "j%s" % j["id"], "kind": "event", "level": j["level"], "ts": j["ts"], "icon": j.get("icon"),
              "message": i18n.t(j["key"], **j.get("params", {}))}
-            for j in journal.entries("normal", limit) if not important_only or j["key"] in journal.IMPORTANT]
+            for j in journal.entries(level, limit) if not important_only or j["key"] in journal.IMPORTANT]
 
 
 def _trace_events(limit: int) -> list[dict]:

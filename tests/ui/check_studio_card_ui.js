@@ -56,7 +56,11 @@ const dom = new JSDOM(html, {
       if (url.startsWith("/api/settings")) b = Object.assign({}, SERVER);
       else if (url.startsWith("/api/studio/events")) b = { on: true, now: Date.now() / 1000, events: /after=0(&|$)/.test(url) ? events() : [] };
       else if (url.startsWith("/api/networks")) b = { main: { id: "main", cidr: "0.0.0.0/0", name: "LAN" }, networks: [] };
-      else if (url.includes("/debug")) b = { type: { evidence: [{ group: "media", family: "svc:_googlecast._tcp", pts: 8, counted: true }, { group: "media", family: "port:8009", pts: 4, counted: true }] } };
+      else if (url.includes("/debug")) b = { type: { evidence: [{ group: "media", family: "svc:_googlecast._tcp", pts: 8, counted: true, source: "mDNS _googlecast._tcp" },
+        { group: "media", family: "port:8009", pts: 4, counted: true, source: "porta 8009" }, { group: "media", family: "words", pts: 3, counted: true, source: "parola: tv" },
+        { group: "media", family: "words", pts: 2, counted: true, source: "parola nel testo" }, { group: "media", family: "gateway", pts: 2, counted: true, source: "router di casa" },
+        { group: "media", family: "model", pts: 2, counted: true, source: "modello dichiarato" }, { group: "media", family: "ha_entities", pts: 2, counted: true, source: "entita HA media_player" },
+        { group: "media", family: "purpose", pts: 2, counted: true, source: "scopo: tv" }, { group: "media", family: "nmap_class", pts: 2, counted: true, source: "nmap: media" }] } };
       else if (url.startsWith("/api/ha/devices")) b = data.devices;
       else if (url.startsWith("/api/ha/summary")) b = data.summary;
       else if (url.startsWith("/api/ha/logbook")) b = data.logbook;
@@ -192,6 +196,16 @@ const CSS = fs.readdirSync(cssDir).filter((f) => f.endsWith(".css")).sort().map(
     await wait(60);
     check(!dlg.querySelector(".st-flow .st-sel"), "a second tap brings back the whole flow");
   } else check(false, "a clue to tap");
+  // the clues in the pop-up of a device, in the language of the page (#107): never the words of the server, which are Italian
+  const devNode = nodes.find((n) => n.dataset.col === "3");
+  devNode.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
+  await wait(400);
+  const clueText = (dlg.querySelector("#st-clues") || { textContent: "" }).textContent;
+  check(clueText.length > 0 && !/porta |parola|router di casa|modello dichiarato|entita HA|scopo:|nmap: /.test(clueText) || lang === "it",
+    "the clues of a device in the language of the page: " + clueText.slice(0, 160));
+  check(lang !== "en" || /port 8009/.test(clueText), "port 8009 in English");
+  devNode.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
+  await wait(60);
   const mine = calls.filter((c) => c.includes("/api/studio") || c.includes("/debug") || c.includes("/api/networks"));
   check(mine.every((c) => c.startsWith("GET ")), "it only reads");
   dlg.querySelector("[data-st-close]").click();

@@ -7,9 +7,12 @@ function evKey(prefix, raw) {
   const text = t(key);
   return text === key ? String(raw || "") : text;
 }
+// The clues as the server names them (in Italian, ha_type_evidence.py): each one in the language of the page; the technical names (mDNS,
+// UPnP, API, ONVIF, RTSP) stay as they are. Also used by the pop-up of a device in the Flows (studio-panel.js).
 var EV_CLUES = [[/^ruolo di rete$/, "role"], [/^porta (\d+)$/, "port"], [/^parola nel testo$/, "words"], [/^parola: (.+)$/, "word"],
-  [/^marca: (.+)$/, "brand"], [/^firma (.+)$/, "sig"], [/^integrazione HA (.+)$/, "ha"], [/^piattaforma IoT$/, "platform"], [/^solo porte IoT$/, "iotports"]];
-function evClue(src) {
+  [/^marca: (.+)$/, "brand"], [/^firma (.+)$/, "sig"], [/^integrazione HA (.+)$/, "ha"], [/^piattaforma IoT$/, "platform"], [/^solo porte IoT$/, "iotports"],
+  [/^router di casa$/, "gateway"], [/^modello dichiarato$/, "model"], [/^entita HA (.+)$/, "ha_ent"], [/^scopo: (.+)$/, "purpose"], [/^nmap: (.+)$/, "nmap"]];
+export function evClue(src) {
   for (var i = 0; i < EV_CLUES.length; i++) {
     var m = EV_CLUES[i][0].exec(src);
     if (m) return t("js.ha.ev.clue." + EV_CLUES[i][1], { n: m[1], k: m[1] });

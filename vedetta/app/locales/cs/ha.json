@@ -1168,5 +1168,10 @@
   "js.ha.studio.src_vedetta": "Vedetta",
   "js.ha.studio.src_announce": "Oznámení v síti",
   "js.ha.studio.p_ha_dev": "Registr zařízení HA",
-  "js.ha.studio.p_ha_ent": "Entity HA"
+  "js.ha.studio.p_ha_ent": "Entity HA",
+  "js.ha.ev.clue.gateway": "domácí router",
+  "js.ha.ev.clue.model": "uvedený model",
+  "js.ha.ev.clue.ha_ent": "entita Home Assistant {k}",
+  "js.ha.ev.clue.purpose": "účel „{k}“",
+  "js.ha.ev.clue.nmap": "nmap říká {k}"
 }

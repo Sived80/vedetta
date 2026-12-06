@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 · Sestante
+Every text in your language.
+
+- **The Detailed log speaks your language** (#107): it lists the work of Vedetta (network roles, DHCP, searches, analyses) in the language of the page, no longer the raw lines of the service, which are in Italian.
+- **The clues of a device in Flows speak your language** (#107), as in the device card; the card also translates five clues it left in Italian.
+- **The time no longer wraps** in Flows, also with AM/PM.
+
+**Thank you** to palinkas-jo-reggelt for the quick report and the screenshots.
+
 ## 1.2.0 · Sestante
 Watch Vedetta work.
 

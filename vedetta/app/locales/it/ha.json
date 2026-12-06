@@ -1148,5 +1148,10 @@
   "js.ha.studio.src_vedetta": "Vedetta",
   "js.ha.studio.src_announce": "Annunci in rete",
   "js.ha.studio.p_ha_dev": "Registro di HA",
-  "js.ha.studio.p_ha_ent": "Entità di HA"
+  "js.ha.studio.p_ha_ent": "Entità di HA",
+  "js.ha.ev.clue.gateway": "router di casa",
+  "js.ha.ev.clue.model": "modello dichiarato",
+  "js.ha.ev.clue.ha_ent": "entità di Home Assistant {k}",
+  "js.ha.ev.clue.purpose": "scopo “{k}”",
+  "js.ha.ev.clue.nmap": "nmap dice {k}"
 }

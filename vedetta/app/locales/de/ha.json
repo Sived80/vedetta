@@ -1148,5 +1148,10 @@
   "js.ha.studio.src_vedetta": "Vedetta",
   "js.ha.studio.src_announce": "Ankündigungen im Netz",
   "js.ha.studio.p_ha_dev": "HA-Geräteregister",
-  "js.ha.studio.p_ha_ent": "HA-Entitäten"
+  "js.ha.studio.p_ha_ent": "HA-Entitäten",
+  "js.ha.ev.clue.gateway": "Router des Hauses",
+  "js.ha.ev.clue.model": "angegebenes Modell",
+  "js.ha.ev.clue.ha_ent": "Home-Assistant-Entität {k}",
+  "js.ha.ev.clue.purpose": "Zweck „{k}“",
+  "js.ha.ev.clue.nmap": "nmap sagt {k}"
 }

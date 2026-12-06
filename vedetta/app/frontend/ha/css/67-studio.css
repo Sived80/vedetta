@@ -118,7 +118,7 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
 .st-clue .st-bar i { display: block; height: 100%; background: var(--primary-color); border-radius: 3px; }
 .st-clue-pts { text-align: right; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
 .st-ev-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
-.st-ev-row { display: grid; grid-template-columns: 64px 1fr auto; gap: 6px; }
+.st-ev-row { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; gap: 8px; }      /* the time never wraps, also with AM/PM */
 
 .st-row-name { font-size: 13px; font-weight: 700; color: var(--primary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-row-meta { font-size: 11.5px; color: var(--secondary-text-color); font-family: var(--ha-font-family-code, monospace); }
@@ -228,10 +228,10 @@ rect.st-fping { animation-name: st-fping-box; }
 
 /* live list: one row per exchange, the dot of its service in the shape of the radar (full: Vedetta asks; ring: the device speaks; red: no
    answer) is its only colour; a new row comes in with a soft light */
-.st-t, .st-res { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
+.st-t, .st-res { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); white-space: nowrap; }
 .st-r-timeout .st-res { color: var(--error-color); }
 .st-evs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--ha-font-size-s); }
-.st-ev { display: grid; grid-template-columns: 14px 64px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px;
+.st-ev { display: grid; grid-template-columns: 14px max-content minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px;
   background: var(--secondary-background-color); }
 .st-ev[data-st-dev] { cursor: pointer; }
 .st-ev[data-st-dev]:hover { background: var(--ha-hover, color-mix(in srgb, var(--primary-text-color) 8%, transparent)); }
@@ -240,7 +240,7 @@ rect.st-fping { animation-name: st-fping-box; }
 .st-ev-out { background: var(--svc); }
 .st-ev-in { border: 3px solid var(--svc); }
 .st-ev-miss { background: var(--error-color); }
-.st-ev-t { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); font-size: 12px; }
+.st-ev-t { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); font-size: 12px; white-space: nowrap; }
 .st-ev-what { min-width: 0; display: flex; flex-wrap: wrap; column-gap: 8px; }
 .st-ev-what b { font-weight: 600; color: var(--primary-text-color); }
 .st-ev-who { color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }

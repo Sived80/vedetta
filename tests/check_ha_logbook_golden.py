@@ -59,7 +59,7 @@ def get_entries():
 ha_data.recent_presence, ha_data.logbook_entries, ha_data.config_map = recent_presence, logbook_entries, lambda: {}
 journal.entries = journal_entries
 applog.get_entries = get_entries
-ha_routes.i18n.use_request = lambda request: None
+ha_routes.i18n.use_request = lambda request: ha_routes.i18n.use("it")      # the golden is the Italian viewer (full trace); other languages: check_logbook_lang.py
 ha_routes.i18n.t = lambda key, **p: "T:%s:%s" % (key, sorted(p.items()))
 app = FastAPI()
 app.include_router(ha_routes.router)

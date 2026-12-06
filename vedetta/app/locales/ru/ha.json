@@ -1222,5 +1222,10 @@
   "js.ha.studio.src_vedetta": "Vedetta",
   "js.ha.studio.src_announce": "Объявления в сети",
   "js.ha.studio.p_ha_dev": "Реестр устройств HA",
-  "js.ha.studio.p_ha_ent": "Сущности HA"
+  "js.ha.studio.p_ha_ent": "Сущности HA",
+  "js.ha.ev.clue.gateway": "домашний роутер",
+  "js.ha.ev.clue.model": "заявленная модель",
+  "js.ha.ev.clue.ha_ent": "сущность Home Assistant {k}",
+  "js.ha.ev.clue.purpose": "назначение «{k}»",
+  "js.ha.ev.clue.nmap": "nmap: {k}"
 }

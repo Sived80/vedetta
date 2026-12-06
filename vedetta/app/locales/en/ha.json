@@ -1148,5 +1148,10 @@
   "js.ha.studio.src_vedetta": "Vedetta",
   "js.ha.studio.src_announce": "Network announcements",
   "js.ha.studio.p_ha_dev": "HA device registry",
-  "js.ha.studio.p_ha_ent": "HA entities"
+  "js.ha.studio.p_ha_ent": "HA entities",
+  "js.ha.ev.clue.gateway": "router of the house",
+  "js.ha.ev.clue.model": "declared model",
+  "js.ha.ev.clue.ha_ent": "Home Assistant entity {k}",
+  "js.ha.ev.clue.purpose": "purpose “{k}”",
+  "js.ha.ev.clue.nmap": "nmap says {k}"
 }

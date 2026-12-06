@@ -3,6 +3,7 @@
 // Every value comes from Vedetta (the device list of the page, its debug data, the recorded events): nothing is computed that Vedetta did
 // not say. Read-only like the rest of the Studio.
 import { TYPE_ORDER, api, esc, t, typePlural } from "./core.js";
+import { evClue } from "./more-evidence.js";
 
 // online, seen in the last day, or not seen: the colour of a dot and of its badge
 export function stp_statusOf(d) {
@@ -122,7 +123,7 @@ export function stp_loadClues(id, done) {
   if (stp_cluesCache[id]) return;
   api("/api/ha/devices/" + encodeURIComponent(id) + "/debug").then(function (dbg) {
     stp_cluesCache[id] = ((dbg && dbg.type && dbg.type.evidence) || []).filter(function (e) { return e.counted !== false && e.pts > 0; })
-      .map(function (e) { return { source: e.source || e.family, pts: e.pts }; }).sort(function (a, b) { return b.pts - a.pts; });
+      .map(function (e) { return { source: evClue(e.source || e.family), pts: e.pts }; })      // in the language of the page (#107).sort(function (a, b) { return b.pts - a.pts; });
   }).catch(function () { stp_cluesCache[id] = []; }).then(function () { const box = document.getElementById("st-clues"); if (box) box.innerHTML = stp_cluesHtml(id); if (done) done(); });
 }
 

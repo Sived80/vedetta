@@ -156,8 +156,8 @@ const bell = () => q("#more .mi-watch");
   check(head && head.firstElementChild.matches('button[data-al="close"]') && !!head.querySelector('[data-al="test"]'), "una pagina come Reti: in alto la X a sinistra, il titolo, «Invia una prova» a destra");
   const cssDir = path.join(__dirname, "..", "..", "vedetta", "app", "frontend", "ha", "css");
   const css = fs.readdirSync(cssDir).map((f) => fs.readFileSync(path.join(cssDir, f), "utf8")).join("\n");
-  check(/#alertsdlg \{[^}]*position: fixed; inset: 0;[^}]*overflow: auto;[^}]*overscroll-behavior: contain/.test(css) && /html:has\(:is\(#netview, #alertsdlg\)\[open\]\) \{ overflow: hidden; \}/.test(css),
-    "la pagina copre tutto e scorre da sola: dietro la pagina principale resta ferma (anche con Reti)");
+  check(/#alertsdlg \{[^}]*position: fixed; inset: 0;[^}]*overflow: auto;[^}]*overscroll-behavior: contain/.test(css) && /html:has\(dialog\[open\]\) \{ overflow: hidden; \}/.test(css),
+    "la pagina copre tutto e scorre da sola: dietro la pagina principale resta ferma (come con ogni finestra)");
   const sw = () => dlg.querySelector('[data-al="events"]');
   check(sw() && sw().getAttribute("role") === "switch" && sw().getAttribute("aria-checked") === "true", "l'interruttore degli eventi e' acceso (come sul server)");
   // the table of the recipients, in the style of Networks

@@ -105,6 +105,7 @@ export function toggleLogMenu(open) {
   }
   logMenuEl.hidden = !open;
   if (btn) btn.setAttribute("aria-expanded", String(open));
+  if (open) { const on = logMenuEl.querySelector('[aria-pressed="true"]') || logMenuEl.querySelector(".menu-item"); if (on) on.focus(); }      // from the keyboard: on the current level
 }
 logMenuEl.addEventListener("click", function (e) {
   const item = e.target.closest("[data-loglevel]");
@@ -119,7 +120,7 @@ document.addEventListener("click", function (e) {
   if (!logMenuEl.hidden && !e.target.closest("#log-menu") && !e.target.closest("#log-level-btn")) toggleLogMenu(false);
 });
 document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape" && !logMenuEl.hidden) toggleLogMenu(false);
+  if (e.key === "Escape" && !logMenuEl.hidden) { const back = logMenuEl.contains(document.activeElement); toggleLogMenu(false); if (back && $("log-level-btn")) $("log-level-btn").focus(); }
 });
 window.addEventListener("resize", function () { if (!logMenuEl.hidden) toggleLogMenu(false); });
 logEl.addEventListener("click", function (e) {

@@ -138,6 +138,8 @@ export function toggleDeepMenu(open) {
     deepMenuEl.style.left = left + "px";
     deepMenuEl.style.right = "auto";
     moveDeepBadge(true);
+    const first = deepMenuEl.querySelector("[data-deep]:not([disabled])");
+    if (first) first.focus({ preventScroll: true });           // from the keyboard: on the first choice
   } else {
     moveDeepBadge(false);
     deepMenuEl.hidden = true;
@@ -164,6 +166,6 @@ document.addEventListener("click", function (e) {
   if (!deepMenuEl.hidden && !e.target.closest("#deep-menu") && !e.target.closest("#btn-deepmenu")) toggleDeepMenu(false);
 });
 document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape" && !deepMenuEl.hidden) toggleDeepMenu(false);
+  if (e.key === "Escape" && !deepMenuEl.hidden) { const back = deepMenuEl.contains(document.activeElement); toggleDeepMenu(false); if (back && $("btn-deepmenu")) $("btn-deepmenu").focus(); }
 });
 window.addEventListener("resize", function () { if (!deepMenuEl.hidden) toggleDeepMenu(false); });

@@ -647,7 +647,7 @@ function st_liveRow(e, byIp, fresh) {
   const svc = stp_serviceOf(e), ip = e.ip || "", d = ip ? byIp[ip] : null, res = stp_resultText(e);
   const who = d ? d.name || ip : ip || (e.ips ? t("js.ha.studio.n_addresses", { n: e.ips.length }) : "");
   const shape = e.result === "timeout" ? "st-ev-miss" : e.dir === "in" ? "st-ev-in" : "st-ev-out";
-  return '<li class="st-ev st-s-' + svc + " st-r-" + esc(e.result || "heard") + (fresh ? " st-new" : "") + '"' + (d ? ' data-st-dev="' + esc(d.id) + '" role="button" tabindex="0"' : "") + ">" +
+  return '<li class="st-ev st-s-' + svc + " st-r-" + esc(e.result || "heard") + (fresh ? " st-new" : "") + '" data-st-ev="' + esc(String(e.id)) + '"' + (d ? ' data-st-dev="' + esc(d.id) + '" role="button" tabindex="0"' : "") + ">" +
     '<i class="st-ev-dot ' + shape + '"></i><span class="st-ev-t">' + esc(new Date(e.ts * 1000).toLocaleTimeString()) + "</span>" +
     '<span class="st-ev-what"><b>' + esc(stp_eventLabel(e)) + "</b>" + (who ? '<span class="st-ev-who">' + esc(who) + "</span>" : "") + "</span>" +
     '<span class="st-ev-res">' + esc(res) + "</span></li>";
@@ -660,7 +660,14 @@ function st_renderLive() {
   const html = list.length ? '<ol class="st-evs">' + list.map(function (e) { now[e.id] = true; return st_liveRow(e, byIp, seen && !seen[e.id]); }).join("") + "</ol>"
     : '<p class="st-wait">' + esc(t("js.ha.studio.off")) + "</p>";
   st.liveSeen = now;
-  if (body._html !== html) { body._html = html; body.innerHTML = html; }
+  if (body._html !== html) {
+    // the list is drawn again every second: the row that had the focus (the keyboard) gets it back, at its place
+    const had = document.activeElement && body.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.stEv : null;
+    body._html = html;
+    body.innerHTML = html;
+    const again = had && body.querySelector('[data-st-ev="' + had + '"]');
+    if (again) again.focus({ preventScroll: true });
+  }
   st_markSelection();
 }
 

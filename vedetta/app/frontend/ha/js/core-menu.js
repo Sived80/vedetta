@@ -267,6 +267,23 @@ export function closePopups(except) {
   if (except !== "deep" && !deepMenuEl.hidden) toggleDeepMenu(false);
   if (except !== "log" && !logMenuEl.hidden) toggleLogMenu(false);
 }
+// The keys inside any open pop-up menu: Down and Up move among its choices (round at the ends), Home and End go to the first and the last.
+// Esc and the way back to the button are each menu's own (they know their button).
+function menuChoices(menu) {
+  return Array.from(menu.querySelectorAll(".menu-item, .dm-item")).filter(function (x) {
+    return !x.disabled && !x.closest("[hidden]") && x.style.display !== "none";
+  });
+}
+document.addEventListener("keydown", function (e) {
+  if (["ArrowDown", "ArrowUp", "Home", "End"].indexOf(e.key) < 0) return;
+  const at = document.activeElement, menu = at && at.closest && at.closest(".menu");
+  if (!menu || menu.hidden || (at.tagName === "INPUT")) return;
+  const list = menuChoices(menu), i = list.indexOf(at);
+  if (!list.length) return;
+  e.preventDefault();
+  const next = e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : e.key === "ArrowDown" ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+  list[next].focus();
+});
 window.addEventListener("scroll", function (e) {
   // The page (or one of its containers) scrolls: the menus, which are fixed, close.
   // Scrolling INSIDE a menu does not close it.

@@ -20,8 +20,11 @@
   a { color: inherit; }
   /* Beats any component display: [hidden] elements are never shown. */
   [hidden] { display: none !important; }
-  /* The pages over the page (Networks, Alerts): the page behind does not scroll while one is open. */
-  html:has(:is(#netview, #alertsdlg)[open]) { overflow: hidden; }
+  /* Any window over the page (a card, Settings, the Flows, Networks, Alerts...): the page behind does not scroll while one is open, so the
+     wheel of the mouse moves only the window. A scroll that reaches the end of a window, of a menu or of a list in a pop-up stops there:
+     it is never passed on to the page under it. */
+  html:has(dialog[open]) { overflow: hidden; }
+  :where(dialog, dialog *, .menu, .sel-list, .type-menu, .al-menu) { overscroll-behavior: contain; }
 }
 
 /* ------------------------------------------------------------------ tokens */

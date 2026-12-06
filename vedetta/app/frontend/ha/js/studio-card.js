@@ -8,8 +8,7 @@ import { openStudio } from "./studio.js";
 
 var cardEl = $("card-studio");
 var SC_TABS = ["radar", "flow", "live"];
-var SC_KEY = "vedetta-studio-card";
-var scOpen = (function () { try { return localStorage.getItem(SC_KEY) === "1"; } catch (err) { return false; } })();
+var scOpen = false;          // the card always starts closed, and closes again once a tile has opened the window
 
 // The colours of the services (67-studio.css .st-s-*): the pictures speak the language of the views.
 var SVC = { ping: "#1f77b4", arp: "#2ca02c", nmap: "#9467bd", mdns: "#e377c2", upnp: "#ff7f0e" };
@@ -76,13 +75,12 @@ export function renderStudioCard() {
 }
 function toggleCard() {
   scOpen = !scOpen;
-  try { localStorage.setItem(SC_KEY, scOpen ? "1" : "0"); } catch (err) { /* only this browser forgets it */ }
   renderStudioCard();
 }
 if (cardEl) {
   cardEl.addEventListener("click", function (e) {
     const tile = e.target.closest("[data-sc-open]");
-    if (tile) { openStudio(tile.dataset.scOpen); return; }
+    if (tile) { scOpen = false; renderStudioCard(); openStudio(tile.dataset.scOpen); return; }
     if (e.target.closest("#studio-toggle")) toggleCard();
   });
   cardEl.addEventListener("keydown", function (e) {

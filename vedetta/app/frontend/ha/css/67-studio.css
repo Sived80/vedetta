@@ -12,6 +12,7 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
 .st-tabs, .st-tools { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
 .st-tools { flex: none; }
 .st-tools.st-off { visibility: hidden; }
+.st-tools.st-flowtools [data-st-lines] { visibility: hidden; }        /* on the Flow only Centre: Lines keeps its room */
 .st-zb svg { width: 20px; height: 20px; }
 .st-tools .pill[aria-pressed="true"] { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
 /* the tabs: one segmented row, the same on a phone and on a computer */
@@ -130,7 +131,7 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
 
 /* flow: drawn like the radar. A clue has the colour of its service, a group and a device the colour of the group; the lines take the colour
    of where they go and move from the source to the device; a tap on a node keeps its way lit and fades the rest */
-.st-flow { display: block; max-width: none; height: auto; margin: 0 auto; user-select: none; }
+.st-flow { display: block; user-select: none; }
 .st-fhead { fill: var(--secondary-text-color); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .st-link { fill: none; stroke: var(--svc, var(--cc, var(--secondary-text-color))); stroke-opacity: 0.32; transition: stroke-opacity 0.25s; }
 .st-link.st-s-none, .st-flowing.st-s-none { --svc: var(--secondary-text-color); }
@@ -163,9 +164,10 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
 @keyframes st-fping { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
 rect.st-fping { animation-name: st-fping-box; }
 @keyframes st-fping-box { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12, 1.5); } }
-.st-body:has(.st-flow) { overflow: auto; overscroll-behavior: contain; }
-.st-flow { touch-action: pan-x pan-y; cursor: grab; }
-.st-flow:active { cursor: grabbing; }
+.st-fill > .st-flow { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; }
+.st-flow { touch-action: none; }
+.st-flow.st-zoomed { cursor: grab; }
+.st-flow:focus { outline: none; }
 
 /* radar */
 .st-radar { width: 100%; height: auto; display: block; margin: 0 auto; touch-action: pan-y; user-select: none; }

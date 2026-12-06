@@ -119,8 +119,9 @@ function st_markTabs() {
   st_dlg.querySelectorAll("[data-st-tab]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.stTab === st.tab)); });
   const tools = $("st-tools");
   if (tools) {
-    const off = st.tab !== "radar";
+    const off = st.tab === "live";
     tools.classList.toggle("st-off", off);
+    tools.classList.toggle("st-flowtools", st.tab === "flow");
     if (off) tools.setAttribute("inert", ""); else tools.removeAttribute("inert");
     tools.setAttribute("aria-hidden", String(off));
   }
@@ -129,6 +130,7 @@ function st_setTab(k) {
   if (st_TABS.indexOf(k) < 0 || k === st.tab) return;
   st.tab = k;
   st.flowSel = null;
+  st.view = null;                                                  // each view starts whole (the Flow sets its own first view)
   st_select(null, null);
   st_markTabs();
   st_renderTab();
@@ -150,7 +152,7 @@ function st_markLegend() {
 function st_renderTab() {
   const body = $("st-body");
   if (!body) return;
-  body.classList.toggle("st-fill", st.tab === "radar");          // the radar fits the height of the window, the lists scroll
+  body.classList.toggle("st-fill", st.tab !== "live");           // the radar and the Flow fill the window (they zoom and move), Live scrolls
   body.classList.remove("st-has-sel");
   body._html = "";
   if (st.tab === "flow") st_renderFlow(body);
@@ -272,7 +274,7 @@ function st_flowGraph(width) {
     const longest = Math.max.apply(null, Object.keys(col).map(function (k) { return String(col[k].label).length; }).concat([4]));
     return Math.min(c === 3 ? 240 : 210, Math.max(110, longest * 7 + (c === 3 ? 34 : 40)));
   });
-  const need = room.reduce(function (a, b) { return a + b; }, 0), gapMin = narrow ? 36 : 56;
+  const need = room.reduce(function (a, b) { return a + b; }, 0), gapMin = narrow ? 120 : 150;      // room for the curves: they stay soft, not upright
   const gapC = Math.max(gapMin, (width - 2 * pad - need) / (ncol - 1));
   const xs = [], ws = [];
   let at = pad;
@@ -349,11 +351,23 @@ function st_renderFlow(body) {
   }).join("");
   let nodes = "";
   G.lists.forEach(function (list, c) { list.forEach(function (x) { nodes += st_flowNode(x, c === G.ncol - 1, false); }); });
-  body.innerHTML = '<svg class="st-flow" viewBox="0 0 ' + G.W.toFixed(0) + " " + G.H.toFixed(0) + '" width="' + G.W.toFixed(0) + '" role="group" aria-label="' + esc(t("js.ha.studio.tab_flow")) + '">' +
-    heads + '<g class="st-flines">' + lines + '</g><g class="st-fmove">' + flowing + '</g><g id="st-fpulse"></g>' + nodes + "</svg>";
-  // the first view starts where the drawing starts: the first source, not the empty room above it
+  // Zoom and move as on the radar (st_zoom, the pointers, the wheel): the whole drawing is the base, with the shape of the window so a view
+  // always fills it; the first view is at its real size (a pixel is a pixel, the names readable) where the drawing starts, the first
+  // source; Centre shows all of it.
+  const ew = body.clientWidth || 1000, eh = body.clientHeight || 700, a = ew / eh;
+  const bw = Math.max(G.W, G.H * a), bh = bw / a;
+  st.base = { x: (G.W - bw) / 2, y: 0, w: bw, h: bh };
+  st.zmax = Math.max(st_ZOOM_MAX, 3 * bw / ew);
   const firstY = Math.min.apply(null, G.lists[0].map(function (x) { return x.y; }).concat([Infinity]));
-  if (isFinite(firstY)) body.scrollTop = Math.max(0, firstY - 70);
+  st.view = null;
+  if (bw > ew) {
+    // as wide as the drawing when the names stay readable (a wide window), else at its real size from the left (a phone)
+    const k = ew / G.W >= 0.75 ? G.W / ew : 1, vw = ew * k, vh = eh * k;
+    const y = Math.max(0, Math.min((isFinite(firstY) ? firstY : 0) - 70 * k, bh - vh));
+    st.view = vw >= bw - 0.5 ? null : { x: Math.max(st.base.x, Math.min(0, st.base.x + bw - vw)), y: y, w: vw, h: vh };
+  }
+  body.innerHTML = '<svg class="st-flow' + (st.view ? " st-zoomed" : "") + '" viewBox="' + st_viewBox(st.view || st.base) + '" role="group" aria-label="' + esc(t("js.ha.studio.tab_flow")) + '" tabindex="0">' +
+    heads + '<g class="st-flines">' + lines + '</g><g class="st-fmove">' + flowing + '</g><g id="st-fpulse"></g>' + nodes + "</svg>";
   st_markFlow();
 }
 // A tap on a node: every chain (one clue of one device) through it stays lit, with the nodes before and after it; a second tap, or a tap
@@ -521,15 +535,16 @@ function st_core() {
     st_glyph(P.earth || "", st_NET.x, st_NET.y, 24) +
     '<text x="' + st_NET.x + '" y="' + (st_NET.y + 38) + '" text-anchor="middle">' + esc(t("js.ha.studio.internet")) + "</text></g>";
 }
+var st_ZOOMABLE = "svg.st-radar, svg.st-flow";      // the radar and the Flow zoom and move the same way
 function st_applyView() {
-  const svg = $("st-body") && $("st-body").querySelector("svg.st-radar");
+  const svg = $("st-body") && $("st-body").querySelector(st_ZOOMABLE);
   if (!svg) return;
   svg.setAttribute("viewBox", st_viewBox(st.view || st.base));
   svg.classList.toggle("st-zoomed", !!st.view);
 }
 function st_zoom(factor, at) {
   const v = st.view || st.base;
-  st.view = stl_zoomView(st.view, at || { x: v.x + v.w / 2, y: v.y + v.h / 2 }, factor, st.base, st_ZOOM_MAX);
+  st.view = stl_zoomView(st.view, at || { x: v.x + v.w / 2, y: v.y + v.h / 2 }, factor, st.base, st.tab === "flow" ? st.zmax || st_ZOOM_MAX : st_ZOOM_MAX);
   st_applyView();
 }
 function st_toMap(svg, cx, cy) {
@@ -702,7 +717,7 @@ st_dlg.addEventListener("keydown", function (e) {
   if (!el) return;
   const pick = el.closest("[data-st-dev], [data-st-hub], [data-st-more], [data-st-inet], [data-st-node], [data-st-svc]");
   if ((e.key === "Enter" || e.key === " ") && pick) { e.preventDefault(); pick.dispatchEvent(new MouseEvent("click", { bubbles: true })); return; }
-  if (st.tab === "radar" && el.closest("svg.st-radar")) {
+  if (el.closest(st_ZOOMABLE)) {
     if (e.key === "+" || e.key === "=") { e.preventDefault(); st_zoom(1.6); }
     else if (e.key === "-") { e.preventDefault(); st_zoom(1 / 1.6); }
     else if (e.key === "0") { e.preventDefault(); st.view = null; st_applyView(); }
@@ -758,17 +773,11 @@ st_dlg.addEventListener("pointerover", function (e) {
   stp_placeTip(tip, e);
 });
 st_dlg.addEventListener("pointermove", function (e) {
-  if (st.pan) {                                                       // the mouse drags the Flow
-    const b = $("st-body"), dx = e.clientX - st.pan.x, dy = e.clientY - st.pan.y;
-    if (Math.abs(dx) + Math.abs(dy) > 4) st.pan.moved = true;
-    if (b) { b.scrollLeft = st.pan.left - dx; b.scrollTop = st.pan.top - dy; }
-    return;
-  }
   const tip = $("st-tip");
   if (tip && !tip.hidden) stp_placeTip(tip, e);
-  // pan with one pointer (when zoomed), pinch with two, over the radar only
+  // pan with one pointer (when zoomed), pinch with two, over the radar or the Flow
   if (!st.pointers[e.pointerId]) return;
-  const svg = $("st-body") && $("st-body").querySelector("svg.st-radar");
+  const svg = $("st-body") && $("st-body").querySelector(st_ZOOMABLE);
   if (!svg) return;
   st.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
   const ids = Object.keys(st.pointers);
@@ -786,9 +795,7 @@ st_dlg.addEventListener("pointermove", function (e) {
   }
 });
 st_dlg.addEventListener("pointerdown", function (e) {
-  const flow = e.pointerType === "mouse" && e.target.closest && e.target.closest("svg.st-flow");
-  if (flow && !e.target.closest("[data-st-node]")) { const b = $("st-body"); st.pan = { x: e.clientX, y: e.clientY, left: b.scrollLeft, top: b.scrollTop, moved: false }; return; }
-  if (!(e.target.closest && e.target.closest("svg.st-radar"))) return;
+  if (!(e.target.closest && e.target.closest(st_ZOOMABLE))) return;
   st.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
   if (Object.keys(st.pointers).length === 2) { st.pinch = { dist: 0 }; st.drag = null; }
   else st.drag = { x: e.clientX, y: e.clientY, moved: false };
@@ -796,13 +803,21 @@ st_dlg.addEventListener("pointerdown", function (e) {
 ["pointerup", "pointercancel"].forEach(function (type) {
   st_dlg.addEventListener(type, function (e) {
     delete st.pointers[e.pointerId];
-    if (st.pan) { const moved = st.pan.moved; st.pan = null; if (moved) st.drag = { moved: true }; }
     if (Object.keys(st.pointers).length < 2) st.pinch = null;
   });
 });
 st_dlg.addEventListener("wheel", function (e) {
-  const svg = e.target.closest && e.target.closest("svg.st-radar");
-  if (!svg || !(e.ctrlKey || e.metaKey)) return;                    // a plain wheel scrolls the window
+  const svg = e.target.closest && e.target.closest(st_ZOOMABLE);
+  if (!svg) return;
+  if (!(e.ctrlKey || e.metaKey)) {                                    // a plain wheel: nothing on the radar; on the Flow it moves the view
+    if (!svg.classList.contains("st-flow") || !st.view) return;
+    e.preventDefault();
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 800 : 1, r = svg.getBoundingClientRect(), b = st.base, v = st.view;
+    const dx = (e.shiftKey ? e.deltaY : e.deltaX) * k / (r.width || 1) * v.w, dy = (e.shiftKey ? 0 : e.deltaY) * k / (r.height || 1) * v.h;
+    st.view = { x: Math.min(Math.max(v.x + dx, b.x), b.x + b.w - v.w), y: Math.min(Math.max(v.y + dy, b.y), b.y + b.h - v.h), w: v.w, h: v.h };
+    st_applyView();
+    return;
+  }
   e.preventDefault();
   const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 800 : 1);
   st_zoom(Math.exp(Math.max(-0.5, Math.min(0.5, -dy * 0.01))), st_toMap(svg, e.clientX, e.clientY));

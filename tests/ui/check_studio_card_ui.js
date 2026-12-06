@@ -103,15 +103,18 @@ const CSS = fs.readdirSync(cssDir).filter((f) => f.endsWith(".css")).sort().map(
   // ---- every tile opens the same window, on its view
   const dlg = doc.getElementById("studiodlg");
   for (const k of TABS) {
+    if (!card.querySelector("[data-sc-open]")) { card.querySelector("#studio-toggle").click(); await wait(80); }
     const tile = card.querySelector('[data-sc-open="' + k + '"]');
     if (!tile) { check(false, "the tile " + k); continue; }
     tile.click();
     await wait(250);
     const on = dlg.querySelector('[data-st-tab][aria-pressed="true"]');
     check(dlg.hasAttribute("open") && !!on && on.dataset.stTab === k, "the tile " + k + " opens the window on " + k);
+    check(!card.querySelector("[data-sc-open]") && card.querySelector("#studio-toggle").getAttribute("aria-expanded") === "false", "and the card closes again");
     dlg.querySelector("[data-st-close]").click();
     await wait(30);
   }
+  check(!Object.keys(dom.window.localStorage).some((k) => /studio-card/.test(k)), "the card does not remember being open: it always starts closed");
   doc.dispatchEvent(new dom.window.CustomEvent("vedetta:engine-room", { detail: { tab: "radar" } }));
   await wait(300);
   // ---- a clean window
@@ -136,7 +139,7 @@ const CSS = fs.readdirSync(cssDir).filter((f) => f.endsWith(".css")).sort().map(
     const now = Array.from(dlg.querySelectorAll("[data-st-tab]"));
     check(now.length === 3 && now.every((x, i) => x === tabEls[i]) && dlg.querySelector(".st-tools") === tools && !!tools && !tools.hidden,
       "on " + k + " the same tab buttons and the same tools box, never taken away (only made invisible)");
-    check(!!tools && tools.classList.contains("st-off") === (k !== "radar"), "the tools are in use only on the radar (" + k + ")");
+    check(!!tools && tools.classList.contains("st-off") === (k === "live"), "the tools are in use on the radar and the Flow, not in Live (" + k + ")");
   }
   // ---- the legend: three blocks
   const secs = Array.from(dlg.querySelectorAll(".st-legend .st-lg-sec")).map((s) => s.dataset.sec);
@@ -164,9 +167,20 @@ const CSS = fs.readdirSync(cssDir).filter((f) => f.endsWith(".css")).sort().map(
   check(col(0).length > 0 && col(0).every((x) => SRC.includes(x)), "three sources at most, Vedetta, the announcements, Home Assistant: " + col(0).join(", "));
   check(!col(0).some((x) => col(1).includes(x)), "no name both as a source and as a clue: " + col(1).join(", "));
   const devText = Array.from(dlg.querySelectorAll('.st-flow [data-col="3"] text')).map((x) => x.textContent);
-  check(devText.length > 0 && devText.every((x) => !x.endsWith("…")), "the names of the devices are whole: the drawing keeps its size and scrolls");
+  check(devText.length > 0 && devText.every((x) => !x.endsWith("…")), "the names of the devices are whole");
   const fsvg = dlg.querySelector("svg.st-flow");
-  check(!!fsvg && +fsvg.getAttribute("width") >= 4 * 110 + 3 * 36 && !!dlg.querySelector('.st-flow [data-col="0"]'), "four columns at their own width, also on a narrow window: " + (fsvg && fsvg.getAttribute("width")));
+  const box = (c) => { const r = dlg.querySelector('.st-flow .st-fn[data-col="' + c + '"] rect'); return r ? { x: +r.getAttribute("x"), w: +r.getAttribute("width") } : null; };
+  const gaps = [0, 1].map((c) => box(c) && box(c + 1) ? box(c + 1).x - (box(c).x + box(c).w) : 0);
+  check(gaps.every((g) => g >= 120), "the columns far apart, the curves soft: " + gaps.map((g) => g.toFixed(0)).join(", "));
+  const vb0 = fsvg.getAttribute("viewBox");
+  fsvg.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "+", bubbles: true }));
+  await wait(30);
+  const vb1 = fsvg.getAttribute("viewBox");
+  check(vb1 !== vb0 && +vb1.split(" ")[2] < +vb0.split(" ")[2], "the Flow zooms like the radar: " + vb0 + " -> " + vb1);
+  dlg.querySelector('[data-st-zoom="fit"]').click();
+  await wait(30);
+  const vb2 = fsvg.getAttribute("viewBox");
+  check(+vb2.split(" ")[2] >= +vb0.split(" ")[2] && !fsvg.classList.contains("st-zoomed") && !dlg.querySelector(".st-tools").classList.contains("st-off"), "and Centre shows all of it: " + vb2);
   const clue = nodes.find((n) => n.dataset.col === "1");
   if (clue) {
     clue.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));

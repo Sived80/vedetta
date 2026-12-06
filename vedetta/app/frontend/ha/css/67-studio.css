@@ -5,7 +5,8 @@
 dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: min(900px, 100vh - 16px); max-height: none; }
 .st { position: relative; }
 .st .mi-header { align-items: center; }
-.st .mi-header .st-live { margin: 0 8px 0 auto; }
+.st .st-head .mi-titles { flex: 0 1 auto; }
+.st .st-head .st-live { margin-left: 10px; }
 /* the tabs first, always in the same place; the tools of the radar after them: on the other views they keep their room, only invisible */
 .st-bar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; }
 .st-tabs, .st-tools { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
@@ -162,7 +163,9 @@ dialog.studio-dlg { width: min(1280px, 100vw - 16px); max-width: none; height: m
 @keyframes st-fping { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
 rect.st-fping { animation-name: st-fping-box; }
 @keyframes st-fping-box { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12, 1.5); } }
-.st-body:has(.st-flow) { overflow: auto; }
+.st-body:has(.st-flow) { overflow: auto; overscroll-behavior: contain; }
+.st-flow { touch-action: pan-x pan-y; cursor: grab; }
+.st-flow:active { cursor: grabbing; }
 
 /* radar */
 .st-radar { width: 100%; height: auto; display: block; margin: 0 auto; touch-action: pan-y; user-select: none; }
@@ -222,14 +225,14 @@ rect.st-fping { animation-name: st-fping-box; }
 .st-pulse { fill: none; stroke: var(--svc, var(--secondary-text-color)); stroke-width: 3; opacity: 0.6; }
 
 /* live list: one row per exchange, the dot of its service in the shape of the radar (full: Vedetta asks; ring: the device speaks; red: no
-   answer), a thin bar of the same colour on the left; a new row comes in with a soft light */
+   answer) is its only colour; a new row comes in with a soft light */
 .st-t, .st-res { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
 .st-r-timeout .st-res { color: var(--error-color); }
 .st-evs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--ha-font-size-s); }
 .st-ev { display: grid; grid-template-columns: 14px 64px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px;
-  background: color-mix(in srgb, var(--svc) 6%, transparent); box-shadow: inset 3px 0 0 var(--svc); }
+  background: var(--secondary-background-color); }
 .st-ev[data-st-dev] { cursor: pointer; }
-.st-ev[data-st-dev]:hover { background: color-mix(in srgb, var(--svc) 14%, transparent); }
+.st-ev[data-st-dev]:hover { background: var(--ha-hover, color-mix(in srgb, var(--primary-text-color) 8%, transparent)); }
 .st-ev.st-sel { background: color-mix(in srgb, var(--primary-color) 16%, transparent); }
 .st-ev-dot { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; }
 .st-ev-out { background: var(--svc); }
@@ -240,7 +243,6 @@ rect.st-fping { animation-name: st-fping-box; }
 .st-ev-what b { font-weight: 600; color: var(--primary-text-color); }
 .st-ev-who { color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .st-ev-res { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); font-size: 12px; white-space: nowrap; }
-.st-r-timeout { background: color-mix(in srgb, var(--error-color) 7%, transparent); }
 .st-r-timeout .st-ev-res { color: var(--error-color); }
 .st-ev.st-new { animation: st-ev-in 1.6s ease-out; }
 @keyframes st-ev-in { 0% { background: color-mix(in srgb, var(--svc) 34%, transparent); transform: translateY(-4px); } 25% { transform: none; } }
@@ -250,27 +252,25 @@ rect.st-fping { animation-name: st-fping-box; }
 }
 
 /* the layout: one column (narrow screens): the controls, the view, the legend, the time */
-.st-left, .st-right { display: contents; }
-.st > .st-left > .mi-header { order: 1; }
-.st > .st-left > .st-bar { order: 2; }
+.st-right { display: contents; }
+.st > .st-head { order: 1; }
+.st > .st-right > .st-bar { order: 2; }
 .st > .st-main { order: 3; }
 .st > .st-right > .st-legend { order: 4; }
 /* a wide screen: the height is the limit of the circle, so nothing above or under the view: the controls on the left, the legend on the right */
+/* a wide screen: the head across the top, then the view and one column on the right: tabs, tools, legend */
 @media (min-width: 900px) {
-  .st { display: grid; grid-template-columns: 260px minmax(0, 1fr) 230px; grid-template-rows: minmax(0, 1fr); }
-  .st-left, .st-right { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
-  .st-left { grid-column: 1; border-right: 1px solid var(--divider-color); padding-bottom: 8px; }
-  .st > .st-main { grid-column: 2; grid-row: 1; border-top: 0; }
-  .st-right { grid-column: 3; border-left: 1px solid var(--divider-color); }
-  .st-left .mi-header { align-items: flex-start; }
-  .st-left .mi-title, .st-left .mi-sub { white-space: normal; }
-  .st-left .st-bar { flex-direction: column; align-items: stretch; gap: 12px; }
-  .st-left .st-tabs .st-tab { flex: 1; }
-  .st-left .st-tools { justify-content: space-between; }
-  .st-right .st-legend { gap: 16px; padding: 14px 16px; border-top: 0; }
+  .st { display: grid; grid-template-columns: minmax(0, 1fr) 290px; grid-template-rows: auto minmax(0, 1fr); }
+  .st > .st-head { grid-column: 1 / -1; grid-row: 1; border-bottom: 1px solid var(--divider-color); padding-bottom: 8px; }
+  .st > .st-main { grid-column: 1; grid-row: 2; border-top: 0; }
+  .st-right { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; border-left: 1px solid var(--divider-color); }
+  .st-right .st-bar { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 16px 6px; }
+  .st-right .st-tabs .st-tab { flex: 1; }
+  .st-right .st-tools { justify-content: space-between; }
+  .st-right .st-tools.st-off { display: none; }      /* in the column the tabs stand above the tools: they do not move when the tools go */
+  .st-right .st-legend { gap: 16px; padding: 14px 16px; }
   .st-right .st-lg-items { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 6px; }
 }
-/* one column: under the view each block of the legend is one row, its title on the left in a column of its own, so the three never mix */
 @media (max-width: 899px) {
   .st-legend { gap: 6px; font-size: 12px; padding: 4px 12px 8px; }
   .st-lg-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 36px; padding: 0 4px; border: 0; border-radius: 8px;

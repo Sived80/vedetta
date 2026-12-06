@@ -1077,10 +1077,7 @@
   "js.ha.studio.empty": "No events yet.",
   "js.ha.studio.loading": "Reading the clues of each device…",
   "js.ha.studio.no_answer": "no answer after {s}",
-  "js.ha.studio.src_device": "The device",
-  "js.ha.studio.src_scan": "Vedetta's checks",
   "js.ha.studio.src_ha": "Home Assistant",
-  "js.ha.studio.src_net": "Network role",
   "js.ha.studio.p_name": "Name",
   "js.ha.studio.p_maker": "Maker",
   "js.ha.studio.p_role": "Role",
@@ -1147,5 +1144,9 @@
   "js.ha.studio.col_group": "Group",
   "js.ha.studio.col_dev": "Device",
   "js.ha.studio.n_addresses": "addresses: {n}",
-  "js.ha.studio.legend": "Legend"
+  "js.ha.studio.legend": "Legend",
+  "js.ha.studio.src_vedetta": "Vedetta",
+  "js.ha.studio.src_announce": "Network announcements",
+  "js.ha.studio.p_ha_dev": "HA device registry",
+  "js.ha.studio.p_ha_ent": "HA entities"
 }

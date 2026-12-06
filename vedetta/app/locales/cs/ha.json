@@ -1097,10 +1097,7 @@
   "js.ha.studio.empty": "Zatím žádné události.",
   "js.ha.studio.loading": "Čtu stopy každého zařízení…",
   "js.ha.studio.no_answer": "bez odpovědi po {s}",
-  "js.ha.studio.src_device": "Zařízení",
-  "js.ha.studio.src_scan": "Kontroly Vedetty",
   "js.ha.studio.src_ha": "Home Assistant",
-  "js.ha.studio.src_net": "Role v síti",
   "js.ha.studio.p_name": "Název",
   "js.ha.studio.p_maker": "Výrobce",
   "js.ha.studio.p_role": "Role",
@@ -1167,5 +1164,9 @@
   "js.ha.studio.col_group": "Skupina",
   "js.ha.studio.col_dev": "Zařízení",
   "js.ha.studio.n_addresses": "adresy: {n}",
-  "js.ha.studio.legend": "Legenda"
+  "js.ha.studio.legend": "Legenda",
+  "js.ha.studio.src_vedetta": "Vedetta",
+  "js.ha.studio.src_announce": "Oznámení v síti",
+  "js.ha.studio.p_ha_dev": "Registr zařízení HA",
+  "js.ha.studio.p_ha_ent": "Entity HA"
 }

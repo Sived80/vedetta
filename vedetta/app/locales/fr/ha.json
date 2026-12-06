@@ -1077,10 +1077,7 @@
   "js.ha.studio.empty": "Pas encore d'événements.",
   "js.ha.studio.loading": "Je lis les indices de chaque appareil…",
   "js.ha.studio.no_answer": "pas de réponse après {s}",
-  "js.ha.studio.src_device": "L'appareil",
-  "js.ha.studio.src_scan": "Contrôles de Vedetta",
   "js.ha.studio.src_ha": "Home Assistant",
-  "js.ha.studio.src_net": "Rôle réseau",
   "js.ha.studio.p_name": "Nom",
   "js.ha.studio.p_maker": "Fabricant",
   "js.ha.studio.p_role": "Rôle",
@@ -1147,5 +1144,9 @@
   "js.ha.studio.col_group": "Groupe",
   "js.ha.studio.col_dev": "Appareil",
   "js.ha.studio.n_addresses": "adresses : {n}",
-  "js.ha.studio.legend": "Légende"
+  "js.ha.studio.legend": "Légende",
+  "js.ha.studio.src_vedetta": "Vedetta",
+  "js.ha.studio.src_announce": "Annonces sur le réseau",
+  "js.ha.studio.p_ha_dev": "Registre des appareils HA",
+  "js.ha.studio.p_ha_ent": "Entités HA"
 }

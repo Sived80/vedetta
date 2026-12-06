@@ -1151,10 +1151,7 @@
   "js.ha.studio.empty": "Событий пока нет.",
   "js.ha.studio.loading": "Читаю признаки каждого устройства…",
   "js.ha.studio.no_answer": "нет ответа через {s}",
-  "js.ha.studio.src_device": "Устройство",
-  "js.ha.studio.src_scan": "Проверки Vedetta",
   "js.ha.studio.src_ha": "Home Assistant",
-  "js.ha.studio.src_net": "Роль в сети",
   "js.ha.studio.p_name": "Имя",
   "js.ha.studio.p_maker": "Производитель",
   "js.ha.studio.p_role": "Роль",
@@ -1221,5 +1218,9 @@
   "js.ha.studio.col_group": "Группа",
   "js.ha.studio.col_dev": "Устройство",
   "js.ha.studio.n_addresses": "адресов: {n}",
-  "js.ha.studio.legend": "Легенда"
+  "js.ha.studio.legend": "Легенда",
+  "js.ha.studio.src_vedetta": "Vedetta",
+  "js.ha.studio.src_announce": "Объявления в сети",
+  "js.ha.studio.p_ha_dev": "Реестр устройств HA",
+  "js.ha.studio.p_ha_ent": "Сущности HA"
 }

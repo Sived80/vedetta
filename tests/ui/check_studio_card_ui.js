@@ -72,6 +72,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
 function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; console.log("FAILED:", msg); } }
 const TABS = ["radar", "flow", "live"];
+const cssDir = path.join(__dirname, "..", "..", "vedetta", "app", "frontend", "ha", "css");
+const CSS = fs.readdirSync(cssDir).filter((f) => f.endsWith(".css")).sort().map((f) => fs.readFileSync(path.join(cssDir, f), "utf8")).join("\n");
 
 (async () => {
   await wait(900);
@@ -120,6 +122,12 @@ const TABS = ["radar", "flow", "live"];
   check(!dlg.querySelector("#st-slider, #st-clock, [data-st-live]"), "no time bar: always live");
   check(!dlg.querySelector('[data-st-zoom="in"], [data-st-zoom="out"]'), "no + and −");
   check(!!dlg.querySelector('[data-st-zoom="fit"]') && !!dlg.querySelector("[data-st-lines]"), "Lines and Fit");
+  // the head on top on the left, as in every window of Vedetta (X, title, live light); the tabs and the tools in the column on the right
+  const st0 = dlg.querySelector(".st"), head = st0 && st0.firstElementChild;
+  check(!!head && head.classList.contains("st-head") && !!head.querySelector("[data-st-close]") && !!head.querySelector(".mi-title") && !!head.querySelector(".st-live"),
+    "X, title and the live light together, first in the window");
+  check(!dlg.querySelector(".st-left") && !!dlg.querySelector(".st-right .st-tabs") && !!dlg.querySelector(".st-right .st-tools") && !!dlg.querySelector(".st-right .st-legend"),
+    "no column on the left: tabs, tools and legend in the column on the right");
   const tabEls = Array.from(dlg.querySelectorAll("[data-st-tab]")), tools = dlg.querySelector(".st-tools");
   // ---- the tabs never move
   for (const k of ["flow", "live", "radar"]) {
@@ -143,12 +151,22 @@ const TABS = ["radar", "flow", "live"];
   check(rows.length === 3 && rows[0].classList.contains("st-s-mdns") && rows[2].classList.contains("st-r-timeout"), "Live: the exchanges, newest first, with the colour of their service: " + rows.map((r) => r.className).join(" | "));
   check(rows.some((r) => r.textContent.includes("3.2 ms")), "with the time of the answer");
   check(!dlg.querySelector("[data-st-level]"), "no levels of the log in Live");
+  const evRule = (CSS.match(/\.st-ev\s*\{[^}]*\}/) || [""])[0];
+  check(!!evRule && !/box-shadow|border-left|color-mix\(in srgb, var\(--svc\)/.test(evRule), "a row has no coloured edge or tint: the dot is its only colour (" + evRule.slice(0, 120) + ")");
   // ---- Flow: a graph, every node can be tapped, a tap shows the way in and out
   dlg.querySelector('[data-st-tab="flow"]').click();
   await wait(900);
   const nodes = Array.from(dlg.querySelectorAll(".st-flow [data-st-node]"));
   check(nodes.length >= 4 && new Set(nodes.map((n) => n.dataset.col)).size >= 3, "Flow: nodes in columns: " + nodes.length);
   check(!!dlg.querySelector(".st-flow .st-flowing"), "the lines move");
+  const col = (c) => nodes.filter((n) => n.dataset.col === String(c)).map((n) => n.getAttribute("aria-label").split(" · ")[0]);
+  const SRC = ["src_vedetta", "src_announce", "src_ha"].map((k) => L["js.ha.studio." + k]);
+  check(col(0).length > 0 && col(0).every((x) => SRC.includes(x)), "three sources at most, Vedetta, the announcements, Home Assistant: " + col(0).join(", "));
+  check(!col(0).some((x) => col(1).includes(x)), "no name both as a source and as a clue: " + col(1).join(", "));
+  const devText = Array.from(dlg.querySelectorAll('.st-flow [data-col="3"] text')).map((x) => x.textContent);
+  check(devText.length > 0 && devText.every((x) => !x.endsWith("…")), "the names of the devices are whole: the drawing keeps its size and scrolls");
+  const fsvg = dlg.querySelector("svg.st-flow");
+  check(!!fsvg && +fsvg.getAttribute("width") >= 4 * 110 + 3 * 36 && !!dlg.querySelector('.st-flow [data-col="0"]'), "four columns at their own width, also on a narrow window: " + (fsvg && fsvg.getAttribute("width")));
   const clue = nodes.find((n) => n.dataset.col === "1");
   if (clue) {
     clue.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));

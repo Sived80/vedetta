@@ -370,7 +370,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/studio-card.js` | 91 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-layout.js` | 120 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-panel.js` | 149 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/studio.js` | 777 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/studio.js` | 804 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/tile.js` | 375 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/update.js` | 44 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/10-base.css` | 177 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

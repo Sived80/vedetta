@@ -83,18 +83,21 @@ function st_header() {
   const lines = '<button type="button" class="pill md rp" data-st-lines="1" aria-pressed="' + st.lines + '">' + esc(t("js.ha.studio.lines")) + "</button>";
   const fit = '<button type="button" class="icon-btn rp st-zb" data-st-zoom="fit" aria-label="' + esc(t("js.ha.studio.zoom_fit")) + '" title="' + esc(t("js.ha.studio.zoom_fit")) + '">' +
     icon("fit-to-screen-outline") + "</button>";
-  return '<div class="mi-header"><button type="button" class="icon-btn touch rp" data-st-close="1" aria-label="' + esc(t("js.ha.more.close")) + '">' + icon("close") +
-    '</button><div class="mi-titles"><h2 class="mi-title" id="studiodlg-title">' + esc(t("js.ha.studio.title")) + "</h2></div>" +
-    '<span class="live st-live" id="st-live" role="status"><span class="live-dot"></span></span></div>' +
-    '<div class="st-bar"><div class="st-tabs" role="group">' + tabs + '</div><div class="st-tools" id="st-tools">' + lines + fit + "</div></div>";
+  return {
+    head: '<div class="mi-header st-head"><button type="button" class="icon-btn touch rp" data-st-close="1" aria-label="' + esc(t("js.ha.more.close")) + '">' + icon("close") +
+      '</button><div class="mi-titles"><h2 class="mi-title" id="studiodlg-title">' + esc(t("js.ha.studio.title")) + "</h2></div>" +
+      '<span class="live st-live" id="st-live" role="status"><span class="live-dot"></span></span></div>',
+    bar: '<div class="st-bar"><div class="st-tabs" role="group">' + tabs + '</div><div class="st-tools" id="st-tools">' + lines + fit + "</div></div>",
+  };
 }
-// The layout: on a wide screen the view takes the whole height, the controls on the left (title, tabs, tools) and the legend on the right; on
-// a narrow one the width is the limit, so everything goes in one column, the controls above the view and the legend under it (67-studio.css:
-// the two sides become "display: contents" and each part takes its place in the column).
+// The layout: X, title and the live light on top on the left, as in every window of Vedetta; on a wide screen the view takes the rest, with
+// one column on the right (the tabs, the tools, the legend); on a narrow one everything goes in one column, the tabs above the view and the
+// legend under it (67-studio.css: the right column becomes "display: contents" and each part takes its place).
 function st_render() {
-  st_dlg.innerHTML = '<div class="mi st"><div class="st-left">' + st_header() + "</div>" +
+  const h = st_header();
+  st_dlg.innerHTML = '<div class="mi st">' + h.head +
     '<div class="st-main"><div class="mi-body st-body" id="st-body"></div><div class="st-pop" id="st-pop" role="dialog" aria-modal="false" hidden></div></div>' +
-    '<div class="st-right"><div class="st-legend" id="st-legend"></div></div>' +
+    '<div class="st-right">' + h.bar + '<div class="st-legend" id="st-legend"></div></div>' +
     '<div class="st-tip" id="st-tip" role="tooltip" hidden></div></div>';
   st.legendKey = "";
   st_markTabs();
@@ -201,7 +204,10 @@ function st_markSelection() {
 }
 
 // ---- flow: source → clue → group → device, from the points Vedetta counted for each device
-var st_SOURCE_OF = [[/^(svc:|cast|androidtv|upnp:|words|purpose|model|brand|onvif)/, "device"], [/^(ha|ha_entities)$/, "ha"], [/^(role|gateway)$/, "net"], [/./, "scan"]];
+// Three sources: what the devices announce by themselves on the network (mDNS, SSDP/UPnP), what Home Assistant knows, and everything else,
+// which Vedetta found itself (its questions: ports, pages, APIs, cameras; and what it reads: the maker of the MAC, the name, the role in the
+// network, its signatures).
+var st_SOURCE_OF = [[/^(svc:|cast|androidtv|upnp:)/, "announce"], [/^(ha|ha_entities)$/, "ha"], [/./, "vedetta"]];
 function st_clueOf(family) {
   const f = String(family || "");
   if (/^(svc:|cast|androidtv)/.test(f)) return "mDNS";
@@ -209,14 +215,15 @@ function st_clueOf(family) {
   if (/^(port|nmap)/.test(f)) return "nmap";
   if (/^api:/.test(f)) return "API";
   if (/^(onvif|rtsp)$/.test(f)) return "ONVIF / RTSP";
-  if (/^(ha|ha_entities)$/.test(f)) return "Home Assistant";
+  if (f === "ha") return t("js.ha.studio.p_ha_dev");
+  if (f === "ha_entities") return t("js.ha.studio.p_ha_ent");
   if (/^(words|purpose|model)$/.test(f)) return t("js.ha.studio.p_name");
   if (f === "brand") return t("js.ha.studio.p_maker");
   if (/^(role|gateway)$/.test(f)) return t("js.ha.studio.p_role");
   if (/^sig:/.test(f)) return t("js.ha.studio.p_sig");
   return t("js.ha.studio.p_platform");
 }
-function st_sourceOf(family) { const hit = st_SOURCE_OF.find(function (r) { return r[0].test(String(family || "")); }); return hit ? hit[1] : "scan"; }
+function st_sourceOf(family) { const hit = st_SOURCE_OF.find(function (r) { return r[0].test(String(family || "")); }); return hit ? hit[1] : "vedetta"; }
 function st_loadFlow() {
   const devs = S.list.filter(function (d) { return d.id; }), out = [];
   let i = 0;
@@ -240,30 +247,38 @@ function st_clueSvc(family) {
   if (/^(ha|ha_entities)$/.test(f)) return "ha";
   return "none";
 }
-var st_SOURCE_ICON = { device: "devices", scan: "radar", ha: "home-assistant", net: "lan" };
-// The graph of the Flow: one node per source, clue, group and device, one line per pair, as wide as the points; the drawing follows the width
-// of the window in pixels (on a phone the column of the sources goes: the colour of a clue already says where it came from). Every node can be
-// tapped: its way in and out stays lit, the rest fades (st_markFlow).
+var st_SOURCE_ICON = { vedetta: "radar", announce: "access-point", ha: "home-assistant" };
+// The graph of the Flow: one node per source, clue, group and device, one line per pair, as wide as the points; drawn in pixels at its own
+// size (the window scrolls it, sideways and up and down, and a mouse can drag it). Every node can be tapped: its way in and out stays lit,
+// the rest fades (st_markFlow).
 function st_flowGraph(width) {
-  const first = width < 600 ? 1 : 0, cols = [{}, {}, {}, {}], chains = [];
+  const first = 0, cols = [{}, {}, {}, {}], chains = [];
   function node(c, k, make) { if (!cols[c][k]) cols[c][k] = make(); return cols[c][k]; }
   st.flow.forEach(function (r) {
     const src = st_sourceOf(r.e.family), svc = st_clueSvc(r.e.family), name = r.d.name || r.d.ip;
     const n = [
       node(0, src, function () { return { label: t("js.ha.studio.src_" + src), icon: st_SOURCE_ICON[src], pts: 0 }; }),
-      node(1, st_clueOf(r.e.family) + "\u0001" + svc, function () { return { label: st_clueOf(r.e.family), svc: svc, pts: 0 }; }),
+      node(1, st_clueOf(r.e.family) + "" + svc, function () { return { label: st_clueOf(r.e.family), svc: svc, pts: 0 }; }),
       node(2, r.d.type, function () { return { label: typePlural(r.d.type), type: r.d.type, pts: 0 }; }),
       node(3, r.d.id, function () { return { label: name, type: r.d.type, dev: r.d, pts: 0 }; }),
     ];
     n.forEach(function (x) { x.pts += r.e.pts; });
-    chains.push({ nodes: n.slice(first), pts: r.e.pts, svc: svc, type: r.d.type });
+    chains.push({ nodes: n, pts: r.e.pts, svc: svc, type: r.d.type });
   });
-  const used = cols.slice(first), ncol = used.length, pad = 8, narrow = width < 600;
-  // the widths of the columns: the names of the devices get the most room
-  const frac = narrow ? [0.32, 0.3, 0.38] : [0.2, 0.22, 0.2, 0.38], xs = [], ws = [];
+  const used = cols, ncol = 4, pad = 8, narrow = width < 600;
+  // every column as wide as its longest name (within limits), with room for the curves between them: the drawing keeps its size and the
+  // window scrolls it, sideways and up and down, instead of squeezing the names; on a wide window the spare room goes between the columns
+  const room = used.map(function (col, c) {
+    const longest = Math.max.apply(null, Object.keys(col).map(function (k) { return String(col[k].label).length; }).concat([4]));
+    return Math.min(c === 3 ? 240 : 210, Math.max(110, longest * 7 + (c === 3 ? 34 : 40)));
+  });
+  const need = room.reduce(function (a, b) { return a + b; }, 0), gapMin = narrow ? 36 : 56;
+  const gapC = Math.max(gapMin, (width - 2 * pad - need) / (ncol - 1));
+  const xs = [], ws = [];
   let at = pad;
-  frac.forEach(function (f) { xs.push(at); ws.push((width - 2 * pad) * f); at += (width - 2 * pad) * f; });
-  const gap = narrow ? 12 : 28, rowH = 30, top = 40;
+  room.forEach(function (w) { xs.push(at); ws.push(w); at += w + gapC; });
+  width = Math.ceil(at - gapC + pad);
+  const rowH = 30, top = 40;
   const lists = used.map(function (col) { return Object.keys(col).map(function (k) { return col[k]; }).sort(function (a, b) { return b.pts - a.pts; }); });
   // the devices in the order of their groups (the heaviest group first), one row each; every other node at the height of what it leads to
   // (the mean of its lines, by points), pushed down only as far as needed to keep a row between two nodes: a group stands next to its
@@ -271,7 +286,7 @@ function st_flowGraph(width) {
   const gw = {};
   chains.forEach(function (ch) { gw[ch.type] = (gw[ch.type] || 0) + ch.pts; });
   lists[ncol - 1].sort(function (a, b) { return (gw[b.type] - gw[a.type]) || (b.pts - a.pts); });
-  lists.forEach(function (list, c) { list.forEach(function (x, i) { x.c = c; x.id = "n" + c + "_" + i; x.x = xs[c]; x.w = c === ncol - 1 ? ws[c] - 4 : ws[c] - gap; }); });
+  lists.forEach(function (list, c) { list.forEach(function (x, i) { x.c = c; x.id = "n" + c + "_" + i; x.x = xs[c]; x.w = ws[c]; }); });
   lists[ncol - 1].forEach(function (x, i) { x.y = top + i * rowH + rowH / 2; });
   for (let c = ncol - 2; c >= 0; c--) {
     const sum = {}, wt = {};
@@ -333,9 +348,12 @@ function st_renderFlow(body) {
     return '<text class="st-fhead" x="' + G.xs[c].toFixed(1) + '" y="16">' + esc(t("js.ha.studio." + k)) + "</text>";
   }).join("");
   let nodes = "";
-  G.lists.forEach(function (list, c) { list.forEach(function (x) { nodes += st_flowNode(x, c === G.ncol - 1, G.narrow); }); });
+  G.lists.forEach(function (list, c) { list.forEach(function (x) { nodes += st_flowNode(x, c === G.ncol - 1, false); }); });
   body.innerHTML = '<svg class="st-flow" viewBox="0 0 ' + G.W.toFixed(0) + " " + G.H.toFixed(0) + '" width="' + G.W.toFixed(0) + '" role="group" aria-label="' + esc(t("js.ha.studio.tab_flow")) + '">' +
     heads + '<g class="st-flines">' + lines + '</g><g class="st-fmove">' + flowing + '</g><g id="st-fpulse"></g>' + nodes + "</svg>";
+  // the first view starts where the drawing starts: the first source, not the empty room above it
+  const firstY = Math.min.apply(null, G.lists[0].map(function (x) { return x.y; }).concat([Infinity]));
+  if (isFinite(firstY)) body.scrollTop = Math.max(0, firstY - 70);
   st_markFlow();
 }
 // A tap on a node: every chain (one clue of one device) through it stays lit, with the nodes before and after it; a second tap, or a tap
@@ -733,6 +751,12 @@ st_dlg.addEventListener("pointerover", function (e) {
   stp_placeTip(tip, e);
 });
 st_dlg.addEventListener("pointermove", function (e) {
+  if (st.pan) {                                                       // the mouse drags the Flow
+    const b = $("st-body"), dx = e.clientX - st.pan.x, dy = e.clientY - st.pan.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) st.pan.moved = true;
+    if (b) { b.scrollLeft = st.pan.left - dx; b.scrollTop = st.pan.top - dy; }
+    return;
+  }
   const tip = $("st-tip");
   if (tip && !tip.hidden) stp_placeTip(tip, e);
   // pan with one pointer (when zoomed), pinch with two, over the radar only
@@ -755,6 +779,8 @@ st_dlg.addEventListener("pointermove", function (e) {
   }
 });
 st_dlg.addEventListener("pointerdown", function (e) {
+  const flow = e.pointerType === "mouse" && e.target.closest && e.target.closest("svg.st-flow");
+  if (flow && !e.target.closest("[data-st-node]")) { const b = $("st-body"); st.pan = { x: e.clientX, y: e.clientY, left: b.scrollLeft, top: b.scrollTop, moved: false }; return; }
   if (!(e.target.closest && e.target.closest("svg.st-radar"))) return;
   st.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
   if (Object.keys(st.pointers).length === 2) { st.pinch = { dist: 0 }; st.drag = null; }
@@ -763,6 +789,7 @@ st_dlg.addEventListener("pointerdown", function (e) {
 ["pointerup", "pointercancel"].forEach(function (type) {
   st_dlg.addEventListener(type, function (e) {
     delete st.pointers[e.pointerId];
+    if (st.pan) { const moved = st.pan.moved; st.pan = null; if (moved) st.drag = { moved: true }; }
     if (Object.keys(st.pointers).length < 2) st.pinch = null;
   });
 });

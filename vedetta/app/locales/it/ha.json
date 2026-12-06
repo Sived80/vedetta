@@ -1077,10 +1077,7 @@
   "js.ha.studio.empty": "Ancora nessun evento.",
   "js.ha.studio.loading": "Leggo gli indizi di ogni dispositivo…",
   "js.ha.studio.no_answer": "nessuna risposta dopo {s}",
-  "js.ha.studio.src_device": "Il dispositivo",
-  "js.ha.studio.src_scan": "Controlli di Vedetta",
   "js.ha.studio.src_ha": "Home Assistant",
-  "js.ha.studio.src_net": "Ruolo in rete",
   "js.ha.studio.p_name": "Nome",
   "js.ha.studio.p_maker": "Produttore",
   "js.ha.studio.p_role": "Ruolo",
@@ -1147,5 +1144,9 @@
   "js.ha.studio.col_group": "Gruppo",
   "js.ha.studio.col_dev": "Dispositivo",
   "js.ha.studio.n_addresses": "indirizzi: {n}",
-  "js.ha.studio.legend": "Legenda"
+  "js.ha.studio.legend": "Legenda",
+  "js.ha.studio.src_vedetta": "Vedetta",
+  "js.ha.studio.src_announce": "Annunci in rete",
+  "js.ha.studio.p_ha_dev": "Registro di HA",
+  "js.ha.studio.p_ha_ent": "Entità di HA"
 }

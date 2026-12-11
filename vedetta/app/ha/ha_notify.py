@@ -10,7 +10,8 @@ Two channels, through the Supervisor's WebSocket proxy (the same one the registr
     null on a down or a back. An automation or a blueprint (blueprints/automation/vedetta) can act on it. Off until the person turns
     it on ("ha_events", decision A of 19/11: nothing is written to Home Assistant by default);
   - a NOTIFICATION to the recipients the person put in order ("notify_order": e.g. first notify.mobile_app_phone, then 30 s later
-    notify.living_room_tv): one message per cycle, one line per event, in the language of Home Assistant, handed out by notify_queue
+    notify.living_room_tv): one message per cycle, one line per event (a whole network down or back: one line for its watched cards,
+    while the events on the bus stay one per device), in the language of Home Assistant, handed out by notify_queue
     (in line, each recipient after its wait, whether the one before took it or not). Off until a recipient is chosen.
 Nothing leaves the house: the WebSocket goes to the Supervisor, Home Assistant does the rest. Outside Home Assistant (no token)
 nothing is sent and nothing is an error. A failure is said once in the log, not at every cycle; test() reports it to the page."""
@@ -23,7 +24,8 @@ from ..storage import settings
 from . import ha_registry, notify_queue
 
 EVENT_TYPES = {"new": "vedetta_new_device", "down": "vedetta_device_down", "back": "vedetta_device_back"}
-ALERT_KEYS = {"new": "alert.new_device", "down": "alert.device_down", "back": "alert.device_back"}
+ALERT_KEYS = {"new": "alert.new_device", "down": "alert.device_down", "back": "alert.device_back",
+              "net_down": "alert.network_down", "net_back": "alert.network_back"}
 NEW_MAC, NEW_BEHIND_ROUTER = "new_mac", "new_behind_router"
 NEW_REASONS = (NEW_MAC, NEW_BEHIND_ROUTER)
 DETAIL_KEYS = ("brand", "type", "kind", "reason")
@@ -40,12 +42,21 @@ def lines(events: list[dict], lang: str) -> list[str]:
         if not key:
             continue
         p = ev.get("params") or {}
-        params = {"label": p.get("label") or ev.get("card"), "ip": p.get("ip") or "-"}
-        if ev["kind"] == "back":
-            params["minutes"] = max(1, round((p.get("away_s") or 0) / 60))
+        params = _line_params(ev["kind"], ev.get("card"), p)
         suffix = _facts_suffix(p, lang) if ev["kind"] == "new" else ""
         out.append(i18n.translate(lang, key, **params) + suffix)
     return out
+
+
+def _line_params(kind: str, card, p: dict) -> dict:
+    """The words of one line: a device (label, address) or a whole network (its name, how many); a return says after how long."""
+    if kind.startswith("net_"):
+        params = {"network": p.get("network") or "-", "n": p.get("count") or 0}
+    else:
+        params = {"label": p.get("label") or card, "ip": p.get("ip") or "-"}
+    if kind in ("back", "net_back"):
+        params["minutes"] = max(1, round((p.get("away_s") or 0) / 60))
+    return params
 
 
 def _facts_suffix(p: dict, lang: str) -> str:
@@ -73,11 +84,16 @@ def commands(events: list[dict], ha_events: bool, service: str, lang: str) -> li
     cmds = []
     if ha_events:
         cmds += [{"type": "fire_event", "event_type": EVENT_TYPES[ev["kind"]], "event_data": event_data(ev)}
-                 for ev in events if ev.get("kind") in EVENT_TYPES]
+                 for ev in _per_device(events) if ev.get("kind") in EVENT_TYPES]
     text = lines(events, lang)
     if service and text:
         cmds.append(_notify(service, "\n".join(text)))
     return cmds
+
+
+def _per_device(events: list[dict]) -> list[dict]:
+    """The events one per device: a whole network gives back the events of its cards (automations keep reading one per device)."""
+    return [m for ev in events for m in ev.get("members") or [ev]]
 
 
 def _notify(service: str, message: str) -> dict:

@@ -96,18 +96,21 @@ def _keep_ports_of_slow_device(fields, info, device):
     now = time.time()
     fields["scanned_at"] = now
     if info.get("slow_scan"):
-        # Slow device: the foreground scan only covers the targeted ports. The ports
-        # outside that list (found by the full background scan) are kept, and so is what the background service probe read on a port
-        # the targeted scan sees open again (a calm scan has no service detection: its bare entry would wipe the product and nmap's class).
-        fresh = {port_number(p) for p in fields.get("ports") or []}
-        keep = [p for p in previous.get("ports") or [] if port_number(p) not in (None, *FAST_SET)
-                or (p.get("confirmed") and port_number(p) in fresh)]
-        if keep:
-            fields["ports"] = merge_ports(keep, fields.get("ports"))
-        for key in ("full_ports_at", "services_at", "full_ports_next", "full_ports_base", "full_ports_failures", "full_ports_retry_at"):
-            if previous.get(key):
-                fields[key] = previous[key]
+        _keep_slow_ports(fields, previous)
     return previous, now
+
+
+def _keep_slow_ports(fields, previous):
+    """Slow device: the foreground scan only covers the targeted ports. The ports outside that list (found by the full background scan)
+    are kept, and so is what the background service probe read on a port the targeted scan sees open again (a calm scan has no service
+    detection: its bare entry would wipe the product and nmap's class)."""
+    fresh = {port_number(p) for p in fields.get("ports") or []}
+    keep = [p for p in previous.get("ports") or [] if port_number(p) not in (None, *FAST_SET)
+            or (p.get("confirmed") and port_number(p) in fresh)]
+    if keep:
+        fields["ports"] = merge_ports(keep, fields.get("ports"))
+    fields.update({key: previous[key] for key in ("full_ports_at", "services_at", "full_ports_next", "full_ports_base", "full_ports_failures",
+                                                  "full_ports_retry_at") if previous.get(key)})
 
 
 async def _save_scan_and_alert_ports(previous, fields, device, now, label):

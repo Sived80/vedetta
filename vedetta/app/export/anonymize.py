@@ -178,5 +178,9 @@ class Anonymizer(Registry, AuditMixin):
                 "tls_certs": {f"tls-cert-{i}": k for k, i in self._tls.items()},
                 "domain_names": {f"host-{i}.masked.invalid": d for d, i in self._dns.items()},
                 "ipv6": {f"{_V6_PLACEHOLDER}{i:x}": a for a, i in self._v6.items()},
-                "names": {v: sorted(k for k, x in {**self._names, **self._areas}.items() if x == v)
-                          for v in sorted(set(self._names.values()) | set(self._areas.values()))}}
+                "names": self._names_mapping()}
+
+    def _names_mapping(self) -> dict:
+        """Placeholder -> the names (and areas) it stands for."""
+        both = {**self._names, **self._areas}
+        return {v: sorted(k for k, x in both.items() if x == v) for v in sorted(set(self._names.values()) | set(self._areas.values()))}

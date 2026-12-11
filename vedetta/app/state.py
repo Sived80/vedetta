@@ -13,7 +13,7 @@ from .identity_upkeep import IdentityUpkeep
 from .arpview import ArpView
 from .newdevicewatch import NewDeviceWatch
 from .eventbus import EventBus
-from .pause import Pause
+from .pause import Pause, page_fields as pause_fields
 from .applog import logger
 from .storage.history import history
 from .storage import journal
@@ -126,14 +126,7 @@ class DeviceState(IdentityUpkeep):
     def poll_info(self) -> dict:
         interval = self._interval()
         next_in = max(0.0, self._next_at - time.monotonic()) if self._next_at else interval
-        left = self.paused_remaining()
-        return {
-            "type": "poll", "rev": self.rev, "interval_ms": interval * 1000, "next_in_ms": int(next_in * 1000),
-            "paused": left is not None,
-            "paused_in_ms": int(left * 1000) if left is not None and left != float("inf") else None,
-            "paused_total_ms": int(self._pause.total * 1000)
-            if left is not None and left != float("inf") and self._pause.total else None,
-        }
+        return {"type": "poll", "rev": self.rev, "interval_ms": interval * 1000, "next_in_ms": int(next_in * 1000), **pause_fields(self._pause)}
 
     @staticmethod
     def _miss_limit() -> int:

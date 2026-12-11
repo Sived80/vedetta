@@ -225,16 +225,11 @@ async def api_device_override(device_id: str, request: Request):
     updated = _set_switches(device_id, body)
     if "focus" in body:
         updated = _set_focus(device_id, body) or updated
-    if "web_url" in body:    # the web address written by hand (#104); empty = back to the one Vedetta found
-        updated = devices_config.set_override(device_id, "web_url", _web_url(body.get("web_url"))) or updated
-    if "note" in body:       # the free note of the card (#88); empty = no note
-        note = str(body.get("note") or "").strip()[:devices_config.NOTE_MAX] or None
-        updated = devices_config.set_override(device_id, "note", note) or updated
+    updated = _set_texts(device_id, body) or updated
     updated = _set_brand_type(device_id, body) or updated
     if not updated:
         raise HTTPException(404, "Dispositivo non trovato")
-    logger.info("Scelta manuale su %s: %s", device_id, {k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch", "no_touch") if k in body}
-                | ({"note": "…"} if "note" in body else {}) | ({"web_url": "…"} if "web_url" in body else {}))      # never the note or the address in the log
+    logger.info("Scelta manuale su %s: %s", device_id, _logged(body))
     # The device is read again behind the answer (a probe over the network takes seconds): the page already shows the choice,
     # and the card is sent again to it (event) as soon as the reading is done.
     _bg(state.refresh_device(device_id))
@@ -298,6 +293,29 @@ def _set_focus(device_id: str, body: dict):
     return updated
 
 
+def _set_texts(device_id: str, body: dict):
+    """The web address written by hand (#104; empty = back to the one Vedetta found) and the free note of the card (#88; empty = no note)."""
+    updated = None
+    if "web_url" in body:
+        updated = devices_config.set_override(device_id, "web_url", _web_url(body.get("web_url")))
+    if "note" in body:
+        note = str(body.get("note") or "").strip()[:devices_config.NOTE_MAX] or None
+        updated = devices_config.set_override(device_id, "note", note) or updated
+    return updated
+
+
+def _logged(body: dict) -> dict:
+    """What the log tells of a choice: never the note or the address, only that they changed."""
+    return ({k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch", "no_touch") if k in body}
+            | {k: "…" for k in ("note", "web_url") if k in body})
+
+
+# A value chosen by hand must be one the page offers: the check of each key and its answer (400) when it is not
+_CHOICES = {"type": (lambda v: v in ha_data.TYPE_ORDER + ("generic",), "Tipo non valido"),
+            "family": (lambda v: v in device_groups.ALL_FAMILIES, "Famiglia non valida"),
+            "kind": (lambda v: v in ha_data.kind_ids(), "Tipo di dispositivo non valido")}
+
+
 def _set_brand_type(device_id: str, body: dict):
     """Brand, type, family (inside the smart home or printer group) and/or finer kind (its icon) chosen by hand; empty = back to automatic. Returns True when the device was
     found by any of the changes."""
@@ -305,14 +323,10 @@ def _set_brand_type(device_id: str, body: dict):
     for key, field in (("brand", "brand_user"), ("type", "type_user"), ("family", "family_user"), ("kind", "kind_user")):
         if key not in body:
             continue
-        value = body[key]
-        value = str(value).strip()[:40] if value else None
-        if key == "type" and value and value not in ha_data.TYPE_ORDER + ("generic",):
-            raise HTTPException(400, "Tipo non valido")
-        if key == "family" and value and value not in device_groups.ALL_FAMILIES:
-            raise HTTPException(400, "Famiglia non valida")
-        if key == "kind" and value and value not in ha_data.kind_ids():
-            raise HTTPException(400, "Tipo di dispositivo non valido")
+        value = str(body[key]).strip()[:40] if body[key] else None
+        valid, refusal = _CHOICES.get(key, (None, None))
+        if value and valid and not valid(value):
+            raise HTTPException(400, refusal)
         updated = devices_config.set_override(device_id, field, value) or updated
     return updated
 

@@ -76,3 +76,12 @@ class Pause:
         self.until = None
         self.total = None
         self.save()
+
+
+def page_fields(pause) -> dict:
+    """What the page draws of a pause (anything with remaining() and total): on or off, the milliseconds left and the length of a timed
+    pause (None when it has no end)."""
+    left = pause.remaining()
+    timed = left is not None and left != FOREVER
+    return {"paused": left is not None, "paused_in_ms": int(left * 1000) if timed else None,
+            "paused_total_ms": int(pause.total * 1000) if timed and pause.total else None}

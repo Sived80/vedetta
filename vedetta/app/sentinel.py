@@ -112,13 +112,18 @@ class Sentinel:
         """Drops finished events older than a week, and the oldest finished ones beyond MAX_EVENTS; old change times, silences and message times. A "down"
         that was sent and whose absence is still open is never dropped: its "back" needs it, however long the device stays away (18/11 review)."""
         self.events = [e for e in self.events if _kept(e, now) or now - e.get("done_at", e["at"]) <= KEEP_DONE_S]
-        while len(self.events) > MAX_EVENTS and any(not _kept(e, now) for e in self.events):
-            self.events.remove(next(e for e in self.events if not _kept(e, now)))
-        self.changes = {c: kept for c, ts in self.changes.items() if (kept := [t for t in ts if now - t <= self.rules.flap_window_s])}
+        self._drop_oldest(now)
         self._prune_times(now)
 
+    def _drop_oldest(self, now: float) -> None:
+        """The oldest finished events beyond MAX_EVENTS."""
+        while len(self.events) > MAX_EVENTS and any(not _kept(e, now) for e in self.events):
+            self.events.remove(next(e for e in self.events if not _kept(e, now)))
+
     def _prune_times(self, now: float) -> None:
-        """The silences that ended, and the times of messages older than a week (one key per card ever spoken of: it must not grow for ever)."""
+        """Old change times, the silences that ended, and the times of messages older than a week (one key per card ever spoken of: it must
+        not grow for ever)."""
+        self.changes = {c: kept for c, ts in self.changes.items() if (kept := [t for t in ts if now - t <= self.rules.flap_window_s])}
         self.silenced = {c: t for c, t in self.silenced.items() if t > now}
         self.sent_at = {c: t for c, t in self.sent_at.items() if now - t <= KEEP_DONE_S}
 
@@ -173,12 +178,17 @@ class Sentinel:
         try:
             s.events = [e for e in data.get("events") or [] if isinstance(e, dict) and {"id", "kind", "card", "at", "state"} <= e.keys()]
             s.changes = {str(c): [float(t) for t in ts] for c, ts in (data.get("changes") or {}).items()}
-            s.sent_at = {str(c): float(t) for c, t in (data.get("sent_at") or {}).items()}
-            s.silenced = {str(c): float(t) for c, t in (data.get("silenced") or {}).items()}
+            s.sent_at = _times(data, "sent_at")
+            s.silenced = _times(data, "silenced")
             s._seq = max([int(data.get("seq") or 0), *(int(e["id"]) for e in s.events)])
         except (TypeError, ValueError, AttributeError):
             return cls(rules)
         return s
+
+
+def _times(data: dict, key: str) -> dict[str, float]:
+    """A saved {card: time}; a malformed one raises (from_json then starts empty)."""
+    return {str(c): float(t) for c, t in (data.get(key) or {}).items()}
 
 
 def _kept(ev: dict, now: float) -> bool:

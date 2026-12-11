@@ -104,16 +104,19 @@ def _take(card: dict, name: str, score: int, meta: dict, strict: bool) -> None:
     """The name (a better one; an equal one too unless `strict`, the rule of an accessory), model, manufacturer and HomeKit category of one
     announcement. While the card lists accessories, the best name the device gave ITSELF is kept in `host_name` ([name, score]), so that
     it comes back when the accessories turn out to be a bridge's."""
+    _take_name(card, name, score, strict)
+    if not strict and card.get("accessories") and score >= int((card.get("host_name") or ("", 0))[1]):
+        card["host_name"] = [truncate_name(name), score]
+    card.update({key: meta[key] for key in ("model", "manufacturer", "hap_category") if meta.get(key)})
+
+
+def _take_name(card: dict, name: str, score: int, strict: bool) -> None:
+    """A better name (an equal one too unless `strict`); an accessory that takes over keeps the device's own name in `host_name`."""
     old = int(card.get("score") or 0)
     if score > old or (score == old and not strict):
         if strict and card.get("name") and "host_name" not in card:
             card["host_name"] = [card["name"], old]
         card.update(name=truncate_name(name), score=score)
-    if not strict and card.get("accessories") and score >= int((card.get("host_name") or ("", 0))[1]):
-        card["host_name"] = [truncate_name(name), score]
-    for key in ("model", "manufacturer", "hap_category"):
-        if meta.get(key):
-            card[key] = meta[key]
 
 
 def _note_accessory(card: dict, name: str, meta: dict) -> None:

@@ -51,12 +51,7 @@ def plural_of(n, lang: str) -> str:
     «few» for 2 to 4 ("3 zprávy", but "5 zpráv"); French puts 0 with 1 ("0 appareil"); Russian has one/few/many;
     the other languages of the app only one and other."""
     if lang == "ru" and isinstance(n, (int, float)) and not isinstance(n, bool) and n % 1 == 0:
-        count = abs(int(n))
-        if count % 10 == 1 and count % 100 != 11:
-            return "one"
-        if count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14):
-            return "few"
-        return "many"
+        return _russian(abs(int(n)))
     if n == 1:
         return "one"
     if lang == "cs" and n in (2, 3, 4):
@@ -64,6 +59,15 @@ def plural_of(n, lang: str) -> str:
     if lang == "fr" and n == 0:     # French counts zero as singular ("0 appareil"), as Intl.PluralRules("fr") does
         return "one"
     return "other"
+
+
+def _russian(count: int) -> str:
+    """One/few/many of a whole Russian count: 1, 21 one; 2-4, 22-24 few; 5-20, 11-14 many."""
+    if count % 10 == 1 and count % 100 != 11:
+        return "one"
+    if count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14):
+        return "few"
+    return "many"
 
 
 def translate(lang: str, key: str, **params) -> str:

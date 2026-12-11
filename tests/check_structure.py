@@ -110,7 +110,7 @@ MOD_LAYER = {"ha.device_debug": 5, "ha.analysis_view": 5,
              "recognition.naming": 1, "recognition.vendor_lookup": 1, "recognition.brands": 1, "scan.flows": 1, "scan.dhcp": 1,
              "scan.mdns_listener": 1, "scan.mdns_parse": 1, "scan.mdns_browsing": 1, "scan.discovery": 1,
              # assembly modules: they put together a whole device record or a background job from all the sources
-             "scan.pipeline": 4, "scan.pipeline_probes": 4, "scan.pipeline_plan": 4, "scan.probe": 4, "scan.probe_names": 4, "scan.probe_web": 4, "scan.probe_record": 4, "scan.rescan": 4, "scan.rescan_background": 4, "export.mac_shadow": 4}
+             "scan.pipeline": 4, "scan.pipeline_probes": 4, "scan.pipeline_plan": 4, "scan.probe": 4, "scan.probe_names": 4, "scan.probe_web": 4, "scan.probe_mobile": 4, "scan.probe_record": 4, "scan.rescan": 4, "scan.rescan_background": 4, "export.mac_shadow": 4}
 
 
 def layer(mod: str) -> int:

@@ -265,6 +265,7 @@ The functions that were restructured have a reference test that was generated fr
 | `scan/presence.py` | Whose answer is an ARP answer. |
 | `scan/presence_confirm.py` | Confirm before saying offline (1.0.2). |
 | `scan/probe.py` | Builds the card of ONE device (probe_device): asks its adapter, adds what the search, Bonjour, DHCP and Home Assistant know, decides name, brand and "mobile", and returns a single record. |
+| `scan/probe_mobile.py` | Whether the device of a card is mobile (a phone, a tablet) or fixed (probe_device): a choice by hand wins, then the Home Assistant app, then the automatic score from the name, the services, the ports, the battery and how often it comes and goes. |
 | `scan/probe_names.py` | probe_names: moved out of probe.py (see tools/split_module.py). |
 | `scan/probe_record.py` | probe_record: the records that the stages of probe_device pass to each other (what is known about the device, how it is reached, the brand stage, the name, the product) and the builder of the final card record. |
 | `scan/probe_web.py` | probe_web: moved out of probe.py (see tools/split_module.py). |
@@ -339,7 +340,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/export-vlan.js` | 109 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/export.js` | 279 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/filters.js` | 328 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/flows.js` | 185 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/flows.js` | 188 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/group-fold.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/group-order.js` | 79 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/ha-help.js` | 52 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

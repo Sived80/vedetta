@@ -20,17 +20,21 @@ DEFAULT_BACK_S = 24 * 3600
 
 def digest(cards: dict, returns: list[tuple[str, float, float]], start: float, end: float, *, installed_at: float | None,
            silent_after_s: float = DEFAULT_SILENT_S, back_after_s: float = DEFAULT_BACK_S) -> dict:
+    counts = {"cards": len(cards), "online": sum(1 for c in cards.values() if c.get("online"))}
     if installed_at is None or installed_at >= start:
-        return {"from": start, "to": end, "first_window": True, "new": [], "back": [], "silent": [], "cards": len(cards),
-                "online": sum(1 for c in cards.values() if c.get("online"))}
-    new = sorted((cid for cid, c in cards.items() if c.get("first_seen") is not None and start < c["first_seen"] <= end),
-                 key=lambda cid: cards[cid]["first_seen"])
+        return {"from": start, "to": end, "first_window": True, "new": [], "back": [], "silent": [], **counts}
+    new = _new_cards(cards, start, end)
     back = [{"id": cid, "at": at, "away_s": round(off)} for cid, at, off in returns
             if cid in cards and off >= back_after_s and start < at <= end and cid not in new]
     silent = sorted((cid for cid, c in cards.items() if _went_silent(c, start, end, silent_after_s)),
                     key=lambda cid: cards[cid]["last_seen"])
-    return {"from": start, "to": end, "first_window": False, "new": new, "back": back, "silent": silent, "cards": len(cards),
-            "online": sum(1 for c in cards.values() if c.get("online"))}
+    return {"from": start, "to": end, "first_window": False, "new": new, "back": back, "silent": silent, **counts}
+
+
+def _new_cards(cards: dict, start: float, end: float) -> list[str]:
+    """The cards first seen inside the window, oldest first."""
+    return sorted((cid for cid, c in cards.items() if c.get("first_seen") is not None and start < c["first_seen"] <= end),
+                  key=lambda cid: cards[cid]["first_seen"])
 
 
 def _went_silent(card: dict, start: float, end: float, after: float) -> bool:

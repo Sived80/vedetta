@@ -15,7 +15,7 @@ from pathlib import Path
 
 os.environ["VEDETTA_DATA_DIR"] = tempfile.mkdtemp()      # never the real folder of the developer
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "vedetta"))
-from app.scan import dhcp, mdns_listener, probe  # noqa: E402
+from app.scan import dhcp, mdns_listener, probe, probe_mobile  # noqa: E402
 
 GOLDEN = Path(__file__).parent / "golden" / "probe_full.json"
 N = 4000
@@ -82,9 +82,9 @@ probe.ha_registry.choose_name = rec("ha.choose_name", lambda card: ENV["ha_choic
 probe.identify_brand = rec("identify_brand", lambda mac, **kw: dict(ENV["ident"]))
 probe.match_model = rec("match_model", lambda texts: ENV["model_class"])
 probe.battery_assess = rec("battery_assess", lambda **kw: (ENV["battery"], ENV["battery_source"]))
-probe.mobile_assess = rec("mobile_assess", lambda **kw: {"mobile": ENV["mobile"], "score": ENV["score"], "reason": ENV["reason"]})
-probe.presence_churn = rec("presence_churn", lambda i: ENV["churn"])
-probe.presence_mac_changes = rec("presence_mac_changes", lambda i: ENV["macch"])
+probe_mobile.mobile_assess = rec("mobile_assess", lambda **kw: {"mobile": ENV["mobile"], "score": ENV["score"], "reason": ENV["reason"]})
+probe_mobile.presence_churn = rec("presence_churn", lambda i: ENV["churn"])
+probe_mobile.presence_mac_changes = rec("presence_mac_changes", lambda i: ENV["macch"])
 probe.default_gateway = rec("default_gateway", lambda: ENV["gw"])
 probe.roles.upnp_types = rec("upnp_types", lambda ip: ENV["upnp"])
 from app.scan import probe_names  # noqa: E402

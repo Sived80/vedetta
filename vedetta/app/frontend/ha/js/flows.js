@@ -61,6 +61,12 @@ function flRefresh() {
     e.textContent = list.filter(function (s) { return flOn(s, flTab); }).length + "/" + list.length;
   });
 }
+// The question under a step being switched off (flAsk): keep it or switch it off; nothing for any other step.
+function flStepAsk(s) {
+  if (!(flAsk && flAsk.p === flTab && flAsk.id === s.id)) return "";
+  return '<div class="fl-ask" role="alert"><p>' + esc(t("js.flows.ask_" + s.id)) + '</p><div class="fl-ask-b"><button type="button" class="btn text rp" data-fl="ask-keep">' +
+    esc(t("js.flows.ask_keep")) + '</button><button type="button" class="btn filled rp" data-fl="ask-off">' + esc(t("js.flows.ask_off")) + "</button></div></div>";
+}
 function renderFlows(focusTab) {
   let r = S.fl, html = '<div class="mi-header"><button type="button" class="icon-btn touch rp" data-fl="close" aria-label="' +
     esc(t("js.ha.more.close")) + '">' + icon("close") + '</button><div class="mi-titles"><h2 class="mi-title" id="flows-title">' +
@@ -84,10 +90,7 @@ function renderFlows(focusTab) {
       html += '<label class="fl-row' + (locked ? " locked" : "") + '"><span class="fl-text"><b>' + esc(s.label) +
         (locked ? '<span class="fl-req">' + icon("lock") + esc(t("js.flows.required")) + "</span>" : "") + "</b><span>" + esc(s.description) +
         '</span></span><input type="checkbox" class="fl-sw" data-p="' + flTab + '" data-step="' + esc(s.id) + '"' + (flOn(s, flTab) ? " checked" : "") + (locked ? " disabled" : "") + "></label>";
-      if (flAsk && flAsk.p === flTab && flAsk.id === s.id) {
-        html += '<div class="fl-ask" role="alert"><p>' + esc(t("js.flows.ask_" + s.id)) + '</p><div class="fl-ask-b"><button type="button" class="btn text rp" data-fl="ask-keep">' +
-          esc(t("js.flows.ask_keep")) + '</button><button type="button" class="btn filled rp" data-fl="ask-off">' + esc(t("js.flows.ask_off")) + "</button></div></div>";
-      }
+      html += flStepAsk(s);
     });
     html += "</div></section>";
   });

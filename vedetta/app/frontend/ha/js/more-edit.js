@@ -7,6 +7,7 @@ import { closeMore, miHeader, renderMore } from "./more-info.js";
 import { loadGraph } from "./more-graph.js";
 import { relinkTaken } from "./more-attrs.js";
 import { schedule } from "./live.js";
+import { pauseOf, readHours } from "./more-quiet.js";
 
 export function renderRename(d) {
   const mode = d.mobile_mode || "auto";
@@ -409,6 +410,8 @@ dlg.addEventListener("click", function (e) {
     });
     return;
   }
+  const qday = e.target.closest("[data-qday]");
+  if (qday) { const on = !qday.classList.contains("on"); qday.classList.toggle("on", on); qday.setAttribute("aria-pressed", String(on)); return; }
   const act = e.target.closest("[data-act]");
   if (!act) return;
   const d = S.devices.get(S.open);
@@ -449,7 +452,16 @@ dlg.addEventListener("click", function (e) {
     case "relink": if (d) relinkDevice(d.id, act); break;
     case "rename-auto": if (d) renameAuto(d, act); break;
     case "notouch": if (d) { const off = !d.no_touch; saveOverride(d, { no_touch: off }, true).then(function (saved) { if (saved) snack(t(off ? "js.ha.notouch.added" : "js.ha.notouch.removed"), { kind: "success" }); }); } break;
-    case "watch": if (d) { const watch = !d.watch; saveOverride(d, { watch: watch }, true).then(function (saved) { if (saved) watchSaid(watch); }); } break;
+    case "watch":       // the bell of a watched card opens its quiet time (1.3: pause, fixed hours, stop watching); off, it turns it on
+      if (d && d.watch) { S.mi.view = "quiet"; renderMore(); break; }
+      if (d) saveOverride(d, { watch: true }, true).then(function (saved) { if (saved) watchSaid(true); });
+      break;
+    case "watch-off": if (d) saveOverride(d, { watch: false }, true).then(function (saved) { S.mi.view = "main"; renderMore(); if (saved) watchSaid(false); }); break;
+    case "quiet-for": if (d) { const p = pauseOf(act.dataset.v); saveQuiet(d, p.body, p.local); } break;
+    case "quiet-hours":
+      if (d) { const h = readHours(); if (h) saveQuiet(d, { quiet_hours: h }, { quiet_hours: h }); else snack(t("js.ha.quiet.bad"), { kind: "warning" }); }
+      break;
+    case "quiet-hours-off": if (d) saveQuiet(d, { quiet_hours: null }, { quiet_hours: null }); break;
     case "share":
       if (d && d.ha_share) { S.mi.view = "unshare"; renderMore(); break; }
       if (d) saveOverride(d, { ha_share: true }, true).then(function (saved) { if (saved) snack(t("js.ha.share.added"), { kind: "success" }); });
@@ -463,6 +475,15 @@ dlg.addEventListener("click", function (e) {
     case "remove-confirm": if (d) removeDevice(d, act); break;
   }
 });
+// The quiet time saved: the card shows it at once (the server sends the card again later), the view is drawn again.
+function saveQuiet(d, body, local) {
+  api("/api/devices/" + encodeURIComponent(d.id) + "/override", { method: "POST", json: body }).then(function () {
+    Object.keys(local).forEach(function (k) { if (local[k] === null) delete d[k]; else d[k] = local[k]; });
+    S.dirty.layout = true;
+    renderMore();
+    snack(t("js.ha.quiet.saved"), { kind: "success" });
+  }, function () { snack(t("js.ha.toast.error"), { kind: "error" }); });
+}
 // The bell on: it promises an alert only when someone gets the alerts (a recipient in Alerts, or the events on); after the install nobody
 // does, and the notice says where to choose (19/11 review). If the settings cannot be read, the usual notice.
 function watchSaid(watch) {

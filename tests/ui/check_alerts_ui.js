@@ -94,20 +94,26 @@ const bell = () => q("#more .mi-watch");
   check(bell().getAttribute("aria-pressed") === "true" && bell().classList.contains("on"), "accesa: premuta");
   const tileBell = () => q('.tile[data-id="d2"] .tile-watch');
   check(!!tileBell() && !tileBell().hidden && tileBell().title.length > 0, "accesa: sulla tile compare la campanella in basso a sinistra dell'icona");
+  // 1.3 (decision B): on, the bell opens the quiet view; "Stop monitoring" there turns it off
+  const bellOff = async () => { bell().click(); await wait(50); q('#more [data-act="watch-off"]').click(); await wait(200); };
   bell().click();
+  await wait(100);
+  check(overrides.length === 1 && !!q("#more .qt"), "on: another tap opens the quiet view and saves nothing");
+  q('#more [data-act="watch-off"]').click();
   await wait(200);
-  check(overrides.length === 2 && overrides[1].watch === false && bell().getAttribute("aria-pressed") === "false", "un altro tocco la spegne (watch: false)");
-  check(tileBell().hidden, "spenta: la campanella sparisce dalla tile");
+  check(overrides.length === 2 && overrides[1].watch === false && bell().getAttribute("aria-pressed") === "false", "Stop monitoring turns it off (watch: false)");
+  check(tileBell().hidden, "off: the bell leaves the tile");
   // a slow server: the bell changes at the touch, not when the answer comes
   let release;
   overrideHold = new Promise((r) => { release = r; });
   bell().click();
   await wait(60);
-  check(bell().getAttribute("aria-pressed") === "true" && !tileBell().hidden, "server lento: la campanella si accende subito al tocco, senza aspettare la risposta");
+  check(bell().getAttribute("aria-pressed") === "true" && !tileBell().hidden, "slow server: the bell turns on at the touch, without waiting for the answer");
   release();
   await wait(100);
-  check(overrides.length === 3 && overrides[2].watch === true && bell().getAttribute("aria-pressed") === "true", "e resta accesa quando il server ha salvato");
-  // two quick taps on a slow server: the second waits for the first, the bell ends as the last tap and as the server (19/11 review)
+  check(overrides.length === 3 && overrides[2].watch === true && bell().getAttribute("aria-pressed") === "true", "and stays on when the server has saved");
+  // two quick taps on a slow server: the first turns it on, the second opens the quiet view; one save only
+  await bellOff();
   let release2;
   overrideHold = new Promise((r) => { release2 = r; });
   const ovBefore = overrides.length;
@@ -115,28 +121,26 @@ const bell = () => q("#more .mi-watch");
   await wait(20);
   bell().click();
   await wait(20);
-  check(overrides.length === ovBefore + 1, "il secondo tocco aspetta il primo (" + (overrides.length - ovBefore) + " inviati)");
   overrideHold = null;
   release2();
   await wait(200);
-  check(overrides.length === ovBefore + 2 && overrides[overrides.length - 1].watch === true && bell().getAttribute("aria-pressed") === "true", "poi parte il secondo: accesa, come l'ultimo tocco");
+  check(overrides.length === ovBefore + 1 && overrides[overrides.length - 1].watch === true && !!q("#more .qt"), "two quick taps: one save (on), then the quiet view");
+  q('#more [data-act="back"]').click();
+  await wait(50);
   // nobody gets the alerts (no recipient, events off, as after the install): the bell says so instead of promising (19/11 review)
   const cfgWas = cfg;
-  bell().click();
-  await wait(200);
+  await bellOff();
   cfg = { ha_events: false, notify_service: "", notify_order: [] };
   bell().click();
   await wait(300);
   const snacks = Array.from(doc.querySelectorAll(".snack")), said = snacks.length ? snacks[snacks.length - 1].textContent : "";
-  check(said.includes(HA["js.ha.watch.added_nobody"]), "nessun destinatario: la campanella lo dice invece di promettere (" + said + ")");
+  check(said.includes(HA["js.ha.watch.added_nobody"]), "no recipient: the bell says so instead of promising (" + said + ")");
   cfg = cfgWas;
   overrideHold = "fail";
-  bell().click();
-  await wait(150);
-  check(bell().getAttribute("aria-pressed") === "true" && !tileBell().hidden && !!q(".snackbar, .snack, [role=status]"), "se il salvataggio fallisce torna com'era e lo dice");
+  await bellOff();
+  check(bell().getAttribute("aria-pressed") === "true" && !tileBell().hidden && !!q(".snackbar, .snack, [role=status]"), "if saving fails it goes back as it was and says so");
   overrideHold = null;
-  bell().click();
-  await wait(150);
+  await bellOff();
   overrides.length = 2;                                 // the counts below are the ones of the first two touches
   q('#more [data-act="back"]') ? q('#more [data-act="back"]').click() : null;
   const more = q("#more");

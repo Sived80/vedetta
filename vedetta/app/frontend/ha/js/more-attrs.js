@@ -2,6 +2,7 @@
 import { $, ago, api, canOpen, devIcon, esc, familiesOf, familyLabel, familyOf, icon, t, typeLabel } from "./core.js";
 import { S } from "./core-ui.js";
 import { DEBUG } from "./debug.js";
+import { quietNow } from "./more-quiet.js";
 import { deepOffText, deepOneBusy } from "./deep.js";
 import { batteryTitle, chipText } from "./filters.js";
 import { viaText } from "./tile.js";
@@ -209,9 +210,10 @@ export function miActions(d) {
     icon("flag") + "</button>";
   // "Tell me if it disappears" (the Sentinel): a plain icon button next to the flag, the bell rings when it is on (aria-pressed tells the state).
   const watchOn = !!(d && d.watch);
-  const watchTip = esc(t(watchOn ? "js.ha.watch.remove" : "js.ha.watch.add"));
+  const watchTip = esc(t(watchOn ? "js.ha.watch.menu" : "js.ha.watch.add"));
+  // In its quiet time (more-quiet.js) the bell sleeps.
   const bell = '<button type="button" class="icon-btn small mi-watch rp' + (watchOn ? " on" : "") + '" data-act="watch" title="' + watchTip + '" aria-label="' + watchTip + '" aria-pressed="' + watchOn + '">' +
-    icon(watchOn ? "bell-ring" : "bell-outline") + "</button>";
+    icon(!watchOn ? "bell-outline" : quietNow(d) ? "bell-sleep" : "bell-ring") + "</button>";
   // "Don't touch" (#118, #122): only watched, never asked anything (no latency check, no port check, no deep search); the shield is on when the
   // person chose it. Not an eye: the eye on a tile already says "Vedetta is not sure of this device".
   const handsOff = !!(d && d.no_touch);

@@ -186,8 +186,41 @@ def successions(features: dict[str, dict], only=None) -> dict[str, str]:
     predecessors, or a predecessor with two possible successors, gives nothing (decision 2A: when in doubt, a new device as today).
     `only`: keep just the successions whose new MAC is in it (all the private MACs are judged anyway, so that an ambiguity is always seen)."""
     private = [m for m in sorted(features) if "first" in features[m] and is_locally_administered(m)]
-    found = _unambiguous(_succession_pairs(features, private)) if len(private) > 1 else {}
+    found = _unambiguous(_direct_steps(_succession_pairs(_own_names(features), private))) if len(private) > 1 else {}
     return found if only is None else {new: old for new, old in found.items() if new in only}
+
+
+def _direct_steps(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """The pairs without the jumps two steps explain: a phone that changed twice (A -> B -> C) also matches A -> C, which made A and C look
+    ambiguous and dropped every step (discussion #123)."""
+    linked = set(pairs)
+    middles = {b for _a, b in pairs}
+    return [(a, c) for a, c in pairs if not any((a, b) in linked and (b, c) in linked for b in middles)]
+
+
+def _own_names(features: dict[str, dict]) -> dict[str, dict]:
+    """The features without the DHCP name of a MAC that another MAC online at the same time also sends: two phones with the default name
+    ("iPhone") are not one device because the name agrees. A name only one device uses at a time stays."""
+    sess = {m: _sessions(f) for m, f in features.items() if "first" in f}
+    by_name: dict[str, list[str]] = {}
+    for m in sess:
+        if features[m].get("hostname"):
+            by_name.setdefault(features[m]["hostname"], []).append(m)
+    shared = set()
+    for macs in by_name.values():
+        shared |= _online_together(macs, sess)
+    return {m: ({k: v for k, v in f.items() if k != "hostname"} if m in shared else f) for m, f in features.items()}
+
+
+def _online_together(macs: list[str], sess: dict) -> set:
+    """The MACs of one name that were online at the same time as another MAC of that name."""
+    return {m for m in macs if any(o != m and _together(sess[m], sess[o]) for o in macs)} if len(macs) > 1 else set()
+
+
+def _together(a: list, b: list) -> bool:
+    """Two MACs active at the same time at least once, for longer than the few seconds a handover may show (SUCCESSION_OVERLAP_S: the
+    sources are timed differently)."""
+    return any(min(e1, e2) - max(s1, s2) > SUCCESSION_OVERLAP_S for s1, e1, _ in a for s2, e2, _ in b)
 
 
 def _unambiguous(pairs: list[tuple[str, str]]) -> dict[str, str]:

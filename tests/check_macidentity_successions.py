@@ -58,8 +58,9 @@ assert run(dev(*PHONE, start=0, end=2 * H), dev(*PHONE, start=H, end=3 * H, ip="
 assert run(dev(*PHONE, start=H + 60, end=3 * H), dev(*PHONE, start=0, end=H)) == {OLD: NEW}
 # 8. ambiguity gives nothing: two old MACs that could be the new one, or one old MAC with two possible successors
 OLD2 = "DA:00:00:00:00:03"
+# a chain old -> old2 -> new is not a doubt (1.3, discussion #123: a phone that rotated twice): its two direct steps, never the long jump
 assert run(dev(cid="01:aa:bb", start=0, end=H), dev(cid="01:aa:bb", start=5 * H, end=6 * H),
-           {OLD2: dev(cid="01:aa:bb", start=2 * H, end=3 * H)}) == {}, "a chain old -> old2 -> new is not resolved in one step"
+           {OLD2: dev(cid="01:aa:bb", start=2 * H, end=3 * H)}) == {OLD2: OLD, NEW: OLD2}, "a chain old -> old2 -> new gives its two steps"
 NEW2 = "DA:00:00:00:00:04"
 assert run(dev(cid="01:aa:bb", start=0, end=H), dev(cid="01:aa:bb", start=2 * H, end=3 * H, ip="192.168.1.31"),
            {NEW2: dev(cid="01:aa:bb", start=2 * H, end=3 * H, ip="192.168.1.32")}) == {}

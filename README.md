@@ -59,6 +59,12 @@ Sources, weights and certainty bars, all in the open: [Recognition](docs/RECOGNI
 
 And of course it names every device: name, brand, model and type, with every clue in the open. [How it recognizes a device](#how-it-recognizes-a-device)
 
+<br>
+<h3 align="center">Buy me a coffee?</h3>
+<p align="center">Free and open source, and it stays that way.<br>A coffee keeps it going.</p>
+<p align="center"><a href="https://ko-fi.com/vedetta"><img src="docs/images/button-coffee.svg" alt="Buy me a coffee on Ko-fi" height="40"></a></p>
+<br>
+
 ## Install
 
 > [!IMPORTANT]
@@ -80,9 +86,6 @@ And of course it names every device: name, brand, model and type, with every clu
 
 **A device is wrong or unknown?** Every report becomes a fix, and you can [teach it a device](docs/DEVELOPMENT.md).<br>
 <a href="https://github.com/Sived80/vedetta/issues/new/choose"><img src="docs/images/button-report.svg" alt="Report a device" height="40"></a>
-
-**Free and open source, and it stays that way.** A coffee keeps it going.<br>
-<a href="https://ko-fi.com/B8D228NOWZ"><img src="docs/images/button-kofi.svg" alt="Support on Ko-fi" height="40"></a>
 
 ⭐ Names your devices right? A star helps others find it. *Watch › Custom › Releases* tells you about new versions.
 

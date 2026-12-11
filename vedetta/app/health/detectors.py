@@ -45,17 +45,20 @@ def periodic_dropout(signals: dict, params: dict) -> list[Evidence]:
 
 
 def simultaneous_drop(signals: dict, params: dict) -> list[Evidence]:
-    """Many fixed devices that drop in the same short stretch of time (a common cause): at least min_devices, and at least min_fraction of the fixed devices that are known (signals["devices"]), inside one bin of
-    bin_s seconds, within the last window_s."""
+    """Many fixed devices that drop in the same short stretch of time (a common cause: a switch, an access point, a power strip): at least
+    min_devices within together_s seconds of the first of them (a window that slides, so a group is never cut in two at the edge of a time
+    slot), within the last window_s. The size of the network does not matter (1.3: a 5-port switch has four devices behind it; on the real
+    exports from 1.0 on, 4+ fixed devices dropping together were only real outages). The biggest group of the window is the evidence."""
     now, devices = signals.get("now"), signals.get("devices")
     if not isinstance(now, (int, float)) or not isinstance(devices, int) or devices < 1:
         return []
-    bins: dict[int, set] = {}
-    for device, times in _recent(signals, now, params["window_s"]).items():
-        for t in times:
-            bins.setdefault(int(t // params["bin_s"]), set()).add(device)
-    group = max(bins.values(), key=len, default=set())
-    if len(group) >= params["min_devices"] and len(group) >= params["min_fraction"] * devices:
+    drops = sorted((t, device) for device, times in _recent(signals, now, params["window_s"]).items() for t in times)
+    group: set = set()
+    for k, (t0, _device) in enumerate(drops):
+        here = {device for t, device in drops[k:] if t - t0 <= params["together_s"]}
+        if len(here) > len(group):
+            group = here
+    if len(group) >= params["min_devices"]:
         return [Evidence("lan", {"devices": len(group), "of": devices, "ids": sorted(group)})]
     return []
 

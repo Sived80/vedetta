@@ -47,10 +47,16 @@ assert len(found) == 1 and found[0].subject == "lan" and found[0].data == {"devi
 # the ids are those of the biggest group of the hour, not of every device that dropped
 mixed = dict(together, late=[NOW - 300], later=[NOW - 100])
 assert detectors.simultaneous_drop(sig(mixed, devices=20), TOGETHER)[0].data["ids"] == ["d0", "d1", "d2", "d3", "d4", "d5"]
-# four is not enough, and neither is a crowd that is a small part of a big network
-assert detectors.simultaneous_drop(sig({"d%d" % i: [NOW - 1800] for i in range(4)}, devices=20), TOGETHER) == []
-assert detectors.simultaneous_drop(sig({"d%d" % i: [NOW - 1800] for i in range(5)}, devices=60), TOGETHER) == [], "5 of 60 is 8%: below the share"
-assert detectors.simultaneous_drop(sig({"d%d" % i: [NOW - 1800] for i in range(6)}, devices=60), TOGETHER) != [], "6 of 60 is 10%: a switch or an access point that goes down takes a share like this"
+# 1.3: four is enough on any network, the size of the network does not matter: a 5-port switch has four devices behind it (the user, 11/12).
+# Measured on the real exports from 1.0 on: groups of 4+ fixed devices dropping within 3 minutes were only real outages (12, 18, 27 devices).
+for size in (8, 20, 60, 150):
+    assert detectors.simultaneous_drop(sig({"d%d" % i: [NOW - 1800] for i in range(4)}, devices=size), TOGETHER) != [], "4 of %d: a small switch" % size
+assert detectors.simultaneous_drop(sig({"d%d" % i: [NOW - 1800] for i in range(3)}, devices=8), TOGETHER) == [], "three is not enough: two or three together happen by chance"
+# a group is not cut in two at the edge of a time slot: four drops within a few seconds around a multiple of the slot are one group
+edge = (NOW - 1800) // 120 * 120         # the edge of the 2-minute slots the doctor used before 1.3
+assert detectors.simultaneous_drop(sig({"a": [edge - 5], "b": [edge - 3], "c": [edge + 2], "d": [edge + 4]}, devices=150), TOGETHER) != [], "two and two across the edge are four"
+# four over ten minutes are not together
+assert detectors.simultaneous_drop(sig({"d%d" % i: [NOW - 1800 + i * 200] for i in range(4)}, devices=20), TOGETHER) == []
 # drops spread over the hour are not together; old ones are not looked at
 spread = {"d%d" % i: [NOW - 3000 + i * 600] for i in range(6)}
 assert detectors.simultaneous_drop(sig(spread), TOGETHER) == []

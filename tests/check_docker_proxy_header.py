@@ -131,8 +131,9 @@ check(proxy.get("/api/ha/summary", headers=ALICE).status_code == 200, "a user in
 check(proxy.get("/api/ha/summary", headers={"Remote-User": "carol"}).status_code == 200, "case does not matter")
 log.lines.clear()
 check(proxy.get("/api/ha/summary", headers={"Remote-User": "bob"}).status_code == 401, "a user not in the list does not")
-check(proxy.get("/api/ha/summary", headers={"Remote-User": "bob"}).status_code == 401 and len([x for x in log.lines if "'bob'" in x]) == 1,
-      "the log says it once for that user")
+check(proxy.get("/api/ha/summary", headers={"Remote-User": "bob"}).status_code == 401
+      and len([x for x in log.lines if "A user from the proxy ignored" in x]) == 1 and not any("bob" in x for x in log.lines),
+      "the log says it once for that user, without the name (code scanning #9: the log goes into the exports)")
 os.environ.pop("VEDETTA_AUTH_USERS")
 
 # ---- 6) the start-up guard
@@ -193,8 +194,9 @@ os.environ["VEDETTA_AUTH_USERS"] = "alice"
 log.lines.clear()
 for i in range(300):
     client("2001:db8::%x" % (i + 1)).get("/api/ha/summary", headers=ALICE)
-check(proxy.get("/api/ha/summary", headers={"Remote-User": "mallory"}).status_code == 401 and any("'mallory'" in x for x in log.lines),
-      "300 strangers do not silence the line about a user of the real proxy")
+check(proxy.get("/api/ha/summary", headers={"Remote-User": "mallory"}).status_code == 401
+      and any("A user from the proxy ignored" in x for x in log.lines) and not any("mallory" in x for x in log.lines),
+      "300 strangers do not silence the line about a user of the real proxy (said without the name)")
 strangers = len([x for x in log.lines if "not a trusted proxy" in x])
 check(header.MAX_TOLD - 5 <= strangers <= header.MAX_TOLD and len([x for x in log.lines if "not logged until a restart" in x]) == 1,
       "the lines about strangers stop at %d (%d in this run), and say so once" % (header.MAX_TOLD, strangers))

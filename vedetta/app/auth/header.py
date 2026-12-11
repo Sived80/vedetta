@@ -174,7 +174,7 @@ def user(scope, peer: str) -> str | None:
         _tell("value", peer, "Header %s from %s ignored: written twice, empty, too long or with control characters", name, peer)
         return None
     if not _allowed(value):
-        _tell("user", value.casefold(), "User %r from the proxy ignored: not in VEDETTA_AUTH_USERS", value)
+        _tell("user", value.casefold(), "A user from the proxy ignored: not in VEDETTA_AUTH_USERS")    # never the name (code scanning #9)
         return None
     return value
 
@@ -186,8 +186,8 @@ def main() -> int:
         print(found)
         return 1
     if header_name():
-        print("Login through the reverse proxy: header %s from %s%s" % (
-            header_name(), trusted_text(), ", users: " + " ".join(_words("VEDETTA_AUTH_USERS")) if _words("VEDETTA_AUTH_USERS") else ""))
+        users = len(_words("VEDETTA_AUTH_USERS"))         # how many, never the names: the log goes into the exports (code scanning #9)
+        print("Login through the reverse proxy: header %s from %s%s" % (header_name(), trusted_text(), ", %d users allowed" % users if users else ""))
     return 0
 
 

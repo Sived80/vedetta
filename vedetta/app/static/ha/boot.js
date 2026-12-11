@@ -27,7 +27,8 @@
 
 // The theme of Home Assistant (1.3, D#111). The page of the panel lives on the address of Home Assistant, so it can read the colours of the
 // active theme from the page around it (the theme each person chose in their profile, on that device) and use them as they are: backgrounds,
-// cards (see-through ones included), text, main colour, dividers, corners, and the picture a "glass" theme puts behind everything. It follows
+// cards (as the cards of a dashboard: --ha-card-background first, see-through ones included), text, main colour, dividers, corners, and the
+// picture a "glass" theme puts behind everything. It follows
 // a change at once. Windows and menus get the tint of the cards made solid (--ha-solid-surface): in Home Assistant a window covers what is
 // under it with a scrim, here it covers the page. The page's own colours that the theme does not give are the dark or light ones, as its
 // cards are. Choices: "ha" (offered and the default inside Home Assistant), "auto", "light", "dark"; saved in this browser.
@@ -77,6 +78,8 @@ function haThemeApi(root) {
     var page = rgba(cs.getPropertyValue("--primary-background-color").trim()) || [255, 255, 255, 1];
     var c = rgba(cs.getPropertyValue("--card-background-color").trim()), solid = c ? over(c, over(page, [255, 255, 255, 1])) : over(page, [255, 255, 255, 1]);
     VARS.forEach(function (n) { var v = cs.getPropertyValue(n).trim(); if (v) put(n, v); });
+    var dash = cs.getPropertyValue("--ha-card-background").trim();
+    if (dash) put("--card-background-color", dash);       // the cards of a dashboard use this first (ha-card): the glass of a glass theme
     put(OWN[0], css(solid));
     var picture = cs.getPropertyValue("--lovelace-background").trim();
     if (picture) { put(OWN[1], picture); root.setAttribute("data-ha-bg", ""); }

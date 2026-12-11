@@ -13,7 +13,7 @@ Network card → **Health**. It opens four tiles: **Addresses**, **Drops**, **Re
 | Tile | Problem | When it speaks |
 |---|---|---|
 | Addresses | **Duplicate address**: two devices use the same IP | the two answer for that address together for at least 5 minutes, or take turns at it again and again |
-| Drops | **Devices that drop together** | at least 5 devices, and at least 1 in 10, go away within the same 2 minutes |
+| Drops | **Devices that drop together** | at least 4 fixed devices (a small switch, a power strip) go away within 3 minutes of each other, on a network of any size; phones are left out |
 | Restarts | **A device that restarts at a steady pace** | at least 5 drops in a day, between 2 minutes and 6 hours apart, at a regular rhythm |
 | Latency | **Your router answers much slower** | its last 15 minutes are at least 3 times slower, and 3 ms slower, than the 6 hours before |
 

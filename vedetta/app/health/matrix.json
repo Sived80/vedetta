@@ -88,9 +88,8 @@
       "min_cycles": 1,
       "clear_cycles": 3,
       "window_s": 3600,
-      "bin_s": 120,
-      "min_devices": 5,
-      "min_fraction": 0.1
+      "together_s": 180,
+      "min_devices": 4
     },
     "signals": [
       "PRES"

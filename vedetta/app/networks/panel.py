@@ -19,7 +19,7 @@ from ..storage.history import history
 from . import activity, caps, host_read
 from .model import Network
 
-DNS_SOURCE = "nmap"            # the name source of a reverse lookup through the system's resolver (recognition/naming.py)
+DNS_SOURCES = ("dns", "nmap")  # the name sources of a reverse lookup through the system's resolver (recognition/naming.py): scan/ptr (#120), nmap
 MDNS_RECENT_S = 24 * 3600
 
 
@@ -72,7 +72,7 @@ def describe(network: Network, seen: Seen, name: str | None, main: bool, answers
     vlan = (host_read.vlan_for(network.cidr, seen.host) if direct else None) or network.vlan
     facts = caps.Facts(direct=direct, main=main, touch=network.touch, cidr=str(network.cidr), vlan=vlan,
                        answers=(life["on"] > 0 or life["cards"] == 0) if answers is None else answers,
-                       dns_names=any(src == DNS_SOURCE and _in(network, ip) for _, ip, src in seen.cards),
+                       dns_names=any(src in DNS_SOURCES and _in(network, ip) for _, ip, src in seen.cards),
                        trackers=any(_in(network, ip) for ip in seen.trackers), mdns=any(_in(network, ip) for ip in seen.mdns),
                        snmp=any(_in(network, ip) for ip in seen.snmp), ha_ip=seen.own_ip, iface=seen.iface,
                        ha_leg=not direct and host_read.has_leg(network.cidr, seen.host))

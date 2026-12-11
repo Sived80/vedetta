@@ -40,6 +40,7 @@ A function that is not available yet shows **How to turn it on**: a few steps fo
 On a network behind the router:
 
 - devices are found by **ping, every 15 minutes**; the ones there at the start are the starting point, with no alert;
+- the **name** of a device that answers comes from your DNS (a reverse lookup to the resolver Vedetta uses, at most once a day per address, never a packet to the device), also with Ports off; a name you choose always stays;
 - **Ports** has a switch: on, Vedetta also reads ports and model, as on your own network;
 - the **MAC** of a device does not cross the router: it comes from the router's integration in Home Assistant, or from the router itself over read-only **SNMP v2c** (address and community in the panel; the community stays in Vedetta's data and is never shown again or exported);
 - without the router integration in Home Assistant, a device that changes address looks new.

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from ..ha import ha_registry
-from . import dhcp, mdns_listener
+from . import dhcp, mdns_listener, ptr
 from .probe_record import Facts, Product
 from ..i18n import t_or as i18n_t_or
 from ..recognition import naming, name_owner, same_device
@@ -108,7 +108,7 @@ def _name_candidates(f: Facts) -> list:
     return [
         ("adapter", f.scan_info.get("api_name")), ("mdns", f.scan_info.get("mdns_name")),
         ("upnp", f.scan_info.get("upnp_name")), ("upnp", (roles.snapshot().get("names") or {}).get(f.ip)),
-        ("dhcp", f.dhcp_name), ("netbios", f.scan_info.get("netbios_name")), ("onvif", f.scan_info.get("onvif_name")),
+        ("dhcp", f.dhcp_name), ("dns", ptr.name_of(f.ip)), ("netbios", f.scan_info.get("netbios_name")), ("onvif", f.scan_info.get("onvif_name")),
         ("tls", naming.cn_host(f.scan_info.get("tls_subject"))), ("web", naming.title_name(f.scan_info.get("http_title"))),
     ]
 

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
 """1.0 step P11 (decisions 1A, 2A): routedwatch, the ping sweep of the networks behind the router, with a spy on what leaves.
 - only the confirmed networks seen through the router are swept: a paused one, one reached through the host's own interface and the main
-  one never; the excluded range never; one ping per address and nothing else leaves (no connection, no socket, no process: no port, no ARP,
-  no name request);
+  one never; the excluded range never; one ping per address and nothing else reaches a device (no connection, no socket, no process: no port,
+  no ARP); the resolver of the host is asked the DNS name of the addresses that answered, and only of those (#120, scan/ptr);
 - the first sweep is the starting point (listed as new, no alert); a device never seen afterwards is alerted once, in the words of the home
   network with "MAC -" when the MAC is unknown, and never again; with the trackers of Home Assistant the alert carries the MAC;
 - the button «Search devices» sweeps too and lists the addresses that answered and are not a card;
@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "vedetta"))
 from app import maclayer, netutil, newdevicewatch, routedwatch  # noqa: E402
 from app.networks import registry  # noqa: E402
 from app.routes import scan_routes  # noqa: E402
-from app.scan import latency  # noqa: E402
+from app.scan import latency, ptr  # noqa: E402
 from app.storage import devices_config, network_store, newdevices, passive_store  # noqa: E402
 from app.storage.history import history  # noqa: E402
 
@@ -69,6 +69,15 @@ class FakeState:
 
 
 latency.icmp_ms = fake_icmp
+NAMED: list = []
+
+
+async def fake_resolve(ip):
+    NAMED.append(ip)
+    return None
+
+
+ptr.resolve = fake_resolve
 fake = routedwatch.state = FakeState()
 newdevicewatch.settings.alerts_enabled = lambda: True
 
@@ -89,6 +98,7 @@ SWEPT = sorted("192.168.60.%d" % i for i in range(1, 15) if not 10 <= i <= 12)
 # 1) the first sweep: only the pings of the confirmed network behind the router, the starting point
 listed = asyncio.run(sweep())
 assert sorted(PINGED) == SWEPT and not TOUCHED, (PINGED, TOUCHED)
+assert sorted(NAMED) == sorted(ANSWER), ("the DNS is asked only the addresses that answered", NAMED)
 assert fake.alerts == [] and fake.lists == [], "the starting point: no alert"
 rows = {r["ip"]: r for r in history.routed_rows("iot")}
 assert sorted(rows) == sorted(ANSWER) and all(r["mac"] is None for r in rows.values()), rows

@@ -87,7 +87,17 @@ def features_for_linking(rows: list[dict], sessions: list[dict], dhcp_seen: dict
         if by_mac.get(mac):
             f["sessions"] = by_mac[mac]
         f.update(_dhcp_features(seen.get(mac) or {}))
-    return feats
+    return drop_mac_client_ids(feats)
+
+
+def drop_mac_client_ids(feats: dict[str, dict]) -> dict[str, dict]:
+    """The DHCP client identifier of Android and iOS is "01" (Ethernet) + the MAC itself: it changes with the MAC and says nothing the MAC
+    does not, so it is left out (scored, it made two MACs of one phone "different": discussion #123). A real identifier (a DUID) stays."""
+    return {mac: ({k: v for k, v in f.items() if k != "client_id"} if _is_own_mac(mac, f.get("client_id")) else f) for mac, f in feats.items()}
+
+
+def _is_own_mac(mac: str, client_id) -> bool:
+    return isinstance(client_id, str) and client_id.lower() == "01" + mac.replace(":", "").replace("-", "").lower()
 
 
 def _activity_by_mac(rows: list[dict]) -> dict[str, dict]:

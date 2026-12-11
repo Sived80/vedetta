@@ -8,5 +8,9 @@
   "alert.other_device": "Dietro {name} rispondono ora due dispositivi diversi: {other}",
   "alert.device_down": "{label} ({ip}) non risponde",
   "alert.device_back": "{label} ({ip}) è tornato dopo {minutes} min",
-  "notify.test": "Prova da Vedetta: le notifiche funzionano"
+  "notify.test": "Prova da Vedetta: le notifiche funzionano",
+  "alert.network_down": "{network}: rete irraggiungibile, {n} dispositivi seguiti non rispondono",
+  "alert.network_back": "{network}: rete tornata, {n} dispositivi seguiti rispondono di nuovo dopo {minutes} min",
+  "alert.network_down_one": "{network}: rete irraggiungibile, {n} dispositivo seguito non risponde",
+  "alert.network_back_one": "{network}: rete tornata, {n} dispositivo seguito risponde di nuovo dopo {minutes} min"
 }

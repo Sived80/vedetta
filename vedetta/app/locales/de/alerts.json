@@ -8,5 +8,9 @@
   "alert.other_device": "Hinter {name} antworten jetzt zwei verschiedene Geräte: {other}",
   "alert.device_down": "{label} ({ip}) antwortet nicht",
   "alert.device_back": "{label} ({ip}) ist nach {minutes} Min. zurück",
-  "notify.test": "Test von Vedetta: Benachrichtigungen funktionieren"
+  "notify.test": "Test von Vedetta: Benachrichtigungen funktionieren",
+  "alert.network_down": "{network}: Netzwerk nicht erreichbar, {n} beobachtete Geräte antworten nicht",
+  "alert.network_back": "{network}: Netzwerk wieder da, {n} beobachtete Geräte antworten nach {minutes} min wieder",
+  "alert.network_down_one": "{network}: Netzwerk nicht erreichbar, {n} beobachtetes Gerät antwortet nicht",
+  "alert.network_back_one": "{network}: Netzwerk wieder da, {n} beobachtetes Gerät antwortet nach {minutes} min wieder"
 }

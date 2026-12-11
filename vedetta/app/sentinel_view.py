@@ -11,11 +11,12 @@ import json
 import time
 from collections.abc import Callable
 
-from . import paths
+from . import netutil, paths
 from .applog import logger
 from .atomic import write_atomic
 from .ha import ha_data, ha_notify
-from .sentinel import BACK, DOWN, Sentinel
+from .networks import registry
+from .sentinel import BACK, DOWN, NET_BACK, NET_DOWN, Sentinel
 
 STORE = paths.data_path("sentinel.json")
 _sentinel: Sentinel | None = None
@@ -75,8 +76,9 @@ def after_cycle(devices: dict, emit_alert: Callable[..., None], now: float | Non
     try:
         s = sentinel()
         s.forget_gone(set(devices), now)
+        network_of, network_out = _networks(devices)
         ready = s.due(now, lambda c: not (devices.get(c) or {}).get("online", False), lambda c: bool((devices.get(c) or {}).get("is_mobile")),
-                      watched)
+                      watched, network_of, network_out)
         s.mark_sent(ready, now)
         _announce(ready, emit_alert)
         _deliver(ready)
@@ -88,16 +90,44 @@ def after_cycle(devices: dict, emit_alert: Callable[..., None], now: float | Non
         return []
 
 
+def _networks(devices: dict):
+    """network_of(card) = (id, name) of its confirmed network, network_out(id) = every card of that network is offline (the router or the
+    line of the network is down, not the devices one by one). Nothing known about the networks yet: no grouping."""
+    cidr = netutil.last_network
+    if not cidr:
+        return None, None
+    scope = registry.scope_of(cidr)
+    nets, online = {}, {}
+    for card, device in devices.items():
+        net = scope.network_of(device.get("ip"))
+        if net is not None:
+            nets[card] = (net.id, net.name or str(net.cidr))
+            online[net.id] = online.get(net.id, False) or bool(device.get("online"))
+    return nets.get, lambda net_id: not online.get(net_id, True)
+
+
 def _announce(ready: list[dict], emit_alert) -> None:
     for ev in ready:
         p = ev.get("params") or {}
-        if ev["kind"] == DOWN:
+        if ev["kind"] in (NET_DOWN, NET_BACK):
+            _announce_network(ev, p, emit_alert)
+        elif ev["kind"] == DOWN:
             emit_alert(f"Non risponde: {p.get('label')} ({p.get('ip')})", "alert.device_down", label=p.get("label"), ip=p.get("ip"))
         elif ev["kind"] == BACK:
             minutes = max(1, round((p.get("away_s") or 0) / 60))
             emit_alert(f"Di nuovo in rete: {p.get('label')} ({p.get('ip')}) dopo {minutes} min", "alert.device_back",
                        label=p.get("label"), ip=p.get("ip"), minutes=minutes)
         # NEW: newdevicewatch has already announced it
+
+
+def _announce_network(ev: dict, p: dict, emit_alert) -> None:
+    network, count = p.get("network"), p.get("count")
+    if ev["kind"] == NET_DOWN:
+        emit_alert(f"Rete irraggiungibile: {network} ({count} dispositivi seguiti)", "alert.network_down", network=network, n=count)
+        return
+    minutes = max(1, round((p.get("away_s") or 0) / 60))
+    emit_alert(f"Rete tornata: {network} ({count} dispositivi seguiti) dopo {minutes} min", "alert.network_back", network=network, n=count,
+               minutes=minutes)
 
 
 def _deliver(ready: list[dict]) -> None:

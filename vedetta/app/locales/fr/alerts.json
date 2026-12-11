@@ -8,5 +8,9 @@
   "alert.other_device": "Deux appareils différents répondent désormais derrière {name} : {other}",
   "alert.device_down": "{label} ({ip}) ne répond pas",
   "alert.device_back": "{label} ({ip}) est de retour après {minutes} min",
-  "notify.test": "Test de Vedetta : les notifications fonctionnent"
+  "notify.test": "Test de Vedetta : les notifications fonctionnent",
+  "alert.network_down": "{network} : réseau injoignable, {n} appareils suivis ne répondent pas",
+  "alert.network_back": "{network} : réseau de retour, {n} appareils suivis répondent à nouveau après {minutes} min",
+  "alert.network_down_one": "{network} : réseau injoignable, {n} appareil suivi ne répond pas",
+  "alert.network_back_one": "{network} : réseau de retour, {n} appareil suivi répond à nouveau après {minutes} min"
 }

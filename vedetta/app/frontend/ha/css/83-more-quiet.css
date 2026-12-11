@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE */
+/* The quiet time of a watched card (more-quiet.js): the pauses, the days of the week, the two times. Fits 360 px: the days wrap. */
+
+@layer overrides {
+  .qt .qt-intro { margin: 0 0 4px; color: var(--secondary-text-color); font-size: 14px; line-height: 1.45; }
+  .qt h3 { margin: 0 0 10px; font-size: 14px; font-weight: 500; }
+  .qt .qt-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qt .qt-now { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; font-size: 14px; }
+  .qt .qt-now svg { width: 20px; height: 20px; fill: var(--primary-color); flex: none; }
+  .qt .qt-now .btn { margin-left: auto; }
+  .qt .qt-days { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .qt .qt-day { min-width: 40px; height: 36px; padding: 0 8px; border-radius: 18px; border: 1px solid var(--divider-color); background: transparent;
+    color: var(--primary-text-color); font: inherit; font-size: 13px; cursor: pointer; text-transform: capitalize; }
+  .qt .qt-day.on { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color); }
+  .qt .qt-times { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+  .qt .qt-times label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--secondary-text-color); }
+  .qt .qt-times input { font: inherit; font-size: 15px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--divider-color);
+    background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; }
+  .qt .field-hint { margin: 8px 0 12px; }
+  .mi-actions .btn.danger svg { width: 18px; height: 18px; fill: currentColor; }
+}

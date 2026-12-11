@@ -9,7 +9,7 @@ import time
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
-from .. import cardlink_cycle, i18n, inventory_view, studio_events
+from .. import cardlink_cycle, i18n, inventory_view, quiet, studio_events
 from ..applog import logger
 from ..ha.mqtt_ha import service as mqtt_service
 from ..networks import registry
@@ -227,6 +227,7 @@ async def api_device_override(device_id: str, request: Request):
     if "focus" in body:
         updated = _set_focus(device_id, body) or updated
     updated = _set_texts(device_id, body) or updated
+    updated = _set_quiet(device_id, body) or updated
     updated = _set_brand_type(device_id, body) or updated
     if not updated:
         raise HTTPException(404, "Dispositivo non trovato")
@@ -305,9 +306,23 @@ def _set_texts(device_id: str, body: dict):
     return updated
 
 
+def _set_quiet(device_id: str, body: dict):
+    """The quiet time of a watched card (1.3, quiet.py): "quiet_for" a pause (seconds of quiet.PAUSES_S, "back", null = none) and "quiet_hours"
+    its fixed window (null = none). A wrong value: 400, nothing changed."""
+    try:
+        until = quiet.until_from(body["quiet_for"], time.time()) if "quiet_for" in body else None
+        hours = quiet.hours_from(body["quiet_hours"]) if "quiet_hours" in body else None
+    except ValueError:
+        raise HTTPException(400, "Invalid quiet time")
+    updated = devices_config.set_override(device_id, "quiet_until", until) if "quiet_for" in body else None
+    if "quiet_hours" in body:
+        updated = devices_config.set_override(device_id, "quiet_hours", hours) or updated
+    return updated
+
+
 def _logged(body: dict) -> dict:
     """What the log tells of a choice: never the note or the address, only that they changed."""
-    return ({k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch", "no_touch") if k in body}
+    return ({k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch", "no_touch", "quiet_for", "quiet_hours") if k in body}
             | {k: "…" for k in ("note", "web_url") if k in body})
 
 

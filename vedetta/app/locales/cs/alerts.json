@@ -8,5 +8,11 @@
   "alert.other_device": "Za {name} nyní odpovídají dvě různá zařízení: {other}",
   "alert.device_down": "{label} ({ip}) neodpovídá",
   "alert.device_back": "{label} ({ip}) je zpět po {minutes} min",
-  "notify.test": "Test z Vedetty: oznámení fungují"
+  "notify.test": "Test z Vedetty: oznámení fungují",
+  "alert.network_down_few": "{network}: síť nedostupná, {n} sledovaná zařízení neodpovídají",
+  "alert.network_down": "{network}: síť nedostupná, {n} sledovaných zařízení neodpovídá",
+  "alert.network_back_few": "{network}: síť je zpět, {n} sledovaná zařízení opět odpovídají po {minutes} min",
+  "alert.network_back": "{network}: síť je zpět, {n} sledovaných zařízení opět odpovídá po {minutes} min",
+  "alert.network_down_one": "{network}: síť nedostupná, {n} sledované zařízení neodpovídá",
+  "alert.network_back_one": "{network}: síť je zpět, {n} sledované zařízení opět odpovídá po {minutes} min"
 }

@@ -8,5 +8,11 @@
   "alert.other_device": "За {name} теперь отвечают два разных устройства: {other}",
   "alert.device_down": "{label} ({ip}) не отвечает",
   "alert.device_back": "{label} ({ip}) снова на связи через {minutes} min",
-  "notify.test": "Проверка от Vedetta: уведомления работают"
+  "notify.test": "Проверка от Vedetta: уведомления работают",
+  "alert.network_down_one": "{network}: сеть недоступна, {n} отслеживаемое устройство не отвечает",
+  "alert.network_down_few": "{network}: сеть недоступна, {n} отслеживаемых устройства не отвечают",
+  "alert.network_down": "{network}: сеть недоступна, {n} отслеживаемых устройств не отвечают",
+  "alert.network_back_one": "{network}: сеть снова доступна, {n} отслеживаемое устройство снова отвечает через {minutes} мин",
+  "alert.network_back_few": "{network}: сеть снова доступна, {n} отслеживаемых устройства снова отвечают через {minutes} мин",
+  "alert.network_back": "{network}: сеть снова доступна, {n} отслеживаемых устройств снова отвечают через {minutes} мин"
 }

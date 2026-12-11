@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE */
+/* The theme of Home Assistant (boot.js, D#111): the picture of a "glass" theme behind the page; windows and menus solid, with the tint of the
+   cards (in Home Assistant a window covers what is under it). In the settings the fourth choice has a row of its own: at 360 px four pills
+   of equal width would cut "As Home Assistant". */
+
+@layer overrides {
+  :root[data-ha-bg] body { background: var(--ha-page-background); }
+  :root[data-ha-theme] :is(.more-info, .menu, .sel-list, .type-menu, .al-menu) { background: var(--ha-solid-surface); }
+  .set-body .pill.md[data-theme="ha"] { flex-basis: 100%; }
+}

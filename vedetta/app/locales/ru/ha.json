@@ -17,6 +17,7 @@
   "js.ha.menu.theme_auto": "Автоматически",
   "js.ha.menu.theme_light": "Светлая",
   "js.ha.menu.theme_dark": "Тёмная",
+  "js.ha.menu.theme_ha": "Как в Home Assistant",
   "js.ha.state.online_ms": "В сети · {ms} ms",
   "js.ha.state.online_for_ms": "В сети · {uptime} · {ms} ms",
   "js.ha.attr.latency": "Время ответа",

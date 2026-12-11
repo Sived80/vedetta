@@ -371,7 +371,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/new-devices.js` | 435 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/settings.js` | 146 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/settings.js` | 152 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-card.js` | 89 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-layout.js` | 120 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-panel.js` | 150 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -399,4 +399,5 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `css/80-more-info.css` | 296 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/82-more-month.css` | 20 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/83-more-quiet.css` | 21 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/84-ha-theme.css` | 10 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 

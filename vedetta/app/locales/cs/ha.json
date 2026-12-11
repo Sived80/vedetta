@@ -17,6 +17,7 @@
   "js.ha.menu.theme_auto": "Automatický",
   "js.ha.menu.theme_light": "Světlý",
   "js.ha.menu.theme_dark": "Tmavý",
+  "js.ha.menu.theme_ha": "Jako Home Assistant",
   "js.ha.state.online_ms": "Online · {ms} ms",
   "js.ha.state.online_for_ms": "Online · {uptime} · {ms} ms",
   "js.ha.attr.latency": "Doba odezvy",

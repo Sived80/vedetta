@@ -4,12 +4,13 @@ What is built, release by release, and what is planned.
 
 [← Back to the README](../README.md)
 
-**Now: version 1.2.1 · Sestante**, released in December 2026. **36 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
+**Now: version 1.2.2 · Sestante**, released in December 2026. **36 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
 
 ## Release by release
 
 | Version | Date | What came with it |
 |---|---|---|
+| **1.2.2 · Sestante** | 11 Dec | Quieter: a "Don't touch" switch on every card · battery devices no longer timed every cycle · "Add all" saves as it goes · up to 16 networks · Docker `latest` tag |
 | **1.2.1 · Sestante** | 6 Dec | Every text in your language: the Detailed log and the clues in Flows (#107) |
 | **1.2.0 · Sestante** | 6 Dec | Flows (beta): watch Vedetta work, live, with a radar of your networks and the flow behind each type · a note on every device · your own web address for a device · "probably an old MAC of" a card · filters for flagged and to-analyse devices and by brand · phones saving battery stay online · appearances for devices offline most of the time |
 | **1.1.3 · Approdo** | 5 Dec | A card follows the MAC of its device, not its address (#97) · two devices with one name keep two cards · Restore gives an ignored card back as it was · a name you save stays yours · Vedetta asks before you lose Home Assistant data · one list by IP address · the device kind chosen by hand · Remove device, and the card comes back with its device |

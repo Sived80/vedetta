@@ -14,7 +14,7 @@
 import { $, api, esc, icon, t, typeIcon, typePlural } from "./core.js";
 import { S, raiseSnacks, snacksEl } from "./core-ui.js";
 import { stl_foldDevices, stl_radarLayout, stl_route, stl_size, stl_zoomView } from "./studio-layout.js";
-import { stp_deviceHtml, stp_eventLabel, stp_internetHtml, stp_isProblem, stp_legendHtml, stp_loadClues, stp_networkHtml, stp_placeTip, stp_resultText, stp_serviceOf, stp_statusOf, stp_tipHtml } from "./studio-panel.js";
+import { STP_SERVICES, stp_deviceHtml, stp_eventLabel, stp_internetHtml, stp_isProblem, stp_legendHtml, stp_loadClues, stp_networkHtml, stp_placeTip, stp_resultText, stp_serviceOf, stp_statusOf, stp_tipHtml } from "./studio-panel.js";
 
 var st_dlg = $("studiodlg");
 var st_POLL_MS = 1000, st_LAG_S = 2, st_SHOW_S = 2.5, st_FLY_S = 0.9, st_CAP = 8, st_ZOOM_MAX = 6;   // the live view runs st_LAG_S behind the clock, so every event is drawn at its real pace
@@ -750,7 +750,9 @@ st_dlg.addEventListener("click", function (e) {
   if (e.target.closest("[data-st-lg-toggle]")) { st.legendOpen = !st.legendOpen; st_markLegend(); return; }
   const svc = e.target.closest("[data-st-svc]");
   if (svc) {                                                         // a service of the legend: only its dots and rows; again: all
-    st.svc = st.svc === svc.dataset.stSvc ? null : svc.dataset.stSvc;
+    const picked = STP_SERVICES.indexOf(svc.dataset.stSvc) >= 0 ? STP_SERVICES[STP_SERVICES.indexOf(svc.dataset.stSvc)] : null;   // only a known service (code scanning #8)
+    if (!picked) return;
+    st.svc = st.svc === picked ? null : picked;
     st_renderLegend();
     if (st.tab === "live") st_renderLive();
     return;

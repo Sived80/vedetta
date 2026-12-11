@@ -179,6 +179,13 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   const rows = Array.from(dlg.querySelectorAll(".st-ev"));
   check(rows.length === 3 && rows.some((r) => r.classList.contains("st-r-timeout")) && rows.some((r) => r.textContent.includes("3.2 ms")),
     "Live: the three exchanges, with their times");
+  // the service picked in the legend is only ever one of the known services (code scanning #8): a button that names another one picks nothing
+  const odd = dom.window.document.createElement("button");
+  odd.setAttribute("data-st-svc", "<img src=x>");
+  dlg.querySelector("#st-legend").appendChild(odd);
+  odd.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
+  await wait(300);
+  check(dlg.querySelectorAll(".st-ev").length === 3, "an unknown service in the legend picks nothing: Live still shows the three exchanges");
   dlg.querySelector('[data-st-tab="flow"]').click();
   await wait(500);
   check(dlg.querySelectorAll(".st-flow .st-link").length >= 3, "Flow: links from the points Vedetta counted");

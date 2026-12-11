@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.2 · Sestante
+Quieter, and in your hands.
+
+- **"Don't touch" on every card** (#118, #119, #122): the shield next to the bell. Vedetta only watches that device and asks it nothing: no response time, no port, no deep search. Tap again to go back to automatic.
+- **Battery devices sleep in peace** (#122): a fixed device known to run on battery (a doorbell, a sensor) is no longer timed every cycle; each question woke its radio. Phones and laptops still are.
+- **"Add all" saves as it goes** (D#113): every device is saved as soon as its analysis ends, so a large network fills while the search runs, and a page closed half way keeps what was done.
+- **Adding a network** (#114): the first button says "Try, then add", and Add comes into view after the try.
+- **A lone printer port no longer silences a device** (#119): one unconfirmed 9100 makes it "calm", not untouchable; a real printer or an industrial port still is. A watched device behind the router is pinged again.
+- **A deleted card is really gone** (#118): its MAC is no longer "known", so it can come back as new; "Forget" works also when ignoring.
+- **"Multiple addresses" ends** (#110): a device seen at two addresses only in the past no longer keeps the warning.
+- **Flow shows every device** (#95): also a type chosen by hand ("You") and a device without clues yet.
+- **Up to 16 networks**, the main one included (was 8).
+- **Docker: `ghcr.io/sived80/vedetta:latest`** (D#108) names the newest stable release.
+
+**Thank you** to everyone who reported, measured and tested: a packet capture, an export and a few screenshots showed exactly where to look.
+
 ## 1.2.1 · Sestante
 Every text in your language.
 

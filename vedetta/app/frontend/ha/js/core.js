@@ -58,7 +58,12 @@ export const TYPE_ORDER = TYPE_DEFAULT.slice();
 // The order the server gave: the unknown groups and the repeats left out, the missing ones after in the default order ([] = the default).
 // True when the order changed.
 export function setTypeOrder(list) {
-  const known = (Array.isArray(list) ? list : []).filter(function (g, i, all) { return TYPE_DEFAULT.indexOf(g) >= 0 && all.indexOf(g) === i; });
+  // the names of the default list, never the strings given (they may come from an attribute of the page: code scanning #8)
+  const known = [];
+  (Array.isArray(list) ? list : []).forEach(function (g) {
+    const i = TYPE_DEFAULT.indexOf(g);
+    if (i >= 0 && known.indexOf(TYPE_DEFAULT[i]) < 0) known.push(TYPE_DEFAULT[i]);
+  });
   const next = known.concat(TYPE_DEFAULT.filter(function (g) { return known.indexOf(g) < 0; }));
   if (next.join() === TYPE_ORDER.join()) return false;
   TYPE_ORDER.splice.apply(TYPE_ORDER, [0, TYPE_ORDER.length].concat(next));

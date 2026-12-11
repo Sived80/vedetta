@@ -129,18 +129,20 @@ VERDICT_WINDOW_DAYS = 7     # the stretch of the past the classifier reads, for 
 def verdict(history, window_days: int = VERDICT_WINDOW_DAYS, now: float | None = None) -> dict:
     """The classifier's reading of the last `window_days` (macclassify.classify over the rows, sessions and flips of the window), each conflict
     with its last evidence (macclassify.last_evidence). Reads only."""
-    since = (time.time() if now is None else now) - window_days * 86400
+    now = time.time() if now is None else now
+    since = now - window_days * 86400
     sessions, flips = history.sessions(since), history.flips(since)
-    res = macclassify.classify(history.rows(since), sessions, flips)
+    res = macclassify.classify(history.rows(since), sessions, flips, now)
     res["conflicts"] = macclassify.last_evidence(res["conflicts"], sessions, flips)
     return res
 
 
 def observation_report(history, dhcp_seen: dict, window_days: int = VERDICT_WINDOW_DAYS) -> dict:
     """Counts only (it goes into the export for the developer): how the classifier and the identity linker read the last `window_days`."""
-    since = time.time() - window_days * 86400
+    now = time.time()
+    since = now - window_days * 86400
     rows, sessions, flips = history.rows(since), history.sessions(since), history.flips(since)
-    res = macclassify.classify(rows, sessions, flips)
+    res = macclassify.classify(rows, sessions, flips, now)
     feats = features_for_linking(rows, sessions, dhcp_seen)
     zones = Counter(p["zone"] for p in macidentity.link(feats))
     return {"kinds": dict(Counter(v["kind"] for v in res["macs"].values())), "conflicts": len(res["conflicts"]),

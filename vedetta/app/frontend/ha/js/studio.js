@@ -209,7 +209,7 @@ function st_markSelection() {
 // Three sources: what the devices announce by themselves on the network (mDNS, SSDP/UPnP), what Home Assistant knows, and everything else,
 // which Vedetta found itself (its questions: ports, pages, APIs, cameras; and what it reads: the maker of the MAC, the name, the role in the
 // network, its signatures).
-var st_SOURCE_OF = [[/^(svc:|cast|androidtv|upnp:)/, "announce"], [/^(ha|ha_entities)$/, "ha"], [/./, "vedetta"]];
+var st_SOURCE_OF = [[/^(svc:|cast|androidtv|upnp:)/, "announce"], [/^(ha|ha_entities)$/, "ha"], [/^manual$/, "you"], [/./, "vedetta"]];
 function st_clueOf(family) {
   const f = String(family || "");
   if (/^(svc:|cast|androidtv)/.test(f)) return "mDNS";
@@ -219,6 +219,8 @@ function st_clueOf(family) {
   if (/^(onvif|rtsp)$/.test(f)) return "ONVIF / RTSP";
   if (f === "ha") return t("js.ha.studio.p_ha_dev");
   if (f === "ha_entities") return t("js.ha.studio.p_ha_ent");
+  if (f === "manual") return t("js.ha.studio.p_manual");
+  if (f === "none") return t("js.ha.studio.p_none");
   if (/^(words|purpose|model)$/.test(f)) return t("js.ha.studio.p_name");
   if (f === "brand") return t("js.ha.studio.p_maker");
   if (/^(role|gateway)$/.test(f)) return t("js.ha.studio.p_role");
@@ -226,15 +228,21 @@ function st_clueOf(family) {
   return t("js.ha.studio.p_platform");
 }
 function st_sourceOf(family) { const hit = st_SOURCE_OF.find(function (r) { return r[0].test(String(family || "")); }); return hit ? hit[1] : "vedetta"; }
+// The rows of one device: the points Vedetta counted. #95: every device is in the Flow. A type chosen by hand comes from the person; a
+// device without a single clue gets its own node (a thin line), instead of missing from the drawing.
+function st_flowRows(d, ty, out) {
+  const counted = (ty.evidence || []).filter(function (e) { return e.counted !== false && e.pts > 0; });
+  counted.forEach(function (e) { out.push({ d: d, e: e }); });
+  if (ty.manual) out.push({ d: d, e: { family: "manual", pts: 1 } });
+  else if (!counted.length) out.push({ d: d, e: { family: "none", pts: 1 } });
+}
 function st_loadFlow() {
   const devs = S.list.filter(function (d) { return d.id; }), out = [];
   let i = 0;
   function next() {
     if (i >= devs.length) return Promise.resolve();
     const d = devs[i++];
-    return api("/api/ha/devices/" + encodeURIComponent(d.id) + "/debug").then(function (dbg) {
-      ((dbg && dbg.type && dbg.type.evidence) || []).forEach(function (e) { if (e.counted !== false && e.pts > 0) out.push({ d: d, e: e }); });
-    }).catch(function () { /* a device that went away: skipped */ }).then(next);
+    return api("/api/ha/devices/" + encodeURIComponent(d.id) + "/debug").then(function (dbg) { st_flowRows(d, (dbg && dbg.type) || {}, out); }).catch(function () { /* a device that went away: skipped */ }).then(next);
   }
   return Promise.all([next(), next(), next(), next()]).then(function () { return out; });
 }
@@ -249,7 +257,7 @@ function st_clueSvc(family) {
   if (/^(ha|ha_entities)$/.test(f)) return "ha";
   return "none";
 }
-var st_SOURCE_ICON = { vedetta: "radar", announce: "access-point", ha: "home-assistant" };
+var st_SOURCE_ICON = { vedetta: "radar", announce: "access-point", ha: "home-assistant", you: "pencil" };
 // The graph of the Flow: one node per source, clue, group and device, one line per pair, as wide as the points; drawn in pixels at its own
 // size (the window scrolls it, sideways and up and down, and a mouse can drag it). Every node can be tapped: its way in and out stays lit,
 // the rest fades (st_markFlow).

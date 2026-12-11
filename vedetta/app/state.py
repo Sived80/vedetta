@@ -275,6 +275,7 @@ class DeviceState(IdentityUpkeep):
         if self.devices.pop(device_id, None) is None:
             return
         self._presence.forget(device_id)
+        self._last_mac.pop(device_id, None)      # #118: a deleted card no longer makes its MAC "known"
         latency.tracker.reset(device_id)
         self.rev += 1
         self._rev_of.pop(device_id, None)

@@ -212,10 +212,15 @@ export function miActions(d) {
   const watchTip = esc(t(watchOn ? "js.ha.watch.remove" : "js.ha.watch.add"));
   const bell = '<button type="button" class="icon-btn small mi-watch rp' + (watchOn ? " on" : "") + '" data-act="watch" title="' + watchTip + '" aria-label="' + watchTip + '" aria-pressed="' + watchOn + '">' +
     icon(watchOn ? "bell-ring" : "bell-outline") + "</button>";
+  // "Don't touch" (#118): only watched, never asked anything (no check of its port, no deep search); the eye is on when the person chose it.
+  const handsOff = !!(d && d.no_touch);
+  const handsTip = esc(t(handsOff ? "js.ha.notouch.remove" : "js.ha.notouch.add"));
+  const eye = '<button type="button" class="icon-btn small mi-notouch rp' + (handsOff ? " on" : "") + '" data-act="notouch" title="' + handsTip + '" aria-label="' + handsTip + '" aria-pressed="' + handsOff + '">' +
+    icon("eye") + "</button>";
   // deep_ok false: a network behind the router set to "presence only", or a device only watched (deep_why "watch", #86): the server never
   // searches it, the button is off and says why
   const deepTip = d && d.deep_ok === false ? deepOffText(d) : deepOneBusy(d && d.id) ? t("js.ha.deep.busy") : "";
-  el.innerHTML = flag + bell + html + '<button type="button" class="btn tonal rp" data-act="deep"' + (deepTip ? ' disabled title="' + esc(deepTip) + '"' : "") + ">" + icon("magnify") + "<span>" + esc(t("js.ha.deep.title")) + "</span></button>";
+  el.innerHTML = flag + bell + eye + html + '<button type="button" class="btn tonal rp" data-act="deep"' + (deepTip ? ' disabled title="' + esc(deepTip) + '"' : "") + ">" + icon("magnify") + "<span>" + esc(t("js.ha.deep.title")) + "</span></button>";
   if (d && !d.online) relinkOffer(d.id, el);
 }
 

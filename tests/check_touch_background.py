@@ -21,7 +21,7 @@ run = lambda c: asyncio.new_event_loop().run_until_complete(c)   # noqa: E731
 
 WEB = {"label": "80 · http", "confirmed": True}
 PRINT = {"label": "9100 · jetdirect", "confirmed": False}
-cards = [{"id": "a", "ip": "10.0.0.1", "scan_info": {"ports": [WEB]}}, {"id": "b", "ip": "10.0.0.2", "scan_info": {"ports": [PRINT]}},
+cards = [{"id": "a", "ip": "10.0.0.1", "scan_info": {"ports": [WEB]}}, {"id": "b", "ip": "10.0.0.2", "scan_info": {"ports": [PRINT, {"label": "515 · printer", "confirmed": False}]}},
          {"id": "c", "ip": "10.0.0.3", "no_touch": "on", "scan_info": {}}, {"id": "d", "ip": "10.0.0.4", "scan_info": {"slow_scan": True}}]
 assert [d["id"] for d in tp.touchable(cards)] == ["a", "d"], "the ones that must not be touched are left out; a slow (calm) one stays"
 

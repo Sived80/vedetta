@@ -46,6 +46,14 @@ assert "ghcr.io/sived80/${{ matrix.arch }}-vedetta" in (ROOT / ".github" / "work
 built = {m["arch"] for m in images["jobs"]["image"]["strategy"]["matrix"]["include"]}
 assert set(cfg["arch"]) <= built, ("architectures without an image", set(cfg["arch"]) - built)
 
+# D#108: "latest" names the newest stable release for Docker users: the index of a release tag gets it too (the same digest, so the same signed
+# provenance); a test build (VERSION-test, by hand or from ci/images-test) never moves it
+steps = {st.get("name"): st for st in images["jobs"]["manifest"]["steps"] if st.get("name")}
+ver, idx = steps["Version"]["run"], steps["Multi-architecture index"]["run"]
+assert re.search(r'if \[ "\$GITHUB_REF_TYPE" = "tag" \]; then[^\n]*latest=true', ver) and "latest=false" in ver, "latest only for a release tag"
+assert 'LATEST: ${{ steps.v.outputs.latest }}' in str(steps["Multi-architecture index"].get("env")) or steps["Multi-architecture index"]["env"].get("LATEST") == "${{ steps.v.outputs.latest }}"
+assert '"ghcr.io/sived80/vedetta:latest"' in idx and 'if [ "$LATEST" = "true" ]' in idx, "the index of a release is also tagged latest"
+
 # every action of the workflows is named by its commit, not by a tag that can be moved
 for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
     for n, ln in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):

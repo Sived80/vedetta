@@ -21,7 +21,8 @@ BRAND_MAX = 40
 
 def _known() -> tuple[set, set]:
     """MACs (uppercase) and addresses of the devices Vedetta already has: they are not offered again."""
-    macs = {str(d.get("mac") or "").upper() for d in state.devices.values()} | {str(m).upper() for m in state._last_mac.values()}
+    # the last MAC of a card that exists (#118: after a restart the history gives back the last MACs of deleted cards too: those do not count)
+    macs = {str(d.get("mac") or "").upper() for d in state.devices.values()} | {str(m).upper() for i, m in state._last_mac.items() if i in state.devices}
     return {m for m in macs if m}, {d.get("ip") for d in state.devices.values() if d.get("ip")}
 
 

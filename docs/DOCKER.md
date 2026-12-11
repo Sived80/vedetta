@@ -93,7 +93,7 @@ nano docker-compose.yml          # the new version in the image line, e.g. ghcr.
 docker compose pull && docker compose up -d
 ```
 
-Vedetta never updates itself. It asks GitHub for the latest release every 12 hours and shows a red dot on the menu when there is one (`VEDETTA_INTERNET_UPDATE_CHECK: "false"` switches the question off). A fixed version in the image line is on purpose: an update is something you choose, not something that happens at a restart. Automatic updaters of `latest` are not recommended.
+Vedetta never updates itself. It asks GitHub for the latest release every 12 hours and shows a red dot on the menu when there is one (`VEDETTA_INTERNET_UPDATE_CHECK: "false"` switches the question off). A fixed version in the image line is on purpose: an update is something you choose, not something that happens at a restart. From 1.2.2 `ghcr.io/sived80/vedetta:latest` also names the newest stable release (never a test build), for those who prefer it; automatic updaters of `latest` are still not recommended.
 
 Every image is built and signed on GitHub from the tagged commit. Anyone can check it:
 

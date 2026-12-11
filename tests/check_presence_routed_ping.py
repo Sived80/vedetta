@@ -22,9 +22,9 @@ def answers(online: bool):
     return ask
 
 
-def run(result, routed, online=True, touch=True, adapter="generic"):
+def run(result, routed, online=True, touch=True, adapter="generic", may_ping=True):
     asked.clear()
-    return asyncio.run(complete_with_ping(result, "10.0.20.1", routed=routed, may_touch=touch, adapter=adapter, ask=answers(online)))
+    return asyncio.run(complete_with_ping(result, "10.0.20.1", routed=routed, may_touch=touch, adapter=adapter, ask=answers(online), may_ping=may_ping))
 
 
 # 1) behind the router, port closed, the ping answers: online, no MAC, one question
@@ -45,9 +45,13 @@ assert run(res, routed=True) is res and asked == []
 res = {"online": False}
 assert run(res, routed=False) is res and asked == []
 
-# 5) a card that may not be touched, or whose adapter is already the ping: never
-assert run({"online": False}, routed=True, touch=False) == {"online": False} and asked == []
+# 5) #119: a card that is only watched ("don't touch") is not asked by its adapter, and behind the router ARP never answers: one ping is its presence
+# (it asks no service), else it stayed offline for ever. Never for an address that may not be touched (a paused network), never twice (the ping
+# adapter already asked it); a watched card whose adapter is the ping was not asked by it, so it is pinged here.
+assert run({"online": False}, routed=True, touch=False) == {"online": True} and asked == ["10.0.20.1"], asked
+assert run({"online": False}, routed=True, touch=False, may_ping=False) == {"online": False} and asked == []
 assert run({"online": False}, routed=True, adapter="ping") == {"online": False} and asked == []
+assert run({"online": False}, routed=True, touch=False, adapter="ping") == {"online": True} and asked == ["10.0.20.1"]
 
 # 6) the adapter result without "mac" stays without it: only "online" changes
 out = run({"online": False, "extra": {"a": 1}}, routed=True)

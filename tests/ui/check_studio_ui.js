@@ -25,6 +25,8 @@ if (built.status !== 0) { console.log("build_page.py failed:\n" + built.stdout +
 const html = fs.readFileSync(path.join(out, "page.html"), "utf8");
 const data = JSON.parse(fs.readFileSync(path.join(out, "data.json"), "utf8"));
 const DEVS = data.devices.devices.filter((d) => d.ip);
+const STRINGS = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "vedetta", "app", "locales", lang, "ha.json"), "utf8"));
+const T = (k) => STRINGS[k] || k;
 const SERVER = { alerts: true, poll_interval: 30, miss_limit: 3, phone_hold_ha: true, tile_mac: false, studio: false };
 // Invented events, made when the Studio first asks for them, at the pace of the live view (it runs 3 s behind the clock).
 function events() {
@@ -58,7 +60,10 @@ const dom = new JSDOM(html, {
       if (url.startsWith("/api/settings")) b = Object.assign({}, SERVER);
       else if (url.startsWith("/api/studio/events")) b = { on: true, events: /after=0(&|$)/.test(url) ? events() : [] };
       else if (url.startsWith("/api/networks")) b = { main: { id: "main", cidr: "0.0.0.0/0", name: "LAN" }, networks: [] };
-      else if (url.includes("/debug")) b = { type: { evidence: [{ group: "media", family: "svc:_googlecast._tcp", pts: 8, counted: true }, { group: "media", family: "port:8009", pts: 4, counted: true }] } };
+      // #95: a device without a single clue (DEVS[1]) and one whose type was chosen by hand (DEVS[2]) must be in the Flow too
+      else if (url.includes("/debug")) b = url.includes(encodeURIComponent(DEVS[1].id) + "/") ? { type: { manual: null, evidence: [] } }
+        : url.includes(encodeURIComponent(DEVS[2].id) + "/") ? { type: { manual: "printer", evidence: [] } }
+        : { type: { evidence: [{ group: "media", family: "svc:_googlecast._tcp", pts: 8, counted: true }, { group: "media", family: "port:8009", pts: 4, counted: true }] } };
       else if (url.startsWith("/api/ha/devices")) b = data.devices;
       else if (url.startsWith("/api/ha/summary")) b = data.summary;
       else if (url.startsWith("/api/ha/logbook")) b = data.logbook;
@@ -177,6 +182,11 @@ function check(cond, msg) { if (cond) console.log("ok:", msg); else { failed++; 
   dlg.querySelector('[data-st-tab="flow"]').click();
   await wait(500);
   check(dlg.querySelectorAll(".st-flow .st-link").length >= 3, "Flow: links from the points Vedetta counted");
+  const inFlow = new Set(Array.from(dlg.querySelectorAll(".st-flow .st-fdev")).map((n) => n.getAttribute("data-ip")));
+  check(DEVS.every((d) => inFlow.has(d.ip)), "Flow: every device is there, also one without clues and one chosen by hand (#95)");
+  const labels = Array.from(dlg.querySelectorAll(".st-flow .st-fn")).map((n) => n.getAttribute("aria-label") || "");
+  check(labels.some((l) => l.startsWith(T("js.ha.studio.src_you"))) && labels.some((l) => l.startsWith(T("js.ha.studio.p_manual"))) && labels.some((l) => l.startsWith(T("js.ha.studio.p_none"))),
+    "Flow: the choice by hand comes from 'you', the device without clues has its own node");
   const mine = calls.slice(before);
   check(mine.length > 0 && mine.every((c) => c.startsWith("GET ")), "the Studio only reads: every call is a GET (" + mine.filter((c) => !c.startsWith("GET ")).join(", ") + ")");
   dlg.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));

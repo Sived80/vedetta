@@ -222,14 +222,9 @@ _bg_tasks: set = set()
 async def api_device_override(device_id: str, request: Request):
     """Brand and/or type chosen by hand ("brand", "type"); null = back to automatic."""
     body = await json_dict(request)
-    updated = None
-    if "ha_share" in body:   # share with Home Assistant (true) or remove from HA (false)
-        updated = devices_config.set_override(device_id, "ha_share", "1" if body["ha_share"] is True else None) or updated
-        mqtt_service.refresh()
+    updated = _set_switches(device_id, body)
     if "focus" in body:
         updated = _set_focus(device_id, body) or updated
-    if "watch" in body:      # "tell me if it disappears" (sentinel_view): true or false
-        updated = devices_config.set_override(device_id, "watch", "1" if body["watch"] is True else None) or updated
     if "web_url" in body:    # the web address written by hand (#104); empty = back to the one Vedetta found
         updated = devices_config.set_override(device_id, "web_url", _web_url(body.get("web_url"))) or updated
     if "note" in body:       # the free note of the card (#88); empty = no note
@@ -238,7 +233,7 @@ async def api_device_override(device_id: str, request: Request):
     updated = _set_brand_type(device_id, body) or updated
     if not updated:
         raise HTTPException(404, "Dispositivo non trovato")
-    logger.info("Scelta manuale su %s: %s", device_id, {k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch") if k in body}
+    logger.info("Scelta manuale su %s: %s", device_id, {k: body[k] for k in ("brand", "type", "family", "kind", "ha_share", "focus", "watch", "no_touch") if k in body}
                 | ({"note": "…"} if "note" in body else {}) | ({"web_url": "…"} if "web_url" in body else {}))      # never the note or the address in the log
     # The device is read again behind the answer (a probe over the network takes seconds): the page already shows the choice,
     # and the card is sent again to it (event) as soon as the reading is done.
@@ -270,6 +265,22 @@ def _web_url(value) -> str | None:
     if len(text) > devices_config.WEB_URL_MAX or not _WEB_URL.fullmatch(text):
         raise HTTPException(400, "Indirizzo web non valido")
     return text
+
+
+# The on/off choices of a card: the field and what "on" is saved as (off = no field)
+#   ha_share: share with Home Assistant; watch: "tell me if it disappears" (sentinel_view);
+#   no_touch: "don't touch" (#118), only watched, never asked anything (scan/touch_policy); off = back to automatic
+_SWITCHES = (("ha_share", "1"), ("watch", "1"), ("no_touch", "on"))
+
+
+def _set_switches(device_id: str, body: dict):
+    updated = None
+    for field, on in _SWITCHES:
+        if field in body:
+            updated = devices_config.set_override(device_id, field, on if body[field] is True else None) or updated
+    if "ha_share" in body:
+        mqtt_service.refresh()
+    return updated
 
 
 def _set_focus(device_id: str, body: dict):
@@ -316,7 +327,7 @@ async def api_device_delete(device_id: str, ignore: bool = False, forget: bool =
     elif not forget:
         await asyncio.to_thread(removed_cards.keep, card, macs)
     _delete_config(device_id)
-    if forget and not ignore:
+    if forget:       # with ignore too (#118): the entry of the ignored list stays, the card's history goes
         await asyncio.to_thread(_forget_card, device_id, macs)
     logger.info("Eliminato %s", device_id)
     journal.add("normal", "journal.ignored" if ignore else "journal.removed", icon="eye-off" if ignore else "close-circle",

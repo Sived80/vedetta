@@ -87,6 +87,7 @@ jobs:
 
   # Docker (Home Assistant Container, 1.1): one name for every architecture, ghcr.io/sived80/vedetta:X.Y.Z, made of the two images built
   # above (a multi-architecture index: Docker picks the right one), with its own signed provenance. The images are not built again.
+  # A release also tags the same index "latest" (one digest: the same provenance).
   manifest:
     needs: image
     runs-on: ubuntu-24.04
@@ -98,9 +99,11 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
         run: |
           version="$(cat vedetta/VERSION)"
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then tag="$version"; else tag="${INPUT_TAG:-$version-test}"; fi
+          # a release tag also moves "latest" (D#108: the newest stable release for Docker users); a test build never does
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then tag="$version"; latest=true; else tag="${INPUT_TAG:-$version-test}"; latest=false; fi
           echo "$tag" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9]+)?$' || { echo "unexpected tag: $tag"; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069    # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550    # v4.8.0
         with:
@@ -111,8 +114,11 @@ jobs:
         id: index
         env:
           TAG: ${{ steps.v.outputs.tag }}
+          LATEST: ${{ steps.v.outputs.latest }}
         run: |
-          docker buildx imagetools create -t "ghcr.io/sived80/vedetta:$TAG" \
+          names=(-t "ghcr.io/sived80/vedetta:$TAG")
+          if [ "$LATEST" = "true" ]; then names+=(-t "ghcr.io/sived80/vedetta:latest"); fi
+          docker buildx imagetools create "${names[@]}" \
             "ghcr.io/sived80/amd64-vedetta:$TAG" "ghcr.io/sived80/aarch64-vedetta:$TAG"
           digest="$(docker buildx imagetools inspect "ghcr.io/sived80/vedetta:$TAG" --format '{{json .Manifest.Digest}}' | tr -d '"')"
           echo "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$'

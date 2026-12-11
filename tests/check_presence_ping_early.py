@@ -12,7 +12,7 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "vedetta"))
 from app.scan import presence  # noqa: E402
 
-ROUTED = {"10.0.20.1", "10.0.20.2"}
+ROUTED = {"10.0.20.1", "10.0.20.2", "10.0.20.3"}
 STEP = 0.3
 pings = []
 
@@ -66,10 +66,17 @@ for _ in range(2):
     out, early, took = check(dev, "10.0.0.5", False)
     assert early is None and pings == [] and not out["online"], (early, pings)
 
-# 5) a card that may not be touched, or with the ping adapter: never remembered
-for d in ({"no_touch": True}, {"adapter": "ping"}):
+# 5) a card with the ping adapter: never remembered (the adapter is the ping); an address that may not be touched: never
+for d in ({"adapter": "ping"}, {presence.touch_policy.OFF_LIMITS: True}):
     for _ in range(2):
         out, early, took = check(d, "10.0.20.2", False)
         assert early is None and pings == [], (d, early, pings)
+
+# 6) #119: a card that is only watched ("don't touch") behind the router: its adapter asks nothing, so the ping is its presence; once its port was
+# found closed the ping starts early, as for the others
+d = {"no_touch": True}
+check(d, "10.0.20.3", False)
+out, early, took = check(d, "10.0.20.3", False)
+assert early is not None and out["online"], (early, out)
 
 print("check_presence_ping_early: ok")

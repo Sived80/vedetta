@@ -27,6 +27,8 @@ CONFLICT_MIN_FLIPS = 6       # with flips: the MAC answering the address changed
 CONFLICT_MAX_MEDIAN_GAP_S = 900   # ... in a continuous rhythm (median time between two changes), not in rare bursts
 FLIP_MAX_GAP_S = 600         # a change after a longer silence of the address is a MAC coming back (or a replacement), not part of an alternation
 PROOF_SLACK_S = 600          # a DHCP proof counts if it was active within this slack of the ARP session it explains
+MULTI_OPEN_S = 20 * 60       # two addresses at once count only while that ended at most this long ago (#110: a device that changed its address answers
+                             # at both for a few minutes; the window reads days). As macverdict.CONFLICT_OPEN_S: over twice the longest quiet gap seen
 
 ANSWER_SOURCES = ("arp", "arp_dup")   # a MAC answering ARP at an address: the first answer, or another answer to the same question (step P3)
 
@@ -44,31 +46,42 @@ def is_virtual(mac: str) -> bool:
     return mac.upper().startswith(_VIRTUAL_PREFIXES)
 
 
+def _sweep(sessions: list[tuple[float, float, str]]):
+    """Every open and close of the ARP sessions in time order (opens before closes at the same instant): (time, closing, distinct addresses
+    open) - after an open, before a close."""
+    events = sorted([(s, 0, ip) for s, e, ip in sessions] + [(e, 1, ip) for s, e, ip in sessions])
+    open_ips: Counter = Counter()
+    for t, closing, ip in events:
+        if not closing:
+            open_ips[ip] += 1
+            yield t, False, len(open_ips)
+            continue
+        yield t, True, len(open_ips)
+        open_ips[ip] -= 1
+        if open_ips[ip] <= 0:
+            del open_ips[ip]
+
+
 def max_simultaneous(sessions: list[tuple[float, float, str]]) -> int:
     """Most distinct addresses with an ARP session open at the same instant. sessions: [(start, end, ip)]."""
-    events = sorted([(s, 0, ip) for s, e, ip in sessions] + [(e, 1, ip) for s, e, ip in sessions])      # opens before closes at the same instant
-    open_ips: Counter = Counter()
-    best = 0
-    for _, closing, ip in events:
-        if closing:
-            open_ips[ip] -= 1
-            if open_ips[ip] <= 0:
-                del open_ips[ip]
-        else:
-            open_ips[ip] += 1
-            best = max(best, len(open_ips))
-    return best
+    return max((n for _, closing, n in _sweep(sessions) if not closing), default=0)
 
 
-def classify(rows: list[dict], sessions: list[dict] | None = None, flips: list[dict] | None = None) -> dict:
+def last_overlap_end(sessions: list[tuple[float, float, str]]) -> float | None:
+    """The last instant at which two or more distinct addresses had an ARP session open at the same time; None if that never happened."""
+    return max((t for t, closing, n in _sweep(sessions) if closing and n >= 2), default=None)
+
+
+def classify(rows: list[dict], sessions: list[dict] | None = None, flips: list[dict] | None = None, now: float | None = None) -> dict:
     """{"macs": {mac: {"kind", "ips", "behind"}}, "conflicts": [{"ip", "macs"}], "clients": {ip: dhcp_mac}}.
-    `behind` of a lender: the DHCP MACs seen at its addresses while it answered there (the clients that really sit there)."""
-    dhcp_at, out, by_ip, arp_sess = _classify_mac_kinds(rows, sessions)
+    `behind` of a lender: the DHCP MACs seen at its addresses while it answered there (the clients that really sit there).
+    `now` (the time of the verdict): a MAC is "multi_address" only while its two addresses at once are recent (MULTI_OPEN_S); without it, the window decides."""
+    dhcp_at, out, by_ip, arp_sess = _classify_mac_kinds(rows, sessions, now)
     conflicts, maybe = _find_address_conflicts(flips, sessions, by_ip, arp_sess, out)
     return _build_classification(conflicts, out, maybe, dhcp_at)
 
 
-def _classify_mac_kinds(rows, sessions):
+def _classify_mac_kinds(rows, sessions, now=None):
     by_mac, by_ip = _group(rows)
     arp_sess, arp_at, dhcp_sessions = _index_sessions(sessions)
     dhcp_at = _dhcp_macs_at(by_ip)
@@ -77,8 +90,18 @@ def _classify_mac_kinds(rows, sessions):
         arp_ips = sorted(ip for ip, rs in ips.items() if any(r["source"] in ANSWER_SOURCES for r in rs))
         simultaneous, behind = _simultaneous_and_behind(mac, arp_ips, sessions, arp_sess, arp_at, dhcp_sessions, dhcp_at)
         kind = _kind(mac, simultaneous, behind)
+        if kind == "multi_address" and _overlap_over(arp_sess.get(mac) if sessions else None, now):
+            kind = _kind(mac, 1, behind)          # the two addresses at once are over: one device at one address again (normal or private)
         out[mac] = {"kind": kind, "ips": sorted(ips), "behind": behind if kind == "lender" else []}
     return dhcp_at, out, by_ip, arp_sess
+
+
+def _overlap_over(mac_sessions, now) -> bool:
+    """The MAC's two addresses at once ended more than MULTI_OPEN_S before `now` (only with sessions and a time: else nothing changes)."""
+    if now is None or not mac_sessions:
+        return False
+    end = last_overlap_end(mac_sessions)
+    return end is not None and end < now - MULTI_OPEN_S
 
 
 def _group(rows):

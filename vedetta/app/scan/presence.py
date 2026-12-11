@@ -85,11 +85,12 @@ async def complete_with_arp(result: dict, device: dict, ip: str, arp_task) -> di
     return result
 
 
-async def complete_with_ping(result: dict, ip: str, *, routed: bool, may_touch: bool, adapter, ask) -> dict:
+async def complete_with_ping(result: dict, ip: str, *, routed: bool, may_touch: bool, adapter, ask, may_ping: bool = True) -> dict:
     """Behind the router ARP never answers, so a card whose port is closed (a UniFi without port 80, Home Assistant on 8123, a device with no
     open port) would stay offline while it answers the ping of the sweep (decision A of 15/11): there, when the adapter said offline, one ICMP
-    echo (ask, the ping adapter) decides. Never on the home network, never for a card that may not be touched or whose adapter is the ping."""
-    if result.get("online") or not routed or not may_touch or adapter == "ping":
+    echo (ask, the ping adapter) decides. Never on the home network, never for an address that may not be touched (may_ping), never twice (the
+    ping adapter already asked it). A card that is only watched (may_touch False: its adapter asked nothing) gets the ping too (#119)."""
+    if result.get("online") or not routed or not may_ping or (may_touch and adapter == "ping"):
         return result
     if (await ask(ip))["online"]:
         return {**result, "online": True}
@@ -100,7 +101,7 @@ _PORT_CLOSED: set[str] = set()   # cards behind the router whose adapter said of
 
 
 def _pingable(device: dict, ip: str) -> bool:
-    return registry.through_router(ip) and touch_policy.may_touch(device) and touch_policy.adapter_of(device) != "ping"
+    return registry.through_router(ip) and touch_policy.may_ping(device) and not (touch_policy.may_touch(device) and touch_policy.adapter_of(device) == "ping")
 
 
 def start_ping(device: dict, ip: str):
@@ -129,7 +130,7 @@ async def complete(result: dict, device: dict, ip: str, arp_task, early=None) ->
             return await early
     try:
         return await complete_with_ping(result, ip, routed=registry.through_router(ip), may_touch=touch_policy.may_touch(device),
-                                        adapter=touch_policy.adapter_of(device), ask=ask)
+                                        adapter=touch_policy.adapter_of(device), ask=ask, may_ping=touch_policy.may_ping(device))
     finally:
         if early is not None and not early.done():
             early.cancel()   # the adapter said online: the early ping is not needed

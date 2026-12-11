@@ -42,6 +42,7 @@ for i in range(10):
 for d, ip in enumerate(("10.0.10.60", "10.0.10.61", "10.0.10.62")):
     H.observe([Obs(ip, PHONE, "arp", t0 + (d + 1) * DAY + k * 60) for k in range(5)])
 H.observe([Obs("10.0.10.20", LENDER, "arp", now - 60)])           # today: the clients behind the repeater sleep, it answers one address only
+H.observe([Obs("10.0.10.40", HOST, "arp", now - 60), Obs("10.0.10.41", HOST, "arp", now - 60)])   # today too: two addresses at once only count while recent (#110)
 
 # 1) the snapshot: empty before any verdict, filled by the cycle step that stores the verdict, read without case or separator mattering
 macverdict.refresh({})

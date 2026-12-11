@@ -172,4 +172,21 @@ rows20 = [row2("10.0.3.1", R, 0, 7200), row2("10.0.3.2", R, 0, 7200), row2("10.0
 ss20 = [sess("10.0.3.1", R, 0, 7200), sess("10.0.3.2", R, 0, 7200), sess("10.0.3.2", A, 0, 7200)]
 k, r = kinds2(rows20, ss20, flipset("10.0.3.2", R, A, 60))
 assert r["conflicts"] == [] and r["possible_conflicts"] == [{"ip": "10.0.3.2", "macs": [R, A]}] and k[R] == "multi_address" and k[A] == "normal", (k, r)
+# 21) #110: a device that changes its address answers at the old and the new one for a few minutes, then only at the new one. With the time of the
+# verdict given, the two addresses at once count only while they are recent: an overlap that ended long ago (the window reads 7 days) no longer
+# makes the MAC "multi_address", so its card is not held for days. A host that keeps two addresses stays multi_address; without a time, as before.
+E = "00:11:22:00:00:0E"
+ss21 = [sess("10.0.4.98", E, 0, 1000), sess("10.0.4.3", E, 40, 100000)]          # both from 40 s to 1000 s, then only the new address
+rows21 = [row2("10.0.4.98", E, 0, 1000), row2("10.0.4.3", E, 40, 100000)]
+assert mc.classify(rows21, ss21)["macs"][E]["kind"] == "multi_address", "no time given: the window decides, as before"
+assert mc.classify(rows21, ss21, now=1000 + 60)["macs"][E]["kind"] == "multi_address", "the overlap just ended: still two addresses"
+assert mc.classify(rows21, ss21, now=100000)["macs"][E]["kind"] == "normal", "the overlap ended a day ago: one device at one address"
+assert mc.classify(rows21, ss21, now=1000 + mc.MULTI_OPEN_S)["macs"][E]["kind"] == "multi_address", "exactly at the edge it still counts"
+assert mc.classify(rows21, ss21, now=1000 + mc.MULTI_OPEN_S + 1)["macs"][E]["kind"] == "normal"
+ss21b = [sess("10.0.4.98", E, 0, 100000), sess("10.0.4.3", E, 40, 100000)]       # a host that keeps both addresses
+assert mc.classify(rows21, ss21b, now=100000)["macs"][E]["kind"] == "multi_address"
+P = "4E:3A:FD:00:00:B7"                                                           # a private MAC that moved: private again, not normal
+ss21c = [sess("10.0.4.50", P, 0, 1000), sess("10.0.4.51", P, 40, 100000)]
+assert mc.classify([row2("10.0.4.50", P, 0, 1000), row2("10.0.4.51", P, 40, 100000)], ss21c, now=100000)["macs"][P]["kind"] == "private"
+assert mc.last_overlap_end([(0, 1000, "a"), (40, 100000, "b")]) == 1000 and mc.last_overlap_end([(0, 10, "a"), (11, 20, "b")]) is None
 print("ALL OK")

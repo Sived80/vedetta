@@ -448,6 +448,7 @@ dlg.addEventListener("click", function (e) {
     case "wake": if (d) wakeDevice(d.id); break;
     case "relink": if (d) relinkDevice(d.id, act); break;
     case "rename-auto": if (d) renameAuto(d, act); break;
+    case "notouch": if (d) { const off = !d.no_touch; saveOverride(d, { no_touch: off }, true).then(function (saved) { if (saved) snack(t(off ? "js.ha.notouch.added" : "js.ha.notouch.removed"), { kind: "success" }); }); } break;
     case "watch": if (d) { const watch = !d.watch; saveOverride(d, { watch: watch }, true).then(function (saved) { if (saved) watchSaid(watch); }); } break;
     case "share":
       if (d && d.ha_share) { S.mi.view = "unshare"; renderMore(); break; }

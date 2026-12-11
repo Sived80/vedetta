@@ -28,19 +28,30 @@ def card(ports=(), slow=False, no_touch=None, ip="10.0.0.5"):
 # the levels
 assert tp.touch_level(card([WEB])) == tp.NORMAL and tp.touch_level({"ip": "x"}) == tp.NORMAL
 assert tp.touch_level(card([WEB], slow=True)) == tp.CALM
-assert tp.touch_level(card([PRINT])) == tp.NONE and tp.touch_level(card([MODBUS])) == tp.NONE          # automatic, from the open port
+assert tp.touch_level(card([MODBUS])) == tp.NONE                          # automatic, from an industrial control port (even only guessed by its number)
+# #119: one printing port that nmap only guessed from its number (never confirmed: nothing is ever sent to it) is no proof of a printer (routers and
+# access points open 9100 too): the card is careful, not silent. A real printer shows more: a confirmed service, two printing ports, or its type.
+assert tp.touch_level(card([PRINT])) == tp.CALM and tp.fragile_reasons(card([PRINT])) == ["print_port_guess"]
+LPD = {"label": "515 · printer", "confirmed": False}
+assert tp.touch_level(card([PRINT, LPD])) == tp.NONE, "two printing ports: a printer"
+assert tp.touch_level(card([dict(PRINT, confirmed=True)])) == tp.NONE, "a confirmed printing service"
+assert tp.touch_level(dict(card([PRINT]), type="printer")) == tp.NONE, "the type says printer"
+assert tp.touch_level(card([PRINT], no_touch="on")) == tp.NONE
 assert tp.touch_level(card([WEB], no_touch="on")) == tp.NONE and tp.touch_level(card([WEB], no_touch=True)) == tp.NONE   # the user's choice
 assert tp.touch_level(card([PRINT], no_touch="off")) == tp.CALM          # the user took the automatic one away: still careful, not silent
 assert tp.touch_level(card([WEB], no_touch="off")) == tp.NORMAL
 assert tp.touch_level(card([PRINT], slow=True, no_touch="on")) == tp.NONE
-assert tp.fragile_reasons(card([PRINT, WEB], slow=True)) == ["no_talk_port", "slow"] and tp.fragile_reasons(card([WEB])) == []
+assert tp.touch_level(card([PRINT, LPD], no_touch="off")) == tp.CALM
+assert tp.fragile_reasons(card([PRINT, LPD, WEB], slow=True)) == ["no_talk_port", "slow"] and tp.fragile_reasons(card([WEB])) == []
 # a camera is calm by default (issue #21): by the type the user chose, or by what it declared (RTSP, ONVIF); "don't touch" still wins
 cam = card([WEB])
 assert tp.touch_level(dict(cam, type="camera")) == tp.CALM and tp.fragile_reasons(dict(cam, type="camera")) == ["camera"]
 for clue in ({"rtsp_server": "Hipcam RealServer/V1.0"}, {"onvif_name": "IPCAM"}, {"wsd_types": "dn:NetworkVideoTransmitter"}):
     assert tp.touch_level(dict(cam, scan_info={**cam["scan_info"], **clue})) == tp.CALM, clue
 assert tp.touch_level(dict(cam, type="camera", no_touch="on")) == tp.NONE and tp.touch_level(dict(cam, type="media")) == tp.NORMAL
-assert tp.may_touch(card([WEB])) and tp.may_touch(card([WEB], slow=True)) and not tp.may_touch(card([PRINT]))
+assert tp.may_touch(card([WEB])) and tp.may_touch(card([WEB], slow=True)) and not tp.may_touch(card([PRINT, LPD])) and tp.may_touch(card([PRINT]))
+# a card that is only watched may still be pinged for its presence (one ICMP echo asks no service), an address that may not be touched may not
+assert tp.may_ping(card([PRINT, LPD])) and tp.may_ping(card([WEB], no_touch="on")) and not tp.may_ping(dict(card([WEB]), **{tp.OFF_LIMITS: True}))
 
 # calm: only the risky steps go
 steps = ["arp", "ha_registry", "mdns", "ports_fast", "ports_all", "service_os", "http_title", "tls_ssh", "igmp"]
@@ -66,13 +77,13 @@ async def one_cycle(device):
     return await probe._probe_device_gather(device, arp)
 
 
-ip, port, result = asyncio.run(one_cycle(card([PRINT])))
+ip, port, result = asyncio.run(one_cycle(card([PRINT, LPD])))
 assert not called and result["online"] is True, (called, result)           # online because ARP saw it
 asyncio.run(one_cycle(card([WEB])))
 assert called == [("10.0.0.5", 80)], called                                 # a normal device is asked as before
 
 # 2) the response-time measure skips them too
-targets = state_cycle.latency_targets([card([WEB], ip="10.0.0.1"), card([PRINT], ip="10.0.0.2"), card([WEB], ip="10.0.0.3", no_touch="on")])
+targets = state_cycle.latency_targets([card([WEB], ip="10.0.0.1"), card([PRINT, LPD], ip="10.0.0.2"), card([WEB], ip="10.0.0.3", no_touch="on")])
 assert [t[1] for t in targets] == ["10.0.0.1"], targets
 
 # 3) the deep scan and the background scan of a device that must not be touched do not start; a calm one runs without the risky steps
@@ -87,7 +98,7 @@ async def stub_run_deep(ip, batch, slow):
 real_run_deep = pipeline.run_deep
 pipeline.run_deep = stub_run_deep
 try:
-    assert asyncio.run(rescan.rescan_device(card([PRINT]), pipeline.Batch(steps=steps))) == {} and not ran
+    assert asyncio.run(rescan.rescan_device(card([PRINT, LPD]), pipeline.Batch(steps=steps))) == {} and not ran
     asyncio.run(rescan.rescan_device(card([WEB], slow=True), pipeline.Batch(steps=steps)))
 finally:
     pipeline.run_deep = real_run_deep

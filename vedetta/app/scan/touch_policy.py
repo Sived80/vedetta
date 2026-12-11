@@ -10,7 +10,7 @@ Pure functions, no network and no clock."""
 from dataclasses import replace
 
 from . import flows
-from .scan_common import is_no_talk_port
+from .scan_common import INDUSTRIAL_PORTS, PRINT_PORTS, is_no_talk_port, port_number
 
 NONE, CALM, NORMAL = "none", "calm", "normal"
 NET_TOUCH = "net_touch"        # set for one cycle by networks.registry.mark_off_limits, never saved: the most its network allows (K1)
@@ -19,16 +19,28 @@ _ON, _OFF = (True, "on"), (False, "off")
 
 
 def fragile_reasons(device: dict) -> list[str]:
-    """Why a device is fragile, from the saved scan: an open printing or industrial control port, the slow flag, a camera."""
+    """Why a device is fragile, from the saved scan: an open printing or industrial control port ("no_talk_port"), one printing port only guessed
+    from its number ("print_port_guess", #119), the slow flag, a camera."""
     info = device.get("scan_info") or {}
     found = []
-    if any(is_no_talk_port(p) for p in info.get("ports") or []):
-        found.append("no_talk_port")
+    talk = [p for p in info.get("ports") or [] if is_no_talk_port(p)]
+    if talk:
+        found.append("no_talk_port" if _surely_no_talk(device, talk) else "print_port_guess")
     if info.get("slow_scan"):
         found.append("slow")
     if is_camera(device):
         found.append("camera")
     return found
+
+
+def _surely_no_talk(device: dict, talk: list[dict]) -> bool:
+    """The no-talk ports make the device silent: an industrial control port (even guessed), a confirmed service, two printing ports, or a printer by
+    its type. One printing port that nmap only guessed from its number is no proof (#119: routers and access points open 9100 too); nothing is ever
+    sent to that port anyway (scan_common.NO_REQUEST_PORTS), the device is only careful."""
+    if device.get("type") == "printer" or any(p.get("confirmed") for p in talk):
+        return True
+    numbers = {p["port"] if p.get("port") is not None else port_number(p) for p in talk}
+    return bool(numbers & INDUSTRIAL_PORTS) or len(numbers & PRINT_PORTS) >= 2 or bool(numbers - PRINT_PORTS)
 
 
 def is_camera(device: dict) -> bool:
@@ -63,6 +75,12 @@ def saved_part(device: dict) -> dict:
 def may_touch(device: dict) -> bool:
     """False when only watching is allowed: no adapter call, no response-time measure, no scan."""
     return touch_level(device) != NONE
+
+
+def may_ping(device: dict) -> bool:
+    """One ICMP echo for its presence (behind the router, where ARP never answers): it asks no service, so a card that is only watched may get it
+    too (#119: else it stayed offline for ever); never an address that may not be touched (a paused network, outside every network)."""
+    return not device.get(OFF_LIMITS)
 
 
 def touchable(devices: list[dict]) -> list[dict]:

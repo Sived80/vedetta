@@ -118,13 +118,25 @@ const ev = (type, target) => target.dispatchEvent(new win.Event(type, { bubbles:
   check(iconFlag("d2").hidden && !q('.tile[data-id="d2"]').classList.contains("flagged"), "tolta: la bandierina sull'icona sparisce");
   check(!flagBtn().classList.contains("flash") && !q("#more .flash"), "nessun lampo: ne' quando si segnala ne' quando si toglie");
 
+  // --- "don't touch" (#118): the eye next to the bell, a plain icon button; a tap saves it, the button turns on, a second tap turns it off
+  const eye = () => q("#more .mi-notouch");
+  check(!!eye() && eye().textContent.trim() === "" && !!eye().querySelector("svg") && eye().getAttribute("aria-pressed") === "false", "non toccare: il tasto con l'occhio c'e', solo icona, spento");
+  const before = posts.length;
+  eye().click();
+  await wait(300);
+  check(posts.length === before + 1 && posts[before].no_touch === true, "non toccare: il server riceve la scelta");
+  check(eye().classList.contains("on") && eye().getAttribute("aria-pressed") === "true", "non toccare: il tasto si accende");
+  eye().click();
+  await wait(300);
+  check(posts[posts.length - 1].no_touch === false && !eye().classList.contains("on"), "non toccare: secondo tocco, di nuovo automatico");
+
   // --- the style: blue/azzurro (theme primary), not orange, no word
   const cssDir = path.join(__dirname, "..", "..", "vedetta", "app", "frontend", "ha", "css");   // the page links its styles: they are read from the files
   const css = fs.readdirSync(cssDir).filter((f) => f.endsWith(".css")).map((f) => fs.readFileSync(path.join(cssDir, f), "utf8")).join("\n");
-  const on = /:is\(\.mi-flag, \.mi-watch\)\.on[^{]*\{([^}]*)\}/.exec(css);       // the flag and the bell: the same plain button, no border
+  const on = /:is\(\.mi-flag, \.mi-watch, \.mi-notouch\)\.on[^{]*\{([^}]*)\}/.exec(css);       // the flag and the bell: the same plain button, no border
   check(!!on && /--primary-color/.test(on[1]) && !/--warning-color/.test(on[1]), "il tasto acceso usa il blu/azzurro della pagina (--primary-color), non l'arancione");
   check(/\.tile\.flagged\s+\.tile-mark\.br\s*\{[^}]*left:/.test(css), "segnalata e in assestamento insieme: l'orologio passa in basso a sinistra, la bandierina resta dov'era");
-  check(!/\.mi-flag\s*\{[^}]*border:/.test(css) && /\.mi-watch\s*\{[^}]*margin-right:\s*auto/.test(css), "bandiera e campana uguali, senza bordo, tutte e due a sinistra");
+  check(!/\.mi-flag\s*\{[^}]*border:/.test(css) && /\.mi-notouch\s*\{[^}]*margin-right:\s*auto/.test(css), "bandiera, campana e occhio uguali, senza bordo, tutti a sinistra");
   check(/\.tile-watch\s*\{[^}]*left:[^}]*bottom:/.test(css) && /\.tile\.flagged\.watched\s+\.tile-mark\.br\s*\{[^}]*display:\s*none/.test(css), "la campanella sulla tile sta fissa in basso a sinistra: con bandiera e campana il segno di assestamento resta nella scheda");
   check(errors.length === 0, "nessun errore nella pagina" + (errors.length ? ": " + errors.join("; ") : ""));
   win.close();

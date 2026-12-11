@@ -89,6 +89,11 @@ def _loopback_bind() -> bool:
         return False
 
 
+def _usable_name(name: str) -> bool:
+    """A header name a proxy can set for the user: a plain token, not one with a meaning of its own (_RESERVED, _RESERVED_PREFIXES)."""
+    return bool(_NAME.fullmatch(name)) and name not in _RESERVED and (not name.startswith(_RESERVED_PREFIXES) or name in _FORWARD_AUTH)
+
+
 def problem() -> str | None:
     """Why the header mode cannot start (a line for the log), or None (also when the mode is off)."""
     name = header_name()
@@ -97,7 +102,7 @@ def problem() -> str | None:
     if os.environ.get("VEDETTA_PEER_KEPT") != "1":
         return ("VEDETTA_AUTH_HEADER needs the start of docker-run.sh (uvicorn with --no-proxy-headers, VEDETTA_PEER_KEPT=1): with a start "
                 "of its own uvicorn may take the client from X-Forwarded-For before Vedetta sees who connected")
-    if not _NAME.fullmatch(name) or name in _RESERVED or (name.startswith(_RESERVED_PREFIXES) and name not in _FORWARD_AUTH):
+    if not _usable_name(name):
         return "VEDETTA_AUTH_HEADER is not a usable header name: %r" % name[:64]
     networks = trusted_networks()
     if networks is None or any(net.prefixlen == 0 for net in networks):
@@ -144,6 +149,12 @@ def _tell(kind: str, key: str, text: str, *args) -> None:
     logger.warning(text, *args)
 
 
+def _value(values: list) -> str | None:
+    """The one value of the header, or None when it is written twice, empty, too long or has a control character."""
+    value = _text(values[0]).strip() if len(values) == 1 else ""
+    return value if value and len(value) <= MAX_VALUE and _VALUE.fullmatch(value) else None
+
+
 def user(scope, peer: str) -> str | None:
     """The user name the trusted proxy sent with this request, or None (no header, or one that does not count: see the module text)."""
     name = header_name()
@@ -158,8 +169,8 @@ def user(scope, peer: str) -> str | None:
     if not _trusted(peer):
         _tell("peer", peer, "Header %s from %s ignored: not a trusted proxy (VEDETTA_TRUSTED_PROXIES)", name, peer)
         return None
-    value = _text(values[0]).strip() if len(values) == 1 else ""
-    if not value or len(value) > MAX_VALUE or not _VALUE.fullmatch(value):
+    value = _value(values)
+    if value is None:
         _tell("value", peer, "Header %s from %s ignored: written twice, empty, too long or with control characters", name, peer)
         return None
     if not _allowed(value):

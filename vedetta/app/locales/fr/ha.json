@@ -673,6 +673,7 @@
   "js.ha.ev.nsrc.upnp": "UPnP",
   "js.ha.ev.nsrc.dhcp": "DHCP",
   "js.ha.ev.nsrc.netbios": "NetBIOS",
+  "js.ha.ev.nsrc.dns": "DNS (résolution inverse)",
   "js.ha.ev.nsrc.tls": "son certificat",
   "js.ha.ev.nsrc.web": "sa page web",
   "js.ha.ev.nsrc.ha": "Home Assistant",

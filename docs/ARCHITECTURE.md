@@ -270,6 +270,7 @@ The functions that were restructured have a reference test that was generated fr
 | `scan/probe_names.py` | probe_names: moved out of probe.py (see tools/split_module.py). |
 | `scan/probe_record.py` | probe_record: the records that the stages of probe_device pass to each other (what is known about the device, how it is reached, the brand stage, the name, the product) and the builder of the final card record. |
 | `scan/probe_web.py` | probe_web: moved out of probe.py (see tools/split_module.py). |
+| `scan/ptr.py` | The name the configured DNS gives an address (#120): an ordinary reverse question (PTR) to the resolver of the host, never a packet to the device. |
 | `scan/rescan.py` | Deep search of one device (rescan_device): runs the deep profile, saves the result and its history, compares the open ports with the previous scan and warns about the ones that changed, applies a better name, and for a slow device schedules the full port scan in the background (rescan_background.py). |
 | `scan/rescan_background.py` | The full port scan of a slow device, in the BACKGROUND (schedule_full_ports): the deep search (rescan.py) covers only the targeted ports of such a device; this one runs afterwards, at a cautious pace and one at a time, adds the extra ports and reads their services. |
 | `scan/router_arp.py` | The MACs of the networks behind the router, from the router itself: its ARP table through SNMP (scan/snmp.py), when the person wrote the router's address and a read-only community (settings.snmp_*). |

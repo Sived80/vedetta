@@ -13,12 +13,13 @@ from . import brands
 # Higher = more reliable. "adapter": name given by the device itself via its
 # open API (Shelly); "mdns": name published by the device (service with a
 # user-chosen name or .local hostname); "upnp": friendlyName; "dhcp":
-# hostname announced to the router; "netbios": Windows/Samba name; "nmap": reverse DNS.
+# hostname announced to the router; "dns": the name the DNS gives the address (scan/ptr, #120: devices behind the router);
+# "netbios": Windows/Samba name; "nmap": reverse DNS asked by nmap during a deep search.
 # "onvif": name declared via ONVIF (often generic, e.g. "IPCAM"), hence last.
 # "tls": host name in the device's certificate (local network names only, see cn_host).
 # "weak": system placeholder name ("Android_MGDZ1OUL"): better than the IP, worse than any other.
 ANNOUNCED_SOURCES = ("dhcp", "mdns")       # the sources in which the device itself says its name: the card then remembers which MAC said it (name_mac)
-PRIORITY = {"adapter": 90, "mdns": 70, "upnp": 65, "dhcp": 55, "netbios": 45, "nmap": 40, "tls": 38, "onvif": 35, "web": 30,
+PRIORITY = {"adapter": 90, "mdns": 70, "upnp": 65, "dhcp": 55, "dns": 50, "netbios": 45, "nmap": 40, "tls": 38, "onvif": 35, "web": 30,
             "ha": 68, "ha_user": 95, "weak": 20}
 
 # Generic platform word + random code: a system's default hostname, not the device's name.

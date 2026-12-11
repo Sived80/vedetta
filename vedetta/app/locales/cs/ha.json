@@ -683,6 +683,7 @@
   "js.ha.ev.nsrc.upnp": "UPnP",
   "js.ha.ev.nsrc.dhcp": "DHCP",
   "js.ha.ev.nsrc.netbios": "NetBIOS",
+  "js.ha.ev.nsrc.dns": "DNS (reverzní dotaz)",
   "js.ha.ev.nsrc.tls": "jeho certifikát",
   "js.ha.ev.nsrc.web": "její webová stránka",
   "js.ha.ev.nsrc.ha": "Domácí asistent",

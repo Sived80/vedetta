@@ -2,7 +2,7 @@
 """What debug mode shows for a device: the clues that decided its group, the candidates for its name, brand, mobile score, DHCP,
 roles, scan data and the registry/mDNS memory. Built from the shared state; used by the debug and evidence API and by the exports."""
 from ..recognition import identity, naming, roles
-from ..scan import dhcp, mdns_listener
+from ..scan import dhcp, mdns_listener, ptr
 from ..state import state
 from . import ha_data, ha_registry
 from .ha_type_evidence import family_best
@@ -21,7 +21,7 @@ def device_debug(device_id: str) -> dict | None:
     extra = device.get("extra") or {}
     mac = (device.get("mac") or "").lower()
     entry = dhcp.seen.get(mac) or {}
-    candidates = _name_candidates(scan, entry)
+    candidates = _name_candidates(scan, entry, device.get("ip"))
     return {
         "type": _type_section(device, cfg, scores, kinds, shown),
         "name": _name_section(device, cfg, candidates),
@@ -45,12 +45,12 @@ def _shown_evidence(evidence: list[dict]) -> list[dict]:
     return shown
 
 
-def _name_candidates(scan: dict, entry: dict) -> list[dict]:
+def _name_candidates(scan: dict, entry: dict, ip=None) -> list[dict]:
     """The names each source proposes for the device, in a fixed order; the sources that propose nothing are left out."""
     cand = _candidate
     return [c for c in (
         cand("adapter", scan.get("api_name")), cand("mdns", scan.get("mdns_name")), cand("upnp", scan.get("upnp_name")),
-        cand("dhcp", entry.get("hostname")), cand("netbios", scan.get("netbios_name")), cand("onvif", scan.get("onvif_name")),
+        cand("dhcp", entry.get("hostname")), cand("dns", ptr.name_of(ip)), cand("netbios", scan.get("netbios_name")), cand("onvif", scan.get("onvif_name")),
         cand("tls", naming.cn_host(scan.get("tls_subject")) if scan.get("tls_subject") else None),
         cand("web", scan.get("http_title"))) if c]
 

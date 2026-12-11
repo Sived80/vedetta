@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
 """The ping sweep of the networks behind the router (1.0 step P11, decision 1A): every ROUTED_SWEEP_S, and when the person presses «Scan
 network», each confirmed network seen through the router (not paused, at most a /22 as model.validate allows) gets one ping per address
-(networks.trial.sweep: the excluded ranges never). The only question that leaves is the one of the ping adapter (K1: ICMP, no port, no name,
-no ARP); what answered is merged by routedinv with what Home Assistant already said (the trackers kept by the «Home Assistant» function,
+(networks.trial.sweep: the excluded ranges never). The only question sent to a device is the one of the ping adapter (K1: ICMP, no port, no
+ARP); for the addresses that answered, the resolver of the host is asked their DNS name (#120, scan/ptr: a reverse question, once a day, never to
+the device). What answered is merged by routedinv with what Home Assistant already said (the trackers kept by the «Home Assistant» function,
 passive_store: no new reading) and with the mDNS names already heard, and written in routed_seen. The new devices go the way of those of the
 home network (decision 2A): one alert each (newdevicewatch.warn_new), then the list of new devices again. The periodic sweep waits while the
 periodic check is paused; the button does not."""
@@ -14,7 +15,7 @@ from . import inventory_view, netutil, newdevicewatch, routedinv
 from .applog import logger
 from .networks import registry, trial
 from .networks.model import WIDEST
-from .scan import mdns_listener, router_arp
+from .scan import mdns_listener, ptr, router_arp
 from .scan.adapters import ping
 from .state import state
 from .storage import blocklist, devices_config, newdevices, passive_store
@@ -119,8 +120,9 @@ async def _one(net, trackers: dict, names: dict, known: routedinv.Known) -> rout
     """The sweep of one network, written; the counts and one line of the log when something changed."""
     started = time.monotonic()
     asked, answered = await trial.sweep(net, _answers)
+    dns = await ptr.lookup(answered)             # #120: the name the DNS gives each address that answered (the device is not asked)
     previous = await asyncio.to_thread(history.routed_rows, net.id)
-    out = routedinv.merge(net, answered, previous, time.time(), trackers, names, known, _blocked)
+    out = routedinv.merge(net, answered, previous, time.time(), trackers, {**dns, **names}, known, _blocked)
     await asyncio.to_thread(history.routed_write, out.rows)
     _counts.update(sweeps=_counts["sweeps"] + 1, asked=_counts["asked"] + len(asked), answered=_counts["answered"] + len(answered),
                    with_mac=_counts["with_mac"] + out.with_mac, new=_counts["new"] + len(out.fresh),

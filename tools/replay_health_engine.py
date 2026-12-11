@@ -5,6 +5,7 @@ a finding, for how long and for which devices: on real networks every raise is e
 A fault can be added to the real history, half way through it, to see that the rule raises it and how soon:
     periodic:<period_s>:<count>   a made-up device that drops and comes back every period_s seconds, count times
     together:<n>                  n of the devices of the export drop in the same minute and come back five minutes later
+    switch:<n>                    n fixed devices that are online at that moment drop together and come back five minutes later (a switch)
     step:<ms>                     the latency of the gateway is ms higher from then on, for one hour (half way through the latency the export keeps)
 Read-only; prints numbers and the ids of the cards (local data, never committed).
     python tools/replay_health_engine.py [--inject periodic:600:8] export.zip [...]"""
@@ -25,7 +26,7 @@ from app.ha.health_view import LATENCY_WINDOW_S, REFRESH_S, SIGNAL_WINDOW_S  # n
 from app.health import engine, matrix, signals  # noqa: E402
 
 FAMILIES = ("periodic_dropout", "simultaneous_drop", "step_change")
-TARGET = {"periodic": "H05", "together": "H06", "step": "H07"}     # the rule each made-up fault is for
+TARGET = {"periodic": "H05", "together": "H06", "switch": "H06", "step": "H07"}     # the rule each made-up fault is for
 
 
 def inject(kind: str, events: list[tuple], latency: list[tuple], at: float, mobile: set = frozenset()) -> tuple[list[tuple], list[tuple], str | None]:
@@ -42,6 +43,16 @@ def inject(kind: str, events: list[tuple], latency: list[tuple], at: float, mobi
     if name == "together":
         busy = [d for d, _n in Counter(e[0] for e in events if e[3] <= at and e[0] not in mobile).most_common(int(args[0]))]
         events += [e for d in busy for e in ((d, None, 0, at + 5), (d, None, 1, at + 300))]
+        return sorted(events, key=lambda e: e[3]), latency, "lan"
+    if name == "switch":
+        # a switch (or a power strip) that loses power: n fixed devices ONLINE at that moment drop together and come back five minutes later
+        # ("together" takes the busiest devices, which are often already offline at that moment: no drop is born for them)
+        last = {}
+        for d, _m, on, ts in events:
+            if ts <= at and d not in mobile:
+                last[d] = bool(on)
+        online = [d for d, _n in Counter(e[0] for e in events if e[3] <= at and e[0] in last and last[e[0]]).most_common()][:int(args[0])]
+        events += [e for d in online for e in ((d, None, 0, at + 5), (d, None, 1, at + 300))]
         return sorted(events, key=lambda e: e[3]), latency, "lan"
     if name == "step":
         extra = float(args[0])
@@ -91,7 +102,7 @@ def replay(events: list[tuple], latency: list[tuple], mobile: set = frozenset(),
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--inject", help="periodic:<period_s>:<count>, together:<n> or step:<ms>")
+    parser.add_argument("--inject", help="periodic:<period_s>:<count>, together:<n>, switch:<n> or step:<ms>")
     parser.add_argument("exports", nargs="+")
     args = parser.parse_args()
     for path in map(Path, args.exports):

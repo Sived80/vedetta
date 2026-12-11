@@ -100,7 +100,7 @@ ANSWER.add("10.0.60.5")
 ASKED.clear()
 asyncio.run(routedwatch.sweep())
 assert ASKED == ["10.0.60.5"], ("the others were asked today already", ASKED)
-assert fake.alerts[-1][0].startswith("Nuovo dispositivo in rete: printer-office (10.0.60.5)"), fake.alerts
+assert fake.alerts[-1][1] == "alert.new_device" and fake.alerts[-1][2].get("label") == "printer-office", fake.alerts
 ANSWER.discard("10.0.60.2")
 asyncio.run(routedwatch.sweep())
 assert "10.0.60.2" not in {r["ip"] for r in history.routed_rows("iot") if r["last_seen"] == max(x["last_seen"] for x in history.routed_rows("iot"))}, \

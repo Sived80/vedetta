@@ -15,7 +15,7 @@ from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
 
 
-from .. import applog, external, i18n, runtime
+from .. import applog, external, i18n, runtime, sentinel_view
 from ..analysis import digest, quality, recurrence
 from ..networks import registry
 from ..export import inventory
@@ -319,8 +319,9 @@ def _digest(hours: int, devices: dict) -> dict:
     start = now - hours * 3600
     ids = list(devices)
     first = history.first_presence(ids)
+    quiet = sentinel_view.quiet_now(now)          # a card in its quiet time (1.3) is not "gone silent"
     cards = {i: {"first_seen": first.get(i), "online": bool(d.get("online")), "last_seen": now if d.get("online") else d.get("last_seen"),
-                 "is_mobile": bool(d.get("is_mobile")), "watched": registry.may_add(d.get("ip"))} for i, d in devices.items()}
+                 "is_mobile": bool(d.get("is_mobile")), "watched": registry.may_add(d.get("ip")) and not quiet(i)} for i, d in devices.items()}
     out = digest.digest(cards, history.returns_after(start, now, digest.DEFAULT_BACK_S), start, now, installed_at=history.first_event_ts())
     out["labels"] = {i: (devices[i].get("name") or devices[i].get("ip") or i) if i in devices else i
                      for i in {*out["new"], *out["silent"], *(b["id"] for b in out["back"])}}

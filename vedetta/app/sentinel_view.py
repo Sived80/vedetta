@@ -10,13 +10,15 @@ to the senders."""
 import json
 import time
 from collections.abc import Callable
+from datetime import datetime
 
-from . import netutil, paths
+from . import netutil, paths, quiet
 from .applog import logger
 from .atomic import write_atomic
-from .ha import ha_data, ha_notify
+from .ha import ha_data, ha_notify, ha_tz
 from .networks import registry
 from .sentinel import BACK, DOWN, NET_BACK, NET_DOWN, Sentinel
+from .storage import devices_config
 
 STORE = paths.data_path("sentinel.json")
 _sentinel: Sentinel | None = None
@@ -47,10 +49,24 @@ def watched(card_id: str) -> bool:
 def on_presence(result: dict, online: bool, ts: float) -> None:
     """A card changed between online and offline (state_support.Presence: only real changes, after the tolerance to missed checks)."""
     try:
+        if online:
+            _quiet_until_back_over(result["id"])
         sentinel().presence(result["id"], online, ts, watched=watched(result["id"]), label=result.get("name") or result.get("ip") or result["id"],
                             ip=result.get("ip") or "-", **ha_data.device_facts(result, ha_data.config_map().get(result["id"])))
     except Exception:
         logger.exception("Sentinella: cambio di presenza non registrato")
+
+
+def _quiet_until_back_over(card_id: str) -> None:
+    """A card quiet "until it is back" is back: the pause is over (its fixed window stays)."""
+    if (ha_data.config_map().get(card_id) or {}).get("quiet_until") == quiet.BACK:
+        devices_config.set_override(card_id, "quiet_until", None)
+
+
+def quiet_now(now: float):
+    """quiet(card) for the Sentinel and the summary: the card is in its quiet time now (quiet.py, in the time zone of Home Assistant)."""
+    local, configs = datetime.fromtimestamp(now, ha_tz.zone()), ha_data.config_map()
+    return lambda card: quiet.active(configs.get(card) or {}, now, local)
 
 
 def on_new_device(mac: str, label: str, ip: str, entry: dict | None = None) -> None:
@@ -78,7 +94,7 @@ def after_cycle(devices: dict, emit_alert: Callable[..., None], now: float | Non
         s.forget_gone(set(devices), now)
         network_of, network_out = _networks(devices)
         ready = s.due(now, lambda c: not (devices.get(c) or {}).get("online", False), lambda c: bool((devices.get(c) or {}).get("is_mobile")),
-                      watched, network_of, network_out)
+                      watched, network_of, network_out, quiet_now(now))
         s.mark_sent(ready, now)
         _announce(ready, emit_alert)
         _deliver(ready)
@@ -123,10 +139,10 @@ def _announce(ready: list[dict], emit_alert) -> None:
 def _announce_network(ev: dict, p: dict, emit_alert) -> None:
     network, count = p.get("network"), p.get("count")
     if ev["kind"] == NET_DOWN:
-        emit_alert(f"Rete irraggiungibile: {network} ({count} dispositivi seguiti)", "alert.network_down", network=network, n=count)
+        emit_alert(f"Network unreachable: {network} ({count} watched devices)", "alert.network_down", network=network, n=count)
         return
     minutes = max(1, round((p.get("away_s") or 0) / 60))
-    emit_alert(f"Rete tornata: {network} ({count} dispositivi seguiti) dopo {minutes} min", "alert.network_back", network=network, n=count,
+    emit_alert(f"Network back: {network} ({count} watched devices) after {minutes} min", "alert.network_back", network=network, n=count,
                minutes=minutes)
 
 

@@ -5,6 +5,7 @@ import { miActions, miAttrs, miDebug, relinkFresh } from "./more-attrs.js";
 import { loadGraph } from "./more-graph.js";
 import { loadMonth } from "./more-month.js";
 import { renderBrandEdit, renderDeep, renderFocus, renderIgnore, renderNote, renderRemove, renderRename, renderUnshare, renderWeb } from "./more-edit.js";
+import { renderQuiet } from "./more-quiet.js";
 
 // ------------------------------------------------- "More info" dialog
 export function openMore(id) {
@@ -51,6 +52,7 @@ export function renderMore() {
   if (S.mi.view === "remove") return renderRemove(d);
   if (S.mi.view === "unshare") return renderUnshare(d);
   if (S.mi.view === "deep") return renderDeep(d);
+  if (S.mi.view === "quiet") return renderQuiet(d);
   dlg.innerHTML = '<div class="mi">' + miHeader(d, d.name, false) +
     '<div class="mi-body"><div class="mi-hero" id="mi-hero"></div>' +
     '<section class="mi-section"><div class="mi-sec-head"><h3>' + esc(t("js.ha.more.history")) + '</h3><div class="seg" role="group">' +

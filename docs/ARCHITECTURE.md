@@ -15,7 +15,7 @@ This page is written to be read in ten minutes. The index at the end is generate
 
 A module may import from its own layer or from a lower one, never from a higher one. `tests/check_structure.py` enforces it (and forbids import cycles), so the dependencies always point down:
 
-- **layer 0**: `applog`, `assets`, `atomic`, `cyclestats`, `datafile`, `device_groups`, `eventbus`, `external`, `formatters`, `hardware`, `identity_changes`, `iface`, `macaddr`, `macverdict`, `netutil`, `paths`, `procfs`, `runtime`, `sentinel`, `sse`, `studio_events`
+- **layer 0**: `applog`, `assets`, `atomic`, `cyclestats`, `datafile`, `device_groups`, `eventbus`, `external`, `formatters`, `hardware`, `identity_changes`, `iface`, `macaddr`, `macverdict`, `netutil`, `paths`, `procfs`, `quiet`, `runtime`, `sentinel`, `sse`, `studio_events`
 - **layer 1**: `auth/`, `frontend_serving`, `i18n`, `inventory`, `lifecycle`, `linkview`, `macclassify`, `macidentity`, `maclayer`, `macpresence`, `networks/`, `pause`, `routedinv`, `storage/`, `twins`
 - **layer 2**: `analysis/`, `cardlink`, `health/`, `recognition/`, `topology/`
 - **layer 3**: `scan/`
@@ -98,6 +98,7 @@ The functions that were restructured have a reference test that was generated fr
 | `paths.py` | Data paths and environment parameters: a single source of truth. |
 | `pause.py` | Pause of the periodic check: when it ends, how long it was, and its survival to a service restart (pause.json). |
 | `procfs.py` | Tolerant, lazy reading of the text tables the kernel exposes (/proc/net/route, /proc/net/arp, /proc/self/status). |
+| `quiet.py` | Quiet time of a watched card (1.3, decision B): while it lasts, the card going away sends no "down" (sentinel: it waits, and goes out after the usual delay if the card is still away when the quiet ends) and is not "gone silent" in the summary of the night. |
 | `routedinv.py` | The inventory by address of a network behind the router (1.0 step P11, decisions 1A and 2A): what one ping sweep of the network found, merged with what is already known of it. |
 | `routedwatch.py` | The ping sweep of the networks behind the router (1.0 step P11, decision 1A): every ROUTED_SWEEP_S, and when the person presses «Scan network», each confirmed network seen through the router (not paused, at most a /22 as model.validate allows) gets one ping per address (networks.trial.sweep: the excluded ranges never). |
 | `runtime.py` | Where Vedetta runs: as an app of Home Assistant (under the Supervisor) or as a container of its own (Docker, for Home Assistant Container), and the settings that change with it. |
@@ -355,12 +356,13 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/learning.js` | 30 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/live.js` | 283 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/log.js` | 169 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-attrs.js` | 255 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-edit.js` | 559 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-attrs.js` | 257 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-edit.js` | 580 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-evidence.js` | 151 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-graph.js` | 145 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-info.js` | 104 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-info.js` | 106 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-month.js` | 71 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-quiet.js` | 88 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-gauge.js` | 147 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-icons.js` | 24 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-rotator.js` | 319 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -396,4 +398,5 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `css/70-log.css` | 55 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/80-more-info.css` | 296 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/82-more-month.css` | 20 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/83-more-quiet.css` | 21 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 

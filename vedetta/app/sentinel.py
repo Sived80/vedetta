@@ -16,6 +16,8 @@ The rules (the person sees few alarms, and none of them false):
     of absence in a row (and is suppressed if it comes back meanwhile), so a flaky Wi-Fi device does not send a message every few
     minutes, and one that then really goes away is still told (the user, 17/11: it waited up to an hour);
   - silence: a card the person silenced for N hours sends nothing until then (its events are suppressed: silenced);
+  - quiet time (1.3, quiet.py: a pause or a fixed window chosen on the card): its "down" is not sent while the card is quiet and is not lost: it
+    waits, and goes out if the card is still away `down_delay_s` after the quiet ended (a card back meanwhile gives nothing);
   - one "down" per absence: a second "offline" without an "online" between them adds nothing;
   - a whole network down (1.3): when the caller says that every card of a network is offline, the watched "down" of that network (the
     ready ones and those still waiting) become ONE "network down" with how many; their "back" are gathered into one "network back"
@@ -82,23 +84,25 @@ class Sentinel:
         self.silenced[card] = until
 
     # ---- what to send ----
-    def due(self, now: float, still_offline, may_sleep, still_watched=lambda card: True, network_of=None, network_out=None) -> list[dict]:
+    def due(self, now: float, still_offline, may_sleep, still_watched=lambda card: True, network_of=None, network_out=None,
+            quiet=lambda card: False) -> list[dict]:
         """The events ready to be sent now, oldest first; the ones that can never be sent are suppressed here. `still_offline(card)`,
         `may_sleep(card)` and `still_watched(card)` are asked of the caller (the live state of the card, its category, its bell: a "down"
         whose bell was switched off, or whose card was deleted, while it waited is never sent). `network_of(card)` gives (id, name) of the
-        network of the card or None, `network_out(id)` whether every card of it is offline: then its downs and backs are grouped."""
+        network of the card or None, `network_out(id)` whether every card of it is offline: then its downs and backs are grouped.
+        `quiet(card)`: the card is in its quiet time now (its down waits)."""
         ready = []
         for ev in self.events:
             if ev["state"] != PENDING:
                 continue
-            verdict = self._judge(ev, now, still_offline, may_sleep, still_watched)
+            verdict = self._judge(ev, now, still_offline, may_sleep, still_watched, quiet)
             if verdict is True:
                 ready.append(ev)
             elif verdict:
                 self._finish(ev, now, SUPPRESSED, verdict)
         if network_of is None:
             return ready
-        ready = self._group_downs(ready, now, still_offline, still_watched, network_of, network_out or (lambda net: False))
+        ready = self._group_downs(ready, now, lambda c: still_offline(c) and not quiet(c), still_watched, network_of, network_out or (lambda net: False))
         return ready + self._group_backs(now)
 
     # ---- a whole network ----
@@ -202,7 +206,7 @@ class Sentinel:
         self.sent_at = {c: t for c, t in self.sent_at.items() if now - t <= KEEP_DONE_S}
 
     # ---- the rules ----
-    def _judge(self, ev: dict, now: float, still_offline, may_sleep, still_watched):
+    def _judge(self, ev: dict, now: float, still_offline, may_sleep, still_watched, quiet=lambda card: False):
         """True = send now; False = not yet; a string = never (the reason it is suppressed)."""
         card = ev["card"]
         if self.silenced.get(card, 0) > now:
@@ -215,10 +219,17 @@ class Sentinel:
             return "unwatched"
         if not still_offline(card):
             return "returned"
+        if quiet(card):
+            ev["quiet"] = True
+            return False
+        if ev.pop("quiet", False):
+            ev["quiet_end"] = now                           # the first moment out of the quiet: the delay starts again from here
+        return now - max(ev["at"], ev.get("quiet_end", 0)) >= self._wait(card, now, may_sleep)
+
+    def _wait(self, card: str, now: float, may_sleep) -> float:
+        """How long a card must be away before its "down": the usual delay, more for a card that may sleep, at least unstable_wait_s if unstable."""
         wait = self.rules.down_delay_s + (self.rules.sleep_s if may_sleep(card) else 0)
-        if self.unstable(card, now):
-            wait = max(wait, self.rules.unstable_wait_s)
-        return now - ev["at"] >= wait
+        return max(wait, self.rules.unstable_wait_s) if self.unstable(card, now) else wait
 
     def _group_closed(self, group_id) -> bool:
         net_ev = next((e for e in self.events if e["id"] == group_id and e["kind"] == NET_DOWN), None)

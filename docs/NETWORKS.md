@@ -6,7 +6,7 @@ Most homes have more than one network: the main one, one for smart-home devices,
 
 ## The Networks page
 
-Menu → **Networks**. One row for each network, with its name, its address, its VLAN, its state and how many devices it holds. Up to 8 networks, the main one included.
+Menu → **Networks**. One row for each network, with its name, its address, its VLAN, its state and how many devices it holds. Up to 16 networks, the main one included.
 
 | State | What it means |
 |---|---|

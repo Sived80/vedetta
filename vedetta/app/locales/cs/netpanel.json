@@ -134,7 +134,7 @@
   "js.networks.ui.name_ph": "Např. Kamery",
   "js.networks.ui.add_note": "Nejdřív ji Vedetta vyzkouší: jeden ping na každou adresu. Nic se neuloží.",
   "js.networks.ui.add_do": "Přidat",
-  "js.networks.ui.test_do": "Vyzkoušet",
+  "js.networks.ui.test_then_add": "Vyzkoušet, pak přidat",
   "js.networks.ui.test_again": "Zkusit znovu",
   "js.networks.ui.testing": "Zkouším: jeden ping na každou adresu, až půl minuty.",
   "js.networks.ui.test_answer": "Adresy odpovídající na ping: {n} z {all}.",

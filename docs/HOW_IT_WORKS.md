@@ -35,6 +35,7 @@ names and rooms you already chose, and publishes back **only what you decide to 
 | 🔎 **It explains itself** | A **debug view** shows every clue, its weight and where each name and brand came from. |
 | 🏠 **Home Assistant aware** | Reads the device registry for names, makers, models, areas and integrations; follows a rename made in HA. |
 | 🔔 **Alerts** | Ring the bell on a card: if the device goes away, your phone gets a notification, and another when it is back. Recipients in line, each after its wait; an event in Home Assistant for your automations. |
+| 🛡️ **Don't touch** | The shield on a card: Vedetta only watches that device and asks it nothing, no response time, no port, no deep search. For a doorbell or a sensor on battery (each question wakes its radio) or a machine you'd rather leave alone. A fixed device known to run on battery is never timed anyway. |
 | 🧭 **Networks behind the router** | Write a VLAN or another subnet in *Networks*: Vedetta pings it every 15 minutes, finds new devices there and reads their ports and model; with SNMP on the router, their MACs too. |
 | 📤 **Share on demand** *(optional, needs [MQTT](MQTT.md))* | One button per device: **Share with HA** / **Remove from HA**. Shared devices appear as sub-devices of a single *Vedetta* device — never merged into your real ones. |
 | 📱 **Remembers sleeping phones** | A passive Bonjour/DHCP listener remembers names when devices announce them, so a phone that sleeps keeps its name. |

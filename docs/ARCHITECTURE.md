@@ -226,7 +226,8 @@ The functions that were restructured have a reference test that was generated fr
 | `routes/auth_routes.py` | The login pages of Docker mode (access.py lets them through without a session; under the Supervisor they answer 404). |
 | `routes/bodies.py` | The body of a modifying request: a JSON dictionary or a 400, in one place (a body that was a list, a string or not JSON used to give a 500 with a traceback in the log). |
 | `routes/brands.py` | Brand recognition API: rules created from the interface and update of the MAC prefix database from the web. |
-| `routes/device_routes.py` | device_routes: moved out of main.py (see tools/split_module.py). |
+| `routes/choices.py` | A type, family or finer kind chosen by hand must be one the page offers: the same check for a card (device_routes) and for a device only seen by Home Assistant (passive_routes). |
+| `routes/device_routes.py` | The routes of the cards: add the devices found, check one again (presence, deep search), choose by hand (name, brand, type, the switches of the card), wake one (Wake-on-LAN), delete, ignore or forget one. |
 | `routes/export_routes.py` | The export of the data for analysis (/api/export*): the file in one go, the estimate of the window, and the export as a job that is followed step by step and whose file is taken once. |
 | `routes/flows.py` | API of the search flows: which functions (steps) each profile enables. |
 | `routes/ha.py` | Home Assistant-style dashboard (/ha) and its JSON APIs (/api/ha/*). |
@@ -353,7 +354,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/learning.js` | 30 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/live.js` | 283 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/log.js` | 169 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-attrs.js` | 254 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-attrs.js` | 255 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-edit.js` | 559 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-evidence.js` | 151 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-graph.js` | 145 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -362,9 +363,9 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/net-gauge.js` | 147 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-icons.js` | 24 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/net-rotator.js` | 319 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/netpanel.js` | 494 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/netpanel.js` | 498 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/network.js` | 60 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/new-devices.js` | 402 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/new-devices.js` | 435 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/settings.js` | 146 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

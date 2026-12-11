@@ -196,9 +196,9 @@ def compact_device(device: dict, cfg: dict | None = None) -> dict:
         "name_source": cfg.get("name_source"),
         "wol_ok": bool(cfg.get("wol_ok")),
         "ha_share": bool(cfg.get("ha_share")),
-        **({"watch": True} if cfg.get("watch") else {}),
+        **({"watch": True} if cfg.get("watch") else {}),                           # "tell me if it disappears" (sentinel_view): only when on, off is the absence
         **({"no_touch": True} if cfg.get("no_touch") in ("on", True) else {}),     # "don't touch" chosen by hand (#118): only when on
-        **({"twin_of": device["twin_of"]} if device.get("twin_of") else {}),   # the address of the main card of the same machine (twins.py): the page puts the twin next to it     # "tell me if it disappears" (sentinel_view): only when on, off is the absence
+        **({"twin_of": device["twin_of"]} if device.get("twin_of") else {}),       # the main card of the same machine (twins.py): the page puts the twin next to it
         "type_user": ha_group(cfg.get("type_user")),
         "family_user": chosen_family(cfg.get("family_user"), _fam, _t),     # a family saved before 1.0.4 as the one it became
         "brand_user": cfg.get("brand_user"),

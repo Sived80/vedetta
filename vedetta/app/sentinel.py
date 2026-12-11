@@ -176,7 +176,7 @@ class Sentinel:
         if not isinstance(data, dict):
             return s
         try:
-            s.events = [e for e in data.get("events") or [] if isinstance(e, dict) and {"id", "kind", "card", "at", "state"} <= e.keys()]
+            s.events = _saved_events(data)
             s.changes = {str(c): [float(t) for t in ts] for c, ts in (data.get("changes") or {}).items()}
             s.sent_at = _times(data, "sent_at")
             s.silenced = _times(data, "silenced")
@@ -184,6 +184,11 @@ class Sentinel:
         except (TypeError, ValueError, AttributeError):
             return cls(rules)
         return s
+
+
+def _saved_events(data: dict) -> list[dict]:
+    """The saved events that have every field a rule reads; the others are dropped."""
+    return [e for e in data.get("events") or [] if isinstance(e, dict) and {"id", "kind", "card", "at", "state"} <= e.keys()]
 
 
 def _times(data: dict, key: str) -> dict[str, float]:

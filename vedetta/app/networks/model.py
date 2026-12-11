@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 PRIVATE = tuple(ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
 CONTAINER = tuple(ipaddress.ip_network(n) for n in ("172.30.32.0/23", "172.17.0.0/16"))     # the network of the Supervisor and the default Docker bridge
-MAX_NETWORKS = 8
+MAX_NETWORKS = 16
 WIDEST = {"direct": 16, "routed": 22}
 WIDEST_OTHER = 24
 NARROWEST = 30

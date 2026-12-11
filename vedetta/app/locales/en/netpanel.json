@@ -134,7 +134,7 @@
   "js.networks.ui.name_ph": "E.g. Cameras",
   "js.networks.ui.add_note": "First Vedetta tries it: one ping to each address. Nothing is saved.",
   "js.networks.ui.add_do": "Add",
-  "js.networks.ui.test_do": "Try",
+  "js.networks.ui.test_then_add": "Try, then add",
   "js.networks.ui.test_again": "Try again",
   "js.networks.ui.testing": "Trying: one ping to each address, up to half a minute.",
   "js.networks.ui.test_answer": "Addresses answering the ping: {n} of {all}.",

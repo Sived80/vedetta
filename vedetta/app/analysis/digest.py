@@ -26,8 +26,7 @@ def digest(cards: dict, returns: list[tuple[str, float, float]], start: float, e
     new = _new_cards(cards, start, end)
     back = [{"id": cid, "at": at, "away_s": round(off)} for cid, at, off in returns
             if cid in cards and off >= back_after_s and start < at <= end and cid not in new]
-    silent = sorted((cid for cid, c in cards.items() if _went_silent(c, start, end, silent_after_s)),
-                    key=lambda cid: cards[cid]["last_seen"])
+    silent = _silent_cards(cards, start, end, silent_after_s)
     return {"from": start, "to": end, "first_window": False, "new": new, "back": back, "silent": silent, **counts}
 
 
@@ -35,6 +34,11 @@ def _new_cards(cards: dict, start: float, end: float) -> list[str]:
     """The cards first seen inside the window, oldest first."""
     return sorted((cid for cid, c in cards.items() if c.get("first_seen") is not None and start < c["first_seen"] <= end),
                   key=lambda cid: cards[cid]["first_seen"])
+
+
+def _silent_cards(cards: dict, start: float, end: float, after: float) -> list[str]:
+    """The cards that went silent inside the window, the one last seen first."""
+    return sorted((cid for cid, c in cards.items() if _went_silent(c, start, end, after)), key=lambda cid: cards[cid]["last_seen"])
 
 
 def _went_silent(card: dict, start: float, end: float, after: float) -> bool:

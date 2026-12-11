@@ -71,8 +71,9 @@ assert pv["kind_user"] == "aircon" and pv["icon"] == "air-conditioner", pv
 print("ok: the same choice on a card seen through Home Assistant")
 
 # the routes check the value
-src = (ROOT / "routes" / "device_routes.py").read_text(encoding="utf-8") + (ROOT / "routes" / "passive_routes.py").read_text(encoding="utf-8")
-assert src.count("ha_data.kind_ids()") == 2, "both override routes refuse an unknown kind"
+src = [(ROOT / "routes" / f).read_text(encoding="utf-8") for f in ("device_routes.py", "passive_routes.py")]
+assert all("check_choice(key, value)" in t for t in src), "both override routes use the same check"
+assert "ha_data.kind_ids()" in (ROOT / "routes" / "choices.py").read_text(encoding="utf-8"), "the check refuses an unknown kind"
 
 # every kind has a name on the page, in every language
 for lang_dir in sorted((ROOT / "locales").iterdir()):

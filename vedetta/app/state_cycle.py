@@ -19,9 +19,15 @@ from .networks import registry
 from .storage import devices_config
 
 
-def latency_targets(snapshot: list[dict]) -> list[tuple]:
-    """(id, ip, port) of the devices whose response time is measured: not those that must not be touched."""
-    return [(d["id"], d["ip"], d.get("port", 80)) for d in snapshot if touch_policy.may_touch(d)]
+def latency_targets(snapshot: list[dict], seen: dict[str, dict] | None = None) -> list[tuple]:
+    """(id, ip, port) of the devices whose response time is measured: not those that must not be touched, nor a fixed device known to run
+    on battery (#122: every question wakes its radio; a phone or a laptop is still measured). `seen`: the cards as last read, by id."""
+    seen = seen or {}
+    return [(d["id"], d["ip"], d.get("port", 80)) for d in snapshot if touch_policy.may_touch(d) and not _sleeps_on_battery(seen.get(d["id"]))]
+
+
+def _sleeps_on_battery(device: dict | None) -> bool:
+    return bool(device) and device.get("battery") == "yes" and not device.get("is_mobile")
 
 
 def probe_inputs(state, configs: list[dict]) -> list[dict]:
@@ -75,7 +81,7 @@ async def poll_once(state) -> None:
     started = time.time()
     arp_task = asyncio.create_task(state._arp_by_ip(0))
     # Response time measured in parallel with the probes, in the same cycle.
-    lat_task = asyncio.create_task(latency.measure_many(latency_targets(snapshot)))
+    lat_task = asyncio.create_task(latency.measure_many(latency_targets(snapshot, state.devices)))
     checks = _link_checks(snapshot, time.time())
     _note_links(checks)
     inputs = _inputs(state, snapshot, checks)

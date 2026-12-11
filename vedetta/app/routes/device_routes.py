@@ -1,27 +1,28 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-"""device_routes: moved out of main.py (see tools/split_module.py)."""
-from fastapi import APIRouter
-from fastapi import HTTPException, Request
-from ..routes.scan_routes import SCAN_INFO_KEYS
-from ..sse import SSE_HEADERS, _sse
-from fastapi.responses import StreamingResponse
+"""The routes of the cards: add the devices found, check one again (presence, deep search), choose by hand (name, brand, type, the switches
+of the card), wake one (Wake-on-LAN), delete, ignore or forget one."""
 import asyncio
-from ..storage import blocklist, devices_config, ignored_cards, journal, newdevices, removed_cards
-from ..networks import registry
-from ..ha import ha_data
-from ..storage.history import history
-from .. import cardlink_cycle, device_groups, i18n, inventory_view, studio_events
 import ipaddress
 import re
+import time
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import StreamingResponse
+
+from .. import cardlink_cycle, i18n, inventory_view, studio_events
 from ..applog import logger
 from ..ha.mqtt_ha import service as mqtt_service
+from ..networks import registry
 from ..recognition import naming
-from ..scan import pipeline, touch_policy
+from ..scan import pipeline, scan_common, scanner, touch_policy, wol
 from ..scan.rescan import rescan_device
-from ..scan import scan_common, scanner, wol
-from .bodies import json_dict, list_field
+from ..sse import SSE_HEADERS, _sse
 from ..state import state
-import time
+from ..storage import blocklist, devices_config, ignored_cards, journal, newdevices, removed_cards
+from ..storage.history import history
+from .bodies import json_dict, list_field
+from .choices import check_choice
+from .scan_routes import SCAN_INFO_KEYS
 
 
 router = APIRouter()
@@ -310,12 +311,6 @@ def _logged(body: dict) -> dict:
             | {k: "…" for k in ("note", "web_url") if k in body})
 
 
-# A value chosen by hand must be one the page offers: the check of each key and its answer (400) when it is not
-_CHOICES = {"type": (lambda v: v in ha_data.TYPE_ORDER + ("generic",), "Tipo non valido"),
-            "family": (lambda v: v in device_groups.ALL_FAMILIES, "Famiglia non valida"),
-            "kind": (lambda v: v in ha_data.kind_ids(), "Tipo di dispositivo non valido")}
-
-
 def _set_brand_type(device_id: str, body: dict):
     """Brand, type, family (inside the smart home or printer group) and/or finer kind (its icon) chosen by hand; empty = back to automatic. Returns True when the device was
     found by any of the changes."""
@@ -324,9 +319,7 @@ def _set_brand_type(device_id: str, body: dict):
         if key not in body:
             continue
         value = str(body[key]).strip()[:40] if body[key] else None
-        valid, refusal = _CHOICES.get(key, (None, None))
-        if value and valid and not valid(value):
-            raise HTTPException(400, refusal)
+        check_choice(key, value)
         updated = devices_config.set_override(device_id, field, value) or updated
     return updated
 

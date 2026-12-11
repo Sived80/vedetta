@@ -130,17 +130,22 @@ def _with_remembered_mdns(scan_info, mac, ip, device):
 
 
 def _stale_name(f: Facts, base_name):
-    """(placeholder, ha_stale): the name must be recomputed from the other sources.
-    A system placeholder name ("Android_1MRKG1M7", random on every boot) is not a chosen name. A name taken from Home Assistant that HA no longer
-    provides (device linked by mistake or removed from HA), from a page title that fails the checks today, or a bridge's accessory, is stale too.
-    Only when Home Assistant says so (ha_registry.answers): with the function off or the registry never read the name stays."""
+    """(placeholder, ha_stale): the name must be recomputed from the other sources. A system placeholder ("Android_1MRKG1M7", random on every
+    boot) is not a chosen name; a name whose source no longer gives it is stale (_source_gone)."""
     source = f.device.get("name_source")
     placeholder = (source != "user") and naming.is_placeholder(base_name)
-    ha_stale = source in ("ha", "ha_user") and (f.ha_card is not None or ha_registry.answers()) and not ha_registry.choose_name(f.ha_card)[0]
-    web_stale = source == "web" and not naming.title_name(f.scan_info.get("http_title"))
-    accessory_stale = source == "mdns" and str(base_name or "").lower() in f.accessories
-    ha_stale = ha_stale or web_stale or accessory_stale
-    return placeholder or ha_stale, ha_stale
+    gone = _source_gone(f, source, base_name)
+    return placeholder or gone, gone
+
+
+def _source_gone(f: Facts, source, base_name) -> bool:
+    """The source of the saved name no longer gives it: Home Assistant (linked by mistake or removed; only when HA answers, ha_registry.answers:
+    with the function off or the registry never read the name stays), a page title that fails the checks today, or a bridge's accessory."""
+    if source in ("ha", "ha_user"):
+        return (f.ha_card is not None or ha_registry.answers()) and not ha_registry.choose_name(f.ha_card)[0]
+    if source == "web":
+        return not naming.title_name(f.scan_info.get("http_title"))
+    return source == "mdns" and str(base_name or "").lower() in f.accessories
 
 
 def _probe_device_brand(f: Facts, names: NameState) -> Brand:

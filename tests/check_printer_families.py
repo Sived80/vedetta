@@ -68,9 +68,12 @@ attrs = [json.loads(v) for k, v in desired.items() if k.endswith("/attrs")]
 check(bool(attrs) and attrs[0]["type"] == "printer" and "family" not in attrs[0], "MQTT says printer and knows no family")
 
 # the choice is accepted by the two routes that save it
-from app.routes import device_routes, passive_routes  # noqa: E402
-src = open(device_routes.__file__, encoding="utf-8").read() + open(passive_routes.__file__, encoding="utf-8").read()
-check(src.count("device_groups.ALL_FAMILIES") == 2, "both routes accept the families of every group")
+from app import device_groups  # noqa: E402
+from app.routes import choices, device_routes, passive_routes  # noqa: E402
+for fam in device_groups.ALL_FAMILIES:
+    choices.check_choice("family", fam)          # raises on a family it refuses
+src = [open(m.__file__, encoding="utf-8").read() for m in (device_routes, passive_routes)]
+check(all("check_choice(key, value)" in t for t in src), "both routes accept the families of every group (the same check)")
 check(set(getattr(device_groups, "ALL_FAMILIES", ())) == set(device_groups.FAMILIES) | {"printers", "printer3d"}, "every family is known")
 
 print("FAILED: %d" % failed if failed else "ALL OK")

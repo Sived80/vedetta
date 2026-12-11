@@ -180,6 +180,23 @@ async function scanWith(...ns) {
   fast = false;
   addReply = null;
 
+  // --- 6. D#113 (a network of 60-150 devices, "0 of 62" for a long time, nothing saved until the very end): every device is saved as soon as
+  // its analysis ends (a few at a time), not all together after the last one; the end saves only the rest, never one twice
+  await scanWith(61, 62, 63);
+  const before6 = calls.filter((c) => c.url === "/api/devices/add").length;
+  await click("#card-new [data-add-all]");
+  const s6 = streams[streams.length - 1];
+  s6.progress("192.0.2.61");
+  await wait(2600);
+  const adds6 = () => calls.filter((c) => c.url === "/api/devices/add").slice(before6).map((c) => c.body.devices.map((d) => d.ip).join());
+  check(adds6().join("|") === "192.0.2.61", "the first device is saved while the others are still analysed: " + adds6().join("|"));
+  check(stateOf(61) === "nd-done" && stateOf(62) === "nd-run", "its row is green, the others still turn");
+  s6.finish();
+  await wait(300);
+  check(adds6().join("|") === "192.0.2.61|192.0.2.62,192.0.2.63", "the end saves only the rest: " + adds6().join("|"));
+  check(stateOf(61) === "nd-done" && stateOf(62) === "nd-done" && stateOf(63) === "nd-done" && title() === text("js.ha.new.added_title", 3), "three added: " + title());
+  await click(closeBtn());
+
   if (errors.length) console.log(errors.join(String.fromCharCode(10)));
   check(errors.length === 0, "no error in the page");
   console.log(failed ? "FAILED: " + failed : "ALL OK");

@@ -221,7 +221,8 @@ function trialHtml(r) {
 }
 function addButtons(o) {
   const off = NP.busy ? " disabled" : "";
-  if (!o.result) return '<button type="button" class="np-btn" data-np-pact="test"' + off + ">" + icon("radar") + esc(T("ui.test_do")) + "</button>";
+  // #114: the first button says that adding comes after the try (a person looked for a button to confirm)
+  if (!o.result) return '<button type="button" class="np-btn" data-np-pact="test"' + off + ">" + icon("radar") + esc(T("ui.test_then_add")) + "</button>";
   return '<div class="np-two"><button type="button" class="np-btn flat" data-np-pact="test"' + off + ">" + esc(T("ui.test_again")) + '</button><button type="button" class="np-btn" data-np-pact="try"' + off + ">" +
     icon("check") + esc(T("ui.add_do")) + "</button></div>";
 }
@@ -399,6 +400,9 @@ function tryNet() {
     if (NP.open !== o) { runAfter(); return; }
     o.result = r;
     render({ focus: '[data-np-pact="try"]' });
+    // «Add» comes below the outcome of the try: the focus does not scroll (refocus), so the panel brings it into view (#114)
+    const add = viewEl.querySelector('[data-np-pact="try"]');
+    if (add) add.scrollIntoView({ block: "nearest" });
     runAfter();
   }, function (err) { o.testing = false; failed(err); });
 }

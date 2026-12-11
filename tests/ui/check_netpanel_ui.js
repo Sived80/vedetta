@@ -62,13 +62,14 @@ vc.on("error", (e) => errors.push("console.error: " + e));
 const calls = [];
 let refuse = null;
 let hold = null;              // a promise: the next changes of the networks wait for it (a slow server)
+const scrolledTo = [];                                // the elements the page brought into view
 const dom = new JSDOM(html, {
   runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc, url: "http://localhost/ha?lang=" + lang,
   beforeParse(win) {
     win.HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
     win.HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
     win.matchMedia = () => ({ matches: false, addListener() {}, addEventListener() {} });
-    win.HTMLElement.prototype.scrollIntoView = function () {};
+    win.HTMLElement.prototype.scrollIntoView = function () { scrolledTo.push(this); };
     win.fetch = (url, opts) => {
       const method = (opts && opts.method) || "GET", body = opts && opts.body ? JSON.parse(opts.body) : null;
       if (hold && method === "POST" && url.startsWith("/api/networks")) { const h = hold; return h.then(() => win.fetch(url, opts)); }
@@ -281,7 +282,8 @@ const rowOf = (name) => qa("#netview .np-rw").find((r) => r.querySelector(".np-n
   const typeIn = (sel, v) => { const el = q(sel); el.value = v; el.dispatchEvent(new win.Event("input", { bubbles: true })); };
   typeIn("#np-a-name", "Cameras"); typeIn("#np-a-cidr", "192.168.80.5/33"); typeIn("#np-a-vlan", "80");
   const before = calls.length;
-  check(!q('[data-np-pact="try"]') && !!q('[data-np-pact="test"]'), "«" + tx("ui.add") + "» starts with «" + tx("ui.test_do") + "», not with «" + tx("ui.add_do") + "»");
+  check(!q('[data-np-pact="try"]') && !!q('[data-np-pact="test"]'), "«" + tx("ui.add") + "» starts with «" + tx("ui.test_then_add") + "», not with «" + tx("ui.add_do") + "»");
+  check(q('[data-np-pact="test"]').textContent.trim() === tx("ui.test_then_add"), "the first button says that adding comes after the try (#114): " + q('[data-np-pact="test"]').textContent.trim());
   await click('[data-np-pact="test"]');
   check(calls.length === before && q("#np-a-cidr").classList.contains("bad") && doc.activeElement === q("#np-a-cidr"), "a wrong address is said at once, nothing is asked");
   typeIn("#np-a-cidr", "192.168.80.0/24");
@@ -292,10 +294,12 @@ const rowOf = (name) => qa("#netview .np-rw").find((r) => r.querySelector(".np-n
   await click('[data-np-pact="test"]');
   await wait(60);
   const tried = posts("/api/networks/test").pop();
-  check(tried && tried.body.cidr === "192.168.80.0/24" && tried.body.vlan === 80 && !posts("/api/networks").length, "«" + tx("ui.test_do") + "» sends the network to try, nothing is added");
+  check(tried && tried.body.cidr === "192.168.80.0/24" && tried.body.vlan === 80 && !posts("/api/networks").length, "«" + tx("ui.test_then_add") + "» sends the network to try, nothing is added");
   check(!!q(".np-trial") && q(".np-trial").textContent.includes(tx("ui.test_answer", { n: 3, all: 254 })) && q(".np-trial").textContent.includes("192.168.80.9") &&
     q(".np-trial").querySelectorAll(".np-cap").length === 7 && !q(".np-trial .np-sw") && !q(".np-trial [data-np-how]"), "the outcome: who answers, a few addresses, the 7 functions without switches");
   check(q(".np-trial").textContent.includes(tx("ui.later_off")) && doc.activeElement === q('[data-np-pact="try"]'), "then «" + tx("ui.add_do") + "», with the focus on it");
+  // #114: «Add» comes below the outcome; the panel brings it into view (the focus alone did not scroll: "there was no button to confirm")
+  check(scrolledTo.includes(q('[data-np-pact="try"]')), "«" + tx("ui.add_do") + "» is brought into view after the try");
   typeIn("#np-a-name", "Cameras ");                       // a space typed after a try stays in the field (19/11 review: it was lost on the redraw)
   check(q("#np-a-name").value === "Cameras ", "the space typed after a try is still there (" + JSON.stringify(q("#np-a-name").value) + ")");
   typeIn("#np-a-name", "Cameras");

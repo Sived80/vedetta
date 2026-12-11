@@ -134,7 +134,7 @@
   "js.networks.ui.name_ph": "z. B. Kameras",
   "js.networks.ui.add_note": "Zuerst testet Vedetta es: ein Ping an jede Adresse. Nichts wird gespeichert.",
   "js.networks.ui.add_do": "Hinzufügen",
-  "js.networks.ui.test_do": "Testen",
+  "js.networks.ui.test_then_add": "Testen, dann hinzufügen",
   "js.networks.ui.test_again": "Erneut testen",
   "js.networks.ui.testing": "Test läuft: ein Ping an jede Adresse, bis zu einer halben Minute.",
   "js.networks.ui.test_answer": "Adressen, die auf den Ping antworten: {n} von {all}.",

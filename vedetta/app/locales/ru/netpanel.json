@@ -134,7 +134,7 @@
   "js.networks.ui.name_ph": "Например, Камеры",
   "js.networks.ui.add_note": "Сначала Vedetta попробует связаться с каждым адресом по ping. Ничего не сохранится.",
   "js.networks.ui.add_do": "Добавить",
-  "js.networks.ui.test_do": "Проверить",
+  "js.networks.ui.test_then_add": "Проверить, затем добавить",
   "js.networks.ui.test_again": "Проверить снова",
   "js.networks.ui.testing": "Проверяем каждый адрес по ping. Это займёт до полуминуты.",
   "js.networks.ui.test_answer": "На ping отвечают адреса: {n} из {all}.",

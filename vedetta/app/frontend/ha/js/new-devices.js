@@ -276,31 +276,64 @@ function addDevices(ips, hosts, mode) {
       }
     }
   }
-  let use = ips;
-  scanMany(ips, hosts, function (r) { if (ad.ips[r.ip] && !job.dropped[r.ip]) ad.done[r.ip] = true; renderNew(); }, job.ctrl && job.ctrl.signal).then(function (got) {
+  const saver = addSaver(ad, job, hosts);
+  scanMany(ips, hosts, function (r) { saver.analysed(r); renderNew(); }, job.ctrl && job.ctrl.signal).then(function (got) {
     const byIp = {};
     got.results.forEach(function (r) { byIp[r.ip] = r; });
     // The stream was lost: the searches still running are stopped on the server too; their devices are added with what is known.
     const lost = got.stalled ? ips.filter(function (ip) { return !byIp[ip]; }) : [];
     if (lost.length) api("/api/scan/cancel", { method: "POST", json: { ips: lost } }).catch(function () {});
     // Cancelled: only the devices whose analysis had already finished are kept (none, if that row was cancelled by hand).
-    use = job.dropAll ? [] : (job.cancelled ? ips.filter(function (ip) { return byIp[ip]; }) : ips);
-    use = use.filter(function (ip) { return ad.ips[ip] && !job.dropped[ip]; });
-    use.forEach(function (ip) { ad.done[ip] = true; ad.sending[ip] = true; });
-    renderNew();
-    if (!use.length) return null;
-    const devices = use.map(function (ip) { return toDevice(ip, hosts[ip], byIp[ip]); });
-    return api("/api/devices/add", { method: "POST", json: { devices: devices } });
-  }).then(function (res) {
-    if (res) settleAdded(ad, use, res);
+    const use = job.dropAll ? [] : (job.cancelled ? ips.filter(function (ip) { return byIp[ip]; }) : ips);
+    return saver.rest(use, byIp);
+  }, function () { return saver.rest([], {}); }).then(function (saved) {
     finish();
-    return res ? afterAdd(use) : null;
-  }, function () {
-    // The add did not answer (or failed): every row of this job says so, and the card ends with "Close" instead of turning on.
-    use.forEach(function (ip) { if (ad.ips[ip] && !ad.saved[ip]) ad.skip[ip] = "error"; });
-    finish();
-    renderNew();
+    return saved.length ? afterAdd(saved) : null;
   });
+}
+// D#113: the devices of a job are saved as soon as their analysis ends, a few at a time (ADD_EVERY_MS), not all together after the last one:
+// on a network of a hundred devices the list fills while the search goes on, and a page closed half way keeps what was done. The end of the
+// search saves only the rest. Every row is sent once; an add that fails or does not answer marks its own rows, the others are kept.
+var ADD_EVERY_MS = 2000;
+function addSaver(ad, job, hosts) {
+  const found = {}, sent = {}, saved = [];
+  let queued = [], timer = null, chain = Promise.resolve();
+  function wanted(ip) { return ad.ips[ip] && !job.dropped[ip] && !sent[ip]; }
+  function send(list) {
+    list = list.filter(wanted);
+    if (!list.length) return chain;
+    list.forEach(function (ip) { sent[ip] = true; ad.done[ip] = true; ad.sending[ip] = true; });
+    renderNew();
+    const devices = list.map(function (ip) { return toDevice(ip, hosts[ip], found[ip]); });
+    chain = chain.then(function () { return api("/api/devices/add", { method: "POST", json: { devices: devices } }); }).then(function (res) {
+      settleAdded(ad, list, res);
+      list.forEach(function (ip) { if (ad.saved[ip]) saved.push(ip); });
+      renderNew();
+    }, function () {
+      list.forEach(function (ip) { if (ad.ips[ip] && !ad.saved[ip]) ad.skip[ip] = "error"; });
+      renderNew();
+    });
+    return chain;
+  }
+  function flush() { timer = null; const list = queued; queued = []; send(list); }
+  return {
+    // one analysis ended: its row turns to "saving" with the next group
+    analysed: function (r) {
+      if (!ad.ips[r.ip] || job.dropped[r.ip]) return;
+      ad.done[r.ip] = true;
+      found[r.ip] = r;
+      queued.push(r.ip);
+      if (!timer) timer = setTimeout(flush, ADD_EVERY_MS);
+    },
+    // the search ended: the rows not sent yet (with the last results, richer than the ones of the stream); resolves with the rows saved
+    rest: function (use, byIp) {
+      clearTimeout(timer);
+      timer = null;
+      queued = [];
+      Object.keys(byIp).forEach(function (ip) { if (!sent[ip]) found[ip] = byIp[ip]; });
+      return send(use).then(function () { return saved; });
+    },
+  };
 }
 newEl.addEventListener("click", function (e) {
   const add = e.target.closest("[data-add-ip]");

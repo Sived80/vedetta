@@ -134,7 +134,7 @@
   "js.networks.ui.name_ph": "Es. Telecamere",
   "js.networks.ui.add_note": "Prima Vedetta la prova: un ping a ogni indirizzo. Non salva niente.",
   "js.networks.ui.add_do": "Aggiungi",
-  "js.networks.ui.test_do": "Prova",
+  "js.networks.ui.test_then_add": "Prova, poi aggiungi",
   "js.networks.ui.test_again": "Riprova",
   "js.networks.ui.testing": "Prova in corso: un ping a ogni indirizzo, fino a mezzo minuto.",
   "js.networks.ui.test_answer": "Indirizzi che rispondono al ping: {n} su {all}.",

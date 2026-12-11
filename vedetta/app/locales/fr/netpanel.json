@@ -134,7 +134,7 @@
   "js.networks.ui.name_ph": "Ex. Caméras",
   "js.networks.ui.add_note": "Vedetta l'essaie d'abord : un ping vers chaque adresse. Rien n'est enregistré.",
   "js.networks.ui.add_do": "Ajouter",
-  "js.networks.ui.test_do": "Essayer",
+  "js.networks.ui.test_then_add": "Essayer, puis ajouter",
   "js.networks.ui.test_again": "Réessayer",
   "js.networks.ui.testing": "Essai : un ping vers chaque adresse, jusqu'à une demi-minute.",
   "js.networks.ui.test_answer": "Adresses qui répondent au ping : {n} sur {all}.",

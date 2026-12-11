@@ -8,11 +8,12 @@ import time
 
 from fastapi import APIRouter, HTTPException, Request
 
-from .. import device_groups, i18n, netutil
-from ..ha import ha_data, ha_registry, passive_service, passive_view
+from .. import i18n, netutil
+from ..ha import ha_registry, passive_service, passive_view
 from ..state import state
 from ..storage import passive_store
 from .bodies import json_dict
+from .choices import check_choice
 
 router = APIRouter()
 NAME_MAX = 80
@@ -129,12 +130,7 @@ async def api_passive_override(mac: str, request: Request):
 
 def _set_choice(mac: str, key: str, raw) -> None:
     value = str(raw).strip() if raw else None
-    if key == "type" and value and value not in ha_data.TYPE_ORDER + ("generic",):
-        raise HTTPException(400, "Tipo non valido")
-    if key == "family" and value and value not in device_groups.ALL_FAMILIES:
-        raise HTTPException(400, "Famiglia non valida")
-    if key == "kind" and value and value not in ha_data.kind_ids():
-        raise HTTPException(400, "Tipo di dispositivo non valido")
+    check_choice(key, value)
     passive_store.set_edit(mac, key, value[:BRAND_MAX] if value else None)
 
 

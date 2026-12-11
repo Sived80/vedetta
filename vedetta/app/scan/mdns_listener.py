@@ -289,16 +289,20 @@ def _housekeeping() -> None:
             del by_mac[mac]
             _dirty = True
     for ip, card in list(by_ip.items()):
-        mac = _own_mac(ip)
-        if mac:
-            old = by_mac.get(mac)
-            if not old or float(card.get("seen") or 0) >= float(old.get("seen") or 0):
-                by_mac[mac] = card
+        if _tie_or_drop(ip, card, now):
             del by_ip[ip]
             _dirty = True
-        elif now - float(card.get("seen") or 0) > IP_TTL_S:
-            del by_ip[ip]
-            _dirty = True
+
+
+def _tie_or_drop(ip: str, card: dict, now: float) -> bool:
+    """True when the card kept by IP leaves that list: tied to its MAC (the newer of the two cards wins), or too old."""
+    mac = _own_mac(ip)
+    if not mac:
+        return now - float(card.get("seen") or 0) > IP_TTL_S
+    old = by_mac.get(mac)
+    if not old or float(card.get("seen") or 0) >= float(old.get("seen") or 0):
+        by_mac[mac] = card
+    return True
 
 
 async def stop() -> None:

@@ -77,6 +77,7 @@ assert m.validate({**BASE, "name": "Telecamere è ok", "vlan": 4094}, [MAIN]).vl
 assert m.Network("main", MAIN.cidr, MAIN.via, "full", "confirmed") == MAIN, "the fields that came later have defaults: a Network built as before is the same"
 
 # 2) at most MAX_NETWORKS, the main one counted
+assert m.MAX_NETWORKS == 16, "16 networks, the main one counted (8 were too few for a home with a VLAN per room or per use)"
 nets = [MAIN]
 for i in range(1, m.MAX_NETWORKS):
     nets.append(m.validate({"id": "n%d" % i, "cidr": "192.168.%d.0/24" % (60 + i), "via": ["routed"]}, nets))

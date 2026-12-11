@@ -186,8 +186,10 @@ def main() -> int:
         print(found)
         return 1
     if header_name():
-        users = len(_words("VEDETTA_AUTH_USERS"))         # how many, never the names: the log goes into the exports (code scanning #9)
-        print("Login through the reverse proxy: header %s from %s%s" % (header_name(), trusted_text(), ", %d users allowed" % users if users else ""))
+        # how many, never which: the log goes into the exports and the values are in the configuration (code scanning #9, #10)
+        users, proxies = len(_words("VEDETTA_AUTH_USERS")), len(trusted_networks() or [])
+        print("Login through the reverse proxy: header %s, %d trusted %s%s" % (
+            header_name(), proxies, "proxy" if proxies == 1 else "proxies", ", %d users allowed" % users if users else ""))
     return 0
 
 

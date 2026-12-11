@@ -87,7 +87,7 @@ const themes = (doc) => Array.from(doc.querySelectorAll("#settingsdlg [data-them
   check(v(p.doc, "--primary-color") === "#ff9f09" && v(p.doc, "--ha-card-border-radius") === "20px" && v(p.doc, "--primary-background-color") === "#2c2c2e",
     "inside HA, by default: the colours and corners of the active theme");
   check(v(p.doc, "--primary-text-color").toLowerCase() === "#fff" && p.doc.documentElement.getAttribute("data-theme") === "dark", "its text, and a dark page for a dark theme");
-  check(v(p.doc, "--card-background-color") === "rgba(25, 25, 25, 0.9)", "the cards as in the theme, see-through included");
+  check(v(p.doc, "--card-background-color") === "rgba(10, 10, 10, 0.4)", "the cards as the cards of a dashboard (--ha-card-background first, as Home Assistant does), see-through included");
   check(/^rgb\(\d+, \d+, \d+\)$/.test(v(p.doc, "--ha-solid-surface")) && p.doc.documentElement.hasAttribute("data-ha-theme"),
     "windows and menus get the same tint, solid: " + v(p.doc, "--ha-solid-surface"));
   const css = fs.readdirSync(path.join(__dirname, "..", "..", "vedetta", "app", "frontend", "ha", "css")).map((f) => fs.readFileSync(path.join(__dirname, "..", "..", "vedetta", "app", "frontend", "ha", "css", f), "utf8")).join("\n");

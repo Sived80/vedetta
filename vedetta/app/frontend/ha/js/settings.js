@@ -60,14 +60,20 @@ function speedGroup() {
   const secs = cur ? cur.poll * cur.miss : pollNow * S.missLimit;
   return subGroup(t("js.ha.menu.speed"), pills) + '<div class="menu-hint">' + esc(t("js.ha.menu.speed_hint", { t: span(secs) })) + "</div>";
 }
+// The theme of Home Assistant (boot.js, D#111): offered only inside Home Assistant, used as it is.
+const HA_THEME = window.VedettaHaTheme;
+function themeGroup() {
+  const theme = HA_THEME ? HA_THEME.choice() : ROOT.getAttribute("data-theme") || "auto";
+  const choices = ["auto", "light", "dark"].concat(HA_THEME && HA_THEME.available() ? ["ha"] : []);
+  return subGroup(t("js.ha.menu.theme"), choices.map(function (v) { return pill("md", "theme", v, v === theme, t("js.ha.menu.theme_" + v)); }).join(""));
+}
 function renderSettings() {
-  const theme = ROOT.getAttribute("data-theme") || "auto";
   const view = ROOT.getAttribute("data-view") === "list" ? "list" : "tiles";
   setDlg.innerHTML = '<div class="mi"><div class="mi-header"><button type="button" class="icon-btn touch rp" data-set-close="1" aria-label="' + esc(t("js.ha.more.close")) + '">' +
     icon("close") + '</button><div class="mi-titles"><h2 class="mi-title" id="settingsdlg-title">' + esc(t("js.ha.settings.general_title")) + "</h2></div></div>" +
     '<div class="mi-body set-body">' +
     section(t("js.ha.settings.sec_look"),
-      subGroup(t("js.ha.menu.theme"), ["auto", "light", "dark"].map(function (v) { return pill("md", "theme", v, v === theme, t("js.ha.menu.theme_" + v)); }).join("")) +
+      themeGroup() +
       subGroup(t("js.ha.menu.view"), ["tiles", "list"].map(function (v) { return pill("md", "view", v, v === view, t("js.ha.menu.view_" + v)); }).join("")) +
       switchRow("tilemac", !!S.tileMac, t("js.ha.menu.tile_mac"), t("js.ha.menu.tile_mac_hint"))) +
     section(t("js.ha.settings.sec_checks"),
@@ -125,8 +131,8 @@ setDlg.addEventListener("click", function (e) {
   const item = e.target.closest(".menu-item");
   if (!item) return;
   if (item.dataset.theme) {
-    ROOT.setAttribute("data-theme", item.dataset.theme);
-    try { localStorage.setItem("vedetta-ha-theme", item.dataset.theme); } catch (err) { /* ignore */ }
+    if (HA_THEME) HA_THEME.set(item.dataset.theme);
+    else ROOT.setAttribute("data-theme", item.dataset.theme);
     redraw('[data-theme="' + item.dataset.theme + '"]');
   } else if (item.dataset.view) {
     // Same elements, different layout (CSS): updates, filters and windows do not change.

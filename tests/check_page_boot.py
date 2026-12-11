@@ -57,7 +57,8 @@ const fs = require("fs");
 const attrs = {};
 const data = JSON.stringify({ base: "/p", lang: "it", lang_auto: false, i18n: { a: "A" }, langs: [["it", "Italiano"]] });
 global.document = { getElementById: (id) => (id === "vedetta-boot" ? { textContent: data } : null),
-                    documentElement: { setAttribute: (k, v) => { attrs[k] = v; } } };
+                    documentElement: { setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute: (k) => { delete attrs[k]; },
+                                       style: { setProperty() {}, removeProperty() {} } } };
 global.window = global;
 global.location = { search: "" };
 global.localStorage = { getItem: (k) => ({ "vedetta-ha-theme": "dark", "vedetta-ha-view": "list" })[k] || null };

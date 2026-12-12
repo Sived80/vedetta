@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.3 · Sestante
+Scans again on new installations.
+
+- **New Home Assistant installations can scan again** (#124): since Supervisor 2026.12 an app no longer gets the NET_RAW permission by default on a new installation (on every installation by Supervisor 2027.05). Vedetta needs it to find the devices, so it now asks for it. The Home Assistant security rating of the app goes down by one point for this.
+- **A small hardening of the page** (code scanning): the order of the groups keeps only the names it knows.
+
+**Thank you** to snattanzi for the clear report, with the cause already found.
+
 ## 1.2.2 · Sestante
 Quieter, and in your hands.
 

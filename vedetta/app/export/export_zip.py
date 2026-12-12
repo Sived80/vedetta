@@ -243,16 +243,23 @@ def _add_kept_names(anon: anonymize.Anonymizer) -> None:
     """Names kept only in the stores of 1.0: the names of the networks (the main one too), the former names of the cards, the names that the
     devices behind the router gave and those Home Assistant gives the devices it sees; the names in the history database (export_names). Each source on its own: one that fails takes nothing away."""
     from ..storage.history import history
-    _safe_call(lambda: anon.add_names([network_store.main_name()] + [r.get("name") for r in network_store.rows()]))
-    _safe_call(lambda: anon.add_names([r.get("host") for r in history.routed_rows()]))
-    _safe_call(lambda: anon.add_names(_former_names(history)))
-    _safe_call(lambda: anon.add_names(export_names.history_names(history)))     # past searches, removed cards, guests
+    _safe_call(lambda: _add_each(anon, [network_store.main_name()] + [r.get("name") for r in network_store.rows()]))
+    _safe_call(lambda: _add_each(anon, [r.get("host") for r in history.routed_rows()]))
+    _safe_call(lambda: _add_each(anon, _former_names(history)))
+    _safe_call(lambda: _add_each(anon, export_names.history_names(history)))     # past searches, removed cards, guests
     passive = _safe_call(passive_store.snapshot) or {}
     for group in ("candidates", "adopted"):
         for item in (passive.get(group) or {}).values():
             row = item.get("row", item) if isinstance(item, dict) else {}
             edit = item.get("edit") or {} if isinstance(item, dict) else {}
             anon.add_names([row.get("name"), row.get("host"), edit.get("name")])
+
+
+def _add_each(anon: anonymize.Anonymizer, names) -> None:
+    """Names of DIFFERENT devices, one placeholder each: add_names takes the aliases of ONE device, so a list given at once made a thermostat
+    and the router behind it read as the same "Router-1"."""
+    for name in names or ():
+        anon.add_names([name])
 
 
 def _former_names(history) -> list:

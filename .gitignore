@@ -17,3 +17,5 @@ node_modules/
 # local measurement files (tools/coveragerc)
 .coverage_data/
 .coverage*
+# release files written by tools/ci/release_provenance.sh
+dist/

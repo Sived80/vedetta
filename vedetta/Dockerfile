@@ -11,11 +11,12 @@ RUN apk add --no-cache python3 py3-pip iputils curl bash
 
 WORKDIR /app
 
-# Dependencies go in a venv (Alpine does not allow pip in the system Python).
+# Dependencies go in a venv (Alpine does not allow pip in the system Python), every one pinned by version and by hash
+# (requirements.txt is made from requirements.in by tools/ci/lock_requirements.sh): a file that does not match its hash is refused.
 # requirements.txt, VERSION and app/ sit next to this file.
 COPY requirements.txt /app/requirements.txt
 RUN python3 -m venv /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir -r /app/requirements.txt
+    && /opt/venv/bin/pip install --no-cache-dir --require-hashes -r /app/requirements.txt
 
 COPY VERSION /app/VERSION
 COPY LICENSE NOTICE /app/

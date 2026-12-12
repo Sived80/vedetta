@@ -17,6 +17,7 @@ Vedetta is made by one person, so the checks are automatic and public:
 - **The code is scanned** by GitHub CodeQL for security mistakes, at every change and every week.
 - **Dependencies are watched** by Dependabot; an update goes through the same tests and only ships inside a release.
 - **An outside score:** [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/Sived80/vedetta), updated every week.
+- **OpenSSF Best Practices:** the [passing badge](https://www.bestpractices.dev/projects/18044), with the answer to each criterion.
 - **Home Assistant updates the app only when the version changes**, and every version is in the [changelog](vedetta/CHANGELOG.md).
 
 **In Docker** (Home Assistant Container) the page has a login of its own, the container keeps only two network capabilities and secrets stay in files: [Docker guide, Security](docs/DOCKER.md#security).

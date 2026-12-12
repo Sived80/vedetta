@@ -17,6 +17,7 @@ Brands, product signatures and logos live in plain data files. [Development](doc
 ## 3. A change to the code
 
 - Keep it small and about one thing.
+- Add a test with it: a fix comes with a check in `tests/` that fails without the fix, a new feature with checks of what it does.
 - Run the whole test suite from the repository root and make sure it ends with `ALL OK`:
   ```
   python tools/run_tests.py

@@ -335,7 +335,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/app.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/core-menu.js` | 297 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/core-ui.js` | 222 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/core.js` | 298 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/core.js` | 303 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/debug.js` | 50 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/deep.js` | 171 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/export-vlan.js` | 109 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

@@ -83,7 +83,7 @@ Want to share devices back into Home Assistant? That needs an MQTT broker: see [
 
 | Permission | Why |
 |---|---|
-| Host network; `NET_RAW` + `NET_BIND_SERVICE` from the default set, no extra privilege | `arp-scan`, `nmap`, ping, mDNS/SSDP, passive DHCP (UDP 67). Local requests only; Vedetta never changes the network. |
+| Host network; `NET_RAW` declared (no longer in the default set since Supervisor 2026.12) + `NET_BIND_SERVICE` from the default set | `arp-scan`, `nmap`, ping, mDNS/SSDP, passive DHCP (UDP 67). Local requests only; Vedetta never changes the network. |
 | `homeassistant_api` | Registry lookups (devices, entities, areas, integrations); for *Alerts* only, an event on the bus and the notify services you choose. |
 | MQTT service *(optional)* | Publishes only what you choose to share, if a broker is available. |
 | Ingress | UI reachable only through Home Assistant. |

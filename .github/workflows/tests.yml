@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce    # v7.2.0
         with:
           node-version: "22"
-      - run: pip install -r vedetta/requirements.txt
+      - run: pip install --require-hashes -r vedetta/requirements.txt
       - name: "Security check of the code (ruff, rules S, B and ASYNC: see ruff.toml)"
         run: |
           pip install --require-hashes -r tools/ci/requirements.txt

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-"""THIRD_PARTY_NOTICES.md tells the versions of the Python packages the image installs: every package pinned in vedetta/requirements.txt
+"""THIRD_PARTY_NOTICES.md tells the versions of the Python packages the image installs: every package the app asks for (vedetta/requirements.in)
 is in its table with the same version, and the table names no package that is no longer pinned there. The list had stayed at the versions of
 an old release (fastapi 0.115.0, starlette 0.38.6, python-multipart), and an outside review took those for the versions really shipped.
 Only the direct pins can be checked here: the packages they pull in are listed without a version (they follow the pins), and checking them
@@ -44,9 +44,10 @@ def table(text: str) -> dict[str, str]:
     return rows
 
 
-required = pins((ROOT / "vedetta" / "requirements.txt").read_text(encoding="utf-8"))
+# the direct pins: requirements.txt (made from requirements.in) also pins, by hash, every package these pull in
+required = pins((ROOT / "vedetta" / "requirements.in").read_text(encoding="utf-8"))
 listed = table((ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8"))
-check(len(required) >= 5, "the pins of requirements.txt are read: %d" % len(required))
+check(len(required) >= 5, "the pins of requirements.in are read: %d" % len(required))
 for name, version in sorted(required.items()):
     check(listed.get(name) == version, "%s %s is in THIRD_PARTY_NOTICES.md with the same version (there: %s)" % (name, version, listed.get(name)))
 extra = sorted(set(listed) - set(required))

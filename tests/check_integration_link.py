@@ -201,6 +201,18 @@ check(integration_link.SOURCE == ROOT / "vedetta" / "integration" / "vedetta", "
 # ---- the integration itself
 manifest = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
 check(manifest["version"] == (ROOT / "vedetta" / "VERSION").read_text(encoding="utf-8").strip(), "the integration has the version of the app")
+def png_size(path: Path) -> tuple[int, int] | str:
+    """Width and height from the header of a PNG (no image library in the CI)."""
+    try:
+        head = path.read_bytes()[:24]
+    except OSError as exc:
+        return str(exc)
+    return (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) if head[:8] == b"\x89PNG\r\n\x1a\n" else "not a PNG"
+
+
+sizes = {n: png_size(src / "brand" / n) for n in ("icon.png", "icon@2x.png", "logo.png", "logo@2x.png")}
+check(sizes == {"icon.png": (256, 256), "icon@2x.png": (512, 512), "logo.png": (256, 256), "logo@2x.png": (512, 512)},
+      "the icon of the integration in Home Assistant (brand/, 256 and 512 px): %s" % sizes)
 check(manifest["domain"] == "vedetta" and manifest["config_flow"] and manifest["documentation"].startswith(integration_link.OURS), "the manifest: domain, form, our documentation")
 
 

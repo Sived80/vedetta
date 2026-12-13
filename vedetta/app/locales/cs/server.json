@@ -192,6 +192,7 @@
   "extra.seen_by_ha": "Home Assistant (Vedetta ho nekontroluje)",
   "extra.presence_held": "Přítomnost",
   "extra.presence_held_ha": "drží ji Home Assistant: router ho stále vidí, teď neodpovídá",
+  "extra.presence_held_heard": "slyšet v síti (DHCP, Bonjour): neodpovídá na ARP",
   "auth.login_sub": "Přihlaste se a uvidíte svou síť",
   "auth.password": "Heslo",
   "auth.login": "Přihlásit",

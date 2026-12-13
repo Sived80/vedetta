@@ -191,6 +191,7 @@
   "extra.seen_by_ha": "Home Assistant (Vedetta ne le vérifie pas)",
   "extra.presence_held": "Présence",
   "extra.presence_held_ha": "maintenue par Home Assistant : le routeur le voit encore, il ne répond pas pour l'instant",
+  "extra.presence_held_heard": "entendu sur le réseau (DHCP, Bonjour) : ne répond pas à l'ARP",
   "auth.login_sub": "Connectez-vous pour voir votre réseau",
   "auth.password": "Mot de passe",
   "auth.login": "Se connecter",

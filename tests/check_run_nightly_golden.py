@@ -182,10 +182,10 @@ assert 20 < len(ex) < 900, len(ex)
 evs = [[e[0] for e in c["log"]] for c in cases]
 kinds = [{e[0] for e in c["log"]} for c in cases]
 assert sum(1 for k in kinds if "rescan" in k) > 1000 and sum(1 for k in kinds if "prepare_batch" in k) > 1200 and sum(1 for k in kinds if "oui_update" in k) > 600
-assert sum(1 for c in cases if any(e[0] == "exception" and e[1].startswith("Manutenzione notturna: scansione") for e in c["log"])) > 300
+assert sum(1 for c in cases if any(e[0] == "exception" and e[1].startswith("Nightly maintenance: scan failed") for e in c["log"])) > 300
 assert sum(1 for c in cases if any(e[0] == "warning" for e in c["log"])) > 200
 assert sum(1 for k in kinds if "filter" not in k and "load_devices" in k and "prune" in k) > 100, "no case without stale devices"
-assert sum(1 for c in cases if any(e[0] == "info" and e[2] == ["0"] and e[1].startswith("Manutenzione notturna:") for e in c["log"])) > 100
+assert sum(1 for c in cases if any(e[0] == "info" and e[2] == ["0"] and e[1].startswith("Nightly maintenance:") for e in c["log"])) > 100
 assert sum(1 for k in kinds if "filter" in k and "prepare_batch" not in k) > 50, "no case where every stale device is remote"
 assert sum(1 for L in evs if "auto_update_enabled" in L and "is_due" not in L) > 100 and sum(1 for L in evs if "is_due" in L and "oui_update" not in L) > 100
 assert sum(1 for L in evs if L.count("rescan") >= 3) > 100

@@ -153,8 +153,8 @@ rets = [o[1] for o in out]
 assert sum(1 for r in rets if r is True) > 300 and sum(1 for r in rets if r is False) > 1500, "scenarios too uniform"
 ev = [{e[0] for e in o[4]} for o in out]
 assert sum(1 for e in ev if "lang" in e) > 1500 and sum(1 for e in ev if "log" in e) > 1000 and sum(1 for e in ev if "token" in e and "connect" not in e) > 200
-assert sum(1 for o in out if any(e[0] == "log" and e[1].startswith("Fuso orario di") for e in o[4])) > 500, "no failures"
-assert sum(1 for o in out if any(e[0] == "log" and e[1].startswith("Fuso orario:") for e in o[4])) > 300, "no changes"
+assert sum(1 for o in out if any(e[0] == "log" and e[1].startswith("Home Assistant time zone not read") for e in o[4])) > 500, "no failures"
+assert sum(1 for o in out if any(e[0] == "log" and e[1].startswith("Time zone:") for e in o[4])) > 300, "no changes"
 assert sum(1 for o in out if not o[0] and o[4] == [["time"]]) > 300 and sum(1 for o in out if any(e[0] == "send" and "get_config" in e[1] for e in o[4])) > 1500
 assert any(o[1] is False and any(e[0] == "lang" for e in o[4]) and not any(e[0] == "log" for e in o[4]) for o in out), "no unknown zone"
 print("ALL OK")

@@ -75,7 +75,7 @@ async def lifespan(_: FastAPI):
     sentinel_view.add_sender(ha_notify.sender)   # the Sentinel's messages reach Home Assistant: events and the chosen notify service
     _journal_damaged_settings()
     routes_auth.announce_setup()   # Docker with no password yet: the one-time code of the first setup, in the log
-    logger.info("Servizio avviato")
+    logger.info("Service started")
     yield
     dhcp.stop(dhcp_transport)   # closes the listener and writes the DHCP memory not yet saved
     nightly.cancel()

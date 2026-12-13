@@ -47,7 +47,7 @@ maintenance.last_deep_attempt = lambda d: 0
 
 
 def warned(*ips) -> bool:
-    return any(line.startswith("Scansione rifiutata, IP fuori dalla rete locale 192.168.50.0/24: ") and all(ip in line for ip in ips) for line in LINES)
+    return any(line.startswith("Scan refused, IP outside the local network 192.168.50.0/24: ") and all(ip in line for ip in ips) for line in LINES)
 
 
 # 1) deep search of chosen addresses (POST /api/scan/deep): what reaches the pipeline

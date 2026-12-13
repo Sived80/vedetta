@@ -67,7 +67,7 @@ async def _refresh_docker() -> int:
     try:
         release = await asyncio.wait_for(_fetch_release(), TIMEOUT_S)
     except Exception as exc:   # offline, GitHub slow or limiting: the dot simply does not change
-        logger.info("Ultima versione non letta da GitHub (%s)", type(exc).__name__)
+        logger.info("Latest version not read from GitHub (%s)", type(exc).__name__)
         return DOCKER_RETRY_S
     _value = parse_release(release, version()) or _value
     return DOCKER_REFRESH_S
@@ -115,7 +115,7 @@ async def refresh() -> int:
     try:
         info = await asyncio.wait_for(_fetch(tok), TIMEOUT_S)
     except Exception as exc:   # Supervisor down, slow or refusing: the dot simply does not change
-        logger.info("Scheda dell'add-on non letta dal Supervisor (%s: %s)", type(exc).__name__, exc)
+        logger.info("App info not read from the Supervisor (%s: %s)", type(exc).__name__, exc)
         return RETRY_S
     _value = parse(info)
     _slug = slug_of(info) or _slug

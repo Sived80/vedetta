@@ -45,7 +45,7 @@ async def api_ignored_add(request: Request):
         items = await asyncio.to_thread(blocklist.add, str(body.get("kind", "")), str(body.get("value", "")), str(body.get("label", "")))
     except ValueError:
         raise HTTPException(400, i18n.t("ignored.error.invalid"))
-    logger.info("Dispositivo ignorato: %s %s", body.get("kind"), body.get("value"))
+    logger.info("Device ignored: %s %s", body.get("kind"), body.get("value"))
     return {"items": items}
 
 
@@ -59,7 +59,7 @@ async def api_ignored_hosts(request: Request):
             items = await asyncio.to_thread(
                 blocklist.add_host, h.get("ip"), h.get("mac"), h.get("hostname"),
             )
-            logger.info("Dispositivo ignorato dalla ricerca: %s %s", h.get("ip"), h.get("mac") or "")
+            logger.info("Device ignored by the search: %s %s", h.get("ip"), h.get("mac") or "")
     return {"items": items}
 
 
@@ -71,7 +71,7 @@ async def api_ignored_remove(item_id: str, request: Request):
         for card in cards:
             await asyncio.to_thread(ignored_cards.keep, item_id, card)
         raise HTTPException(404, i18n.t("ignored.error.not_found"))
-    logger.info("Dispositivo ignorato ripristinato: %s", item_id)
+    logger.info("Ignored device restored: %s", item_id)
     await _restore_cards(cards)
     journal.add("normal", "journal.unignored", icon="eye-off", name=item_id)
     return {"items": await asyncio.to_thread(blocklist.list_items)}
@@ -82,7 +82,7 @@ async def _restore_cards(cards: list[dict]) -> None:
     does not undo the restore); one whose address is taken now stays out (the device comes back as a new device)."""
     back = [c for c in cards if await asyncio.to_thread(devices_config.restore_card, c)]
     if back:
-        logger.info("Schede ripristinate: %s", ", ".join(c["id"] for c in back))
+        logger.info("Cards restored: %s", ", ".join(c["id"] for c in back))
     for card in back:
         _bg(state.refresh_device(card["id"]))
 
@@ -98,7 +98,7 @@ def _bg(coro) -> None:
     def done(t):
         _bg_tasks.discard(t)
         if not t.cancelled() and t.exception():
-            logger.error("Lettura della scheda ripristinata non riuscita: %s", t.exception())
+            logger.error("Reading the restored card failed: %s", t.exception())
     task.add_done_callback(done)
 
 
@@ -157,7 +157,7 @@ async def api_ignored_forget(request: Request):
     else:
         raise HTTPException(400, i18n.t("ignored.error.invalid"))
     if something:
-        logger.info("Dispositivo ignorato dimenticato: %s", name)
+        logger.info("Ignored device forgotten: %s", name)
         journal.add("normal", "journal.forgotten", icon="eye-off", name=name)
     return {"items": await asyncio.to_thread(blocklist.list_items), "macs": await asyncio.to_thread(newdevices.list_ignored, history)}
 

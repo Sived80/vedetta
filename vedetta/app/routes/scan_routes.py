@@ -31,7 +31,7 @@ async def api_scan_quick():
     if _quick_scan is None or _quick_scan.done():
         _quick_scan = asyncio.create_task(_run_quick_scan())
     else:
-        logger.info("Ricerca rapida gia' in corso: la richiesta si unisce a quella")
+        logger.info("Quick search already running: the request joins it")
     # shield: if a client disconnects the search continues for the others.
     visible, ignored = await asyncio.shield(_quick_scan)
     return JSONResponse(visible, headers={"X-Ignored-Count": str(ignored)})
@@ -53,7 +53,7 @@ async def _run_quick_scan() -> tuple[list[dict], int]:
                   "already_added": False, "last_seen": r["last_seen"]} for r in rows]
         heard = {f["ip"] for f in found}
         found += [{**r, "already_added": False} for r in routed if r["ip"] not in heard]       # behind the router: the MAC only if Home Assistant said it
-        logger.info("Ricerca rapida: %d host visti, %d da mostrare", len(hosts), len(found))
+        logger.info("Quick search: %d hosts seen, %d to show", len(hosts), len(found))
         journal.add("detail", "journal.quick", icon="magnify", seen=len(hosts), new=len(found))
         state.set_new_devices(await asyncio.to_thread(newdevices.list_new))
         # Ignored ones are not shown; their count goes in the header.
@@ -69,7 +69,7 @@ async def _routed_sweep() -> list[dict]:
     try:
         return await routedwatch.sweep()
     except Exception as exc:
-        logger.warning("Ricerca rapida: reti dietro il router non lette (%s)", exc)
+        logger.warning("Quick search: networks behind the router not read (%s)", exc)
         return []
 
 

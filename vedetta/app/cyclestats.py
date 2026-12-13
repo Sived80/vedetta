@@ -36,7 +36,7 @@ class CycleStats:
         if len(self._chain) >= CHAIN_WARN and now - self._chain_warned > WARN_EVERY_S:
             self._chain_warned = now
             causes = ", ".join("%s x%d" % (c, n) for c, n in Counter(c for _, c in self._chain).most_common())
-            logger.warning("Controlli a catena: %d avviati da eventi in un minuto (%s); tra due controlli passano almeno %d s",
+            logger.warning("Back to back checks: %d started by events in one minute (%s); at least %d s between two checks",
                            len(self._chain), causes, min_gap_s)
             self._stat_chains += 1
             self.total_chains += 1
@@ -49,18 +49,18 @@ class CycleStats:
         self.slowest = max(self.slowest, dur)
         if dur > SLOW_CYCLE_S and now - self._slow_warned > WARN_EVERY_S:
             self._slow_warned = now
-            logger.warning("Controllo lento: %.0f s (%d indirizzi chiesti sulla rete)", dur, asked)
+            logger.warning("Slow check: %.0f s (%d addresses asked on the network)", dur, asked)
         if now - self._stat_since >= SUMMARY_S and self._stat:
             durs = sorted(s[0] for s in self._stat)
             n = len(self._stat)
             args = (n, durs[n // 2], durs[-1], sum(s[1] for s in self._stat) // n, sum(s[2] for s in self._stat) // n, self._stat_chains)
             if plan_info:
-                logger.info("Ultima ora: %d controlli, durata mediana %.1f s, massima %.1f s, indirizzi chiesti in media %d, "
-                            "host trovati in media %d, avviati a catena %d volte; rete %s chiesta a turno: %d parti su %d gia' chieste",
+                logger.info("Last hour: %d checks, median %.1f s, max %.1f s, %d addresses asked on average, "
+                            "%d hosts found on average, started back to back %d times; network %s asked in turn: %d of %d parts asked so far",
                             *args, plan_info["network"], plan_info["done"], plan_info["total"])
             else:
-                logger.info("Ultima ora: %d controlli, durata mediana %.1f s, massima %.1f s, indirizzi chiesti in media %d, "
-                            "host trovati in media %d, avviati a catena %d volte", *args)
+                logger.info("Last hour: %d checks, median %.1f s, max %.1f s, %d addresses asked on average, "
+                            "%d hosts found on average, started back to back %d times", *args)
             self.last_summary = {"cycles": n, "median_s": round(durs[n // 2], 1), "max_s": round(durs[-1], 1), "chains": self._stat_chains,
                                  "addresses_asked": args[3], "hosts_found": args[4],
                                  **({"walk": {"done": plan_info["done"], "total": plan_info["total"]}} if plan_info else {})}   # P8: parts of the network asked

@@ -138,8 +138,8 @@ p = lambda o: o["kind"] == "parallel"  # noqa: E731
 s = lambda o: o["kind"] == "shelly"  # noqa: E731
 stats = {"b_names": c(lambda o: b(o) and o["res"]["mdns_names"]), "b_ssdp": c(lambda o: b(o) and o["res"]["upnp_info"]), "b_wsd": c(lambda o: b(o) and o["res"]["wsd_info"]), "b_igmp": c(lambda o: b(o) and o["res"]["igmp_info"]),
          "b_err": c(lambda o: b(o) and any(e[0] == "error" for e in o["log"])), "b_default": c(lambda o: b(o) and o["req"][0] is None), "b_nojobs": c(lambda o: b(o) and not o["log"]),
-         "p_timeout": c(lambda o: p(o) and any("scaduta" in str(e) or "ripiego" in str(e) for e in o["log"])), "p_fast": c(lambda o: p(o) and any(e[0] == "fast_ports" for e in o["log"])),
-         "p_fastfail": c(lambda o: p(o) and any("ripiego fallita" in str(e) for e in o["log"])), "p_slow": c(lambda o: p(o) and o["res"][2].get("slow_scan")), "p_nohost": c(lambda o: p(o) and "mac" in o["res"][2] and o["res"][2]["mac"] is None),
+         "p_timeout": c(lambda o: p(o) and any("timed out" in str(e) or "fallback" in str(e) for e in o["log"])), "p_fast": c(lambda o: p(o) and any(e[0] == "fast_ports" for e in o["log"])),
+         "p_fastfail": c(lambda o: p(o) and any("fallback targeted scan failed" in str(e) for e in o["log"])), "p_slow": c(lambda o: p(o) and o["res"][2].get("slow_scan")), "p_nohost": c(lambda o: p(o) and "mac" in o["res"][2] and o["res"][2]["mac"] is None),
          "p_all3": c(lambda o: p(o) and any(e[0] == "_run_nmap" for e in o["log"]) and any(e[0] == "protocol_scan" for e in o["log"]) and any(e[0] == "rtsp_probe" for e in o["log"])),
          "s_gen1": c(lambda o: s(o) and o["res"][0][0] == "shelly_gen1"), "s_gen2": c(lambda o: s(o) and any(e[0] == "shelly_gen2.battery_probe" for e in o["log"])), "s_bat": c(lambda o: s(o) and o["res"][1].get("battery") in ("yes", "no")),
          "s_none": c(lambda o: s(o) and not o["log"])}

@@ -124,15 +124,15 @@ class MqttService:
         try:
             self.cfg = resolve_config(settings.mqtt_load(), environment())
         except Exception:
-            logger.exception("MQTT: configurazione non leggibile")
+            logger.exception("MQTT: configuration not readable")
             self.cfg = None
         if not self.cfg:
             return
         try:
             import paho.mqtt.client as mqtt
         except ImportError:
-            self.last_error = "paho-mqtt non installato"
-            logger.warning("MQTT attivo in configurazione ma paho-mqtt manca")
+            self.last_error = "paho-mqtt not installed"
+            logger.warning("MQTT is on in the configuration but paho-mqtt is missing")
             return
         client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="vedetta-" + format(os.getpid(), "x"))
         if self.cfg["user"]:
@@ -148,10 +148,10 @@ class MqttService:
         try:
             client.connect_async(self.cfg["host"], self.cfg["port"], keepalive=30)
             client.loop_start()
-            logger.info("MQTT: connessione a %s:%s (%s)", self.cfg["host"], self.cfg["port"], self.cfg["source"])
+            logger.info("MQTT: connecting to %s:%s (%s)", self.cfg["host"], self.cfg["port"], self.cfg["source"])
         except Exception as exc:
             self.last_error = str(exc)
-            logger.warning("MQTT: avvio fallito: %s", exc)
+            logger.warning("MQTT: start failed: %s", exc)
 
     async def _stop_client(self) -> None:
         client, self.client = self.client, None
@@ -175,7 +175,7 @@ class MqttService:
     def _on_connect(self, client, userdata, flags, reason_code, properties=None) -> None:
         if getattr(reason_code, "is_failure", False):
             self.last_error = str(reason_code)
-            logger.warning("MQTT: connessione rifiutata: %s", reason_code)
+            logger.warning("MQTT: connection refused: %s", reason_code)
             return
         self.connected = True
         self.last_error = ""
@@ -184,7 +184,7 @@ class MqttService:
         # besides the command and HA's status, the "retained" messages already published by Vedetta: they are needed to clean up what
         # is no longer shared (e.g. devices published before the sharing choice).
         client.subscribe([(HA_STATUS_TOPIC, 0), (SCAN_TOPIC, 0), (DISCOVERY_PREFIX + "/device/+/config", 0), ("vedetta/dev/#", 0)])
-        logger.info("MQTT: connesso")
+        logger.info("MQTT: connected")
         self._call(self._resync)
 
     def _on_disconnect(self, client, userdata, flags, reason_code, properties=None) -> None:
@@ -192,7 +192,7 @@ class MqttService:
         self._announce()
         if getattr(reason_code, "is_failure", False):
             self.last_error = str(reason_code)
-            logger.warning("MQTT: disconnesso: %s", reason_code)
+            logger.warning("MQTT: disconnected: %s", reason_code)
 
     def _on_message(self, client, userdata, msg) -> None:
         payload = msg.payload.decode("utf-8", "replace").strip()
@@ -243,7 +243,7 @@ class MqttService:
             for topic, payload in self.sync.diff(desired):
                 client.publish(topic, payload, qos=1, retain=True)
         except Exception:
-            logger.exception("MQTT: pubblicazione fallita")
+            logger.exception("MQTT: publish failed")
 
     async def _absorb_burst(self, queue, event: dict) -> None:
         """A watched event arrived: wait a moment, take the events that piled up, and remember the last new-devices count."""

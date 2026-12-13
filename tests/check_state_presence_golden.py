@@ -113,8 +113,8 @@ assert result["sample"] == want["sample"]
 logs = [e for o in out for e in o["log"]]
 steps = [s for o in out for s in o["steps"]]
 c = lambda f, seq: sum(1 for x in seq if f(x))  # noqa: E731
-stats = {"writes": c(lambda e: e[0] == "record_presence", logs), "write_fail": c(lambda e: e[0] == "logger.exception" and "Salvataggio" in e[1], logs),
-         "load_fail": c(lambda e: e[0] == "logger.exception" and "Lettura" in e[1], logs), "last_mac": c(lambda e: e[0] == "last_mac", logs),
+stats = {"writes": c(lambda e: e[0] == "record_presence", logs), "write_fail": c(lambda e: e[0] == "logger.exception" and "Saving" in e[1], logs),
+         "load_fail": c(lambda e: e[0] == "logger.exception" and "Reading" in e[1], logs), "last_mac": c(lambda e: e[0] == "last_mac", logs),
          "removed_known": c(lambda s: s[0] == "remove" and s[1] is not None and s[5].get(s[1]) is None and s[3].get(s[1]) is None, steps),
          "seen": c(lambda s: s[4], steps), "db": c(lambda s: s[5], steps), "mac_set": c(lambda s: s[6], steps)}
 for key, low in (("writes", 1500), ("write_fail", 150), ("load_fail", 50), ("last_mac", 200), ("removed_known", 100), ("seen", 300), ("db", 800), ("mac_set", 150)):

@@ -86,7 +86,7 @@ class Browsing:
         if self._types_window is not None and time.monotonic() - self._t0 > self._types_window:
             return
         if len(self.types) >= MAX_TYPES:
-            self._tell("types", "mDNS: %d tipi di servizio già seguiti, i nuovi sono ignorati", MAX_TYPES)
+            self._tell("types", "mDNS: %d service types already followed, new ones are ignored", MAX_TYPES)
             return
         self.types.add(name)
         self.browsers.append(self.zc.browser(self.zc.azc.zeroconf, name, handlers=[self.on_instance]))
@@ -101,14 +101,14 @@ class Browsing:
             out.add_question(DNSQuestion(mdns_parse._MDNS_META_TYPE, _TYPE_PTR, _CLASS_IN))
             self.zc.azc.zeroconf.async_send(out)
         except Exception:
-            logger.debug("Domanda dei tipi mDNS non inviata", exc_info=True)
+            logger.debug("mDNS type query not sent", exc_info=True)
 
     def on_instance(self, zeroconf, service_type, name, state_change) -> None:
         key = (service_type, name)
         if state_change is self.zc.removed or key in self.reading:
             return
         if len(self.reading) >= MAX_READING:      # skipped, not queued: a queue would hold what the ceiling is for; the next announcement tries again
-            self._tell("reading", "mDNS: %d letture in corso, gli annunci in più sono saltati", MAX_READING)
+            self._tell("reading", "mDNS: %d reads running, extra announcements are skipped", MAX_READING)
             return
         self.reading.add(key)
         task = asyncio.ensure_future(self.read_instance(service_type, name))

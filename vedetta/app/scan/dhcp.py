@@ -47,7 +47,7 @@ def _save(snapshot: dict | None = None) -> None:
     try:
         write_atomic(STORE_PATH, lambda f: json.dump(data, f), ".dhcp-", folder=STORE_PATH.parent)
     except (OSError, ValueError, TypeError):
-        logger.warning("Memoria DHCP non salvata", exc_info=True)
+        logger.warning("DHCP memory not saved", exc_info=True)
 
 
 def _mark_dirty() -> None:
@@ -200,9 +200,9 @@ async def start() -> asyncio.BaseTransport | None:
         transport, _ = await asyncio.get_running_loop().create_datagram_endpoint(_Listener, sock=sock)
     except OSError as exc:
         sock.close()
-        logger.warning("Ascolto DHCP non attivo (porta 67): %s", exc)
+        logger.warning("DHCP listener not active (port 67): %s", exc)
         return None
-    logger.info("Ascolto DHCP passivo attivo (porta 67)")
+    logger.info("Passive DHCP listener on (port 67)")
     return transport
 
 

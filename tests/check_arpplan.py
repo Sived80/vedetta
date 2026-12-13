@@ -67,7 +67,7 @@ for cidr, own in (("10.0.0.0/16", "10.0.5.20"), ("10.0.0.0/8", "10.0.5.20"), ("1
     assert all(ipaddress.ip_network(t).subnet_of(ipaddress.ip_network(p["network"])) for t in p["targets"]), "restano dentro la rete"
 assert arpplan.plan("10.0.0.0/8", "10.2.3.4", [], {})["network"] == "10.2.0.0/16", "una /8 e' letta come la /16 attorno a noi"
 p = arpplan.plan("10.0.0.0/8", None, ["10.1.2.3", "9.9.9.9"], {})
-assert p["blocks"] == [] and p["targets"] == ["10.1.2.3"], "senza sapere dove siamo: solo i dispositivi noti"
+assert p["blocks"] == [] and p["targets"] == ["10.1.2.3"], "senza sapere dove siamo: solo i devices noti"
 assert arpplan.own_block_only("10.0.5.20")["targets"] == ["10.0.5.0/24"] and arpplan.own_block_only(None) is None
 
 # the neighbours the system has seen answer
@@ -215,7 +215,7 @@ finally:
     arpplan.plan = real_plan
 assert asked[-1] == ["10.0.5.0/24"], "se il piano si rompe si chiede solo la rete attorno a noi"
 
-assert st._view.asked <= arpplan.MAX_TARGETS and st._view.asked >= 256, "gli indirizzi chiesti contano i blocchi per 256"
+assert st._view.asked <= arpplan.MAX_TARGETS and st._view.asked >= 256, "gli addresses asked contano i blocchi per 256"
 assert st._view.found == len(arp)
 
 # what the export says about the service: sizes, times and counts, never an address
@@ -293,8 +293,8 @@ async def loop_test():
         assert 1 <= n <= elapsed / gap + 2, "40 sveglie in %.1f s: pochi giri, distanziati (%d)" % (elapsed, n)
         gaps = [b - a for a, b in zip(started, started[1:])]
         assert min(gaps) >= gap * 0.8, "mai piu' vicini della distanza minima (%.2f)" % min(gaps)
-        assert any("Controlli a catena" in w and "mqtt" in w and "ip_changed" in w for w in warnings), warnings
-        assert sum("Controlli a catena" in w for w in warnings) == 1, "l'avviso e' uno solo, non una pioggia"
+        assert any("Back to back checks" in w and "mqtt" in w and "ip_changed" in w for w in warnings), warnings
+        assert sum("Back to back checks" in w for w in warnings) == 1, "one warning, not a shower of them"
         before = len(started)
         st.trigger(reason="x")
         await until(lambda: len(started) > before)          # a cycle has just started

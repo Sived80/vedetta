@@ -130,7 +130,7 @@ async def _collect(factory, payload: bytes, dest: tuple[str, int], own_ip: str |
         await asyncio.sleep(timeout)
         return proto
     except OSError as exc:
-        logger.warning("%s non disponibile: %s", label, exc)
+        logger.warning("%s not available: %s", label, exc)
         return None
     finally:
         if transport:
@@ -143,7 +143,7 @@ async def wsd_scan(own_ip: str | None = None, timeout: float = 3.0) -> dict[str,
     """WS-Discovery Probe in multicast; {ip: fields} for each device that answers."""
     proto = await _collect(_Collector, _PROBE.format(mid=uuid.uuid4()).encode(), WSD_ADDR, own_ip, timeout, "WS-Discovery")
     found = dict(proto.found) if proto else {}
-    logger.info("WS-Discovery: %d dispositivi hanno risposto", len(found))
+    logger.info("WS-Discovery: %d devices answered", len(found))
     return found
 
 

@@ -163,7 +163,7 @@ before = dict(CARD["scan_info"])
 run(bg._scan_all_ports("d1", "10.0.0.5"))
 assert not nmaps() and CARD["scan_info"] == before and not any(c[0] in ("saved", "journal") for c in CALLS), CALLS
 assert host_load._deferred["count"] == 1 and host_load._deferred["last_reason"] == "io"
-assert any(c[0] == "info" and "rimandata" in c[1] and "io" in c[1] and "10.0.0.5" in c[1] for c in CALLS), CALLS
+assert any(c[0] == "info" and "postponed" in c[1] and "io" in c[1] and "10.0.0.5" in c[1] for c in CALLS), CALLS
 fresh()
 answers = iter([None, None, "cpu"])
 host_load.busy = lambda reading=None: next(answers, "cpu")
@@ -197,7 +197,7 @@ async def boom(ip, args):
 
 bg._background_nmap = boom
 run(bg._full_ports_background("d1", "10.0.0.5"))
-assert any(c[0] == "exception" and "fallita" in c[1] for c in CALLS), CALLS
+assert any(c[0] == "exception" and "failed" in c[1] for c in CALLS), CALLS
 bg._background_nmap = fake_nmap
 
 # --- a deep search keeps the state of the scan on a slow device (it replaces the rest of the card)

@@ -39,7 +39,7 @@ async def table() -> dict[str, str]:
         _fail(f"{type(exc).__name__}: {exc}"[:200] if str(exc) else type(exc).__name__)
         return {}
     if _last["error"]:
-        logger.info("Tabella ARP del router di nuovo leggibile (%d indirizzi)", len(found))
+        logger.info("ARP table of the router readable again (%d addresses)", len(found))
     _last.update(at=time.time(), rows=len(found), error=None, ips=tuple(found), own=await _own(cfg))
     _keep(cfg["snmp_router"], _last["own"])
     return found
@@ -50,7 +50,7 @@ def _keep(router: str, own: frozenset) -> None:
     try:
         write_atomic(OWN_PATH, lambda f: json.dump({"router": router, "own": sorted(own)}, f), ".router-own-", durable=False)
     except OSError as exc:
-        logger.debug("Indirizzi propri del router non salvati (%r)", exc)
+        logger.debug("Own addresses of the router not saved (%r)", exc)
 
 
 def _kept_own(router: str) -> frozenset:
@@ -69,7 +69,7 @@ async def _own(cfg: dict) -> frozenset:
     try:
         return frozenset(await studio_events.timed("snmp", "own", cfg["snmp_router"], snmp.own_addresses(cfg["snmp_router"], cfg["snmp_community"])))
     except Exception as exc:
-        logger.debug("Indirizzi propri del router non letti via SNMP (%s)", type(exc).__name__)
+        logger.debug("Own addresses of the router not read via SNMP (%s)", type(exc).__name__)
         return frozenset()
 
 
@@ -88,7 +88,7 @@ def last_ips() -> tuple:
 
 def _fail(reason: str) -> None:
     if _last["error"] != reason:
-        logger.warning("Tabella ARP del router non letta via SNMP (%s)", reason)
+        logger.warning("ARP table of the router not read via SNMP (%s)", reason)
     _last.update(at=time.time(), error=reason)
 
 

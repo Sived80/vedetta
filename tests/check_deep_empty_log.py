@@ -41,7 +41,7 @@ def deep(ports):
 # --- only dynamic ports before (the phone): normal, INFO, and the card is marked as searched
 result, log = deep([53691, 56381, 62078])
 assert result[0] == {} and len(log) == 1 and log[0][0] == "INFO", log
-assert "10.0.0.5 (Phone) scansione completata senza alcun risultato utile" in log[0][1] and "dati precedenti mantenuti" in log[0][1], log
+assert "10.0.0.5 (Phone) scan completed without any useful result" in log[0][1] and "previous data kept" in log[0][1], log
 # --- no ports before at all: also normal
 assert deep([])[1][0][0] == "INFO"
 # --- real ports before and nothing now: this one is worth a WARNING

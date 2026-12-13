@@ -108,9 +108,10 @@ c = lambda f: sum(1 for o in out if f(o))  # noqa: E731
 ev = lambda o: json.loads(o["body"]).get("events", []) if o["status"] == 200 else []  # noqa: E731
 stats = {"ok": c(lambda o: o["status"] == 200), "err": c(lambda o: o["status"] != 200), "min": c(lambda o: o["status"] == 200 and json.loads(o["body"])["level"] == "min"),
          "normal": c(lambda o: o["status"] == 200 and json.loads(o["body"])["level"] == "normal"), "detail": c(lambda o: o["status"] == 200 and json.loads(o["body"])["level"] == "detail"),
-         "presence": c(lambda o: any(e["kind"] == "presence" for e in ev(o))), "journal": c(lambda o: any(e["id"].startswith("j") for e in ev(o))), "trace": c(lambda o: any(e["id"].startswith("l") for e in ev(o))),
-         "alert": c(lambda o: any(e.get("icon") == "alert-circle" for e in ev(o))), "cut": c(lambda o: o["status"] == 200 and len(ev(o)) == o["req"][1] if isinstance(o["req"][1], int) else False),
+         "presence": c(lambda o: any(e["kind"] == "presence" for e in ev(o))), "journal": c(lambda o: any(e["id"].startswith("j") for e in ev(o))), "trace": c(lambda o: any(e["id"].startswith("l") for e in ev(o))),   # #121: never on the page any more
+         "cut": c(lambda o: o["status"] == 200 and len(ev(o)) == o["req"][1] if isinstance(o["req"][1], int) else False),
          "empty": c(lambda o: o["status"] == 200 and not ev(o))}
-for key, low in (("ok", 1000), ("err", 50), ("min", 300), ("normal", 150), ("detail", 150), ("presence", 400), ("journal", 400), ("trace", 60), ("alert", 25), ("cut", 100), ("empty", 20)):
+assert stats["trace"] == 0, ("the raw trace reached the page", stats)   # #121: the trace is English, the page shows the journal
+for key, low in (("ok", 1000), ("err", 50), ("min", 300), ("normal", 150), ("detail", 150), ("presence", 400), ("journal", 400), ("cut", 100), ("empty", 20)):
     assert stats[key] >= low, ("scenarios too uniform", key, stats)
 print("ALL OK")

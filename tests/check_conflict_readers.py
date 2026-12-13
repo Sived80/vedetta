@@ -37,7 +37,7 @@ assert sent == [], "a conflict that is over is not reported"
 macverdict.refresh_conflicts([conflict("10.0.60.5", [A, B])])
 st.report_ip_conflicts()
 st.report_ip_conflicts()
-assert sent == [(f"IP duplicato 10.0.60.5: risponde da {A}, {B}", "alert.ip_conflict", {"ip": "10.0.60.5", "macs": f"{A}, {B}"})], sent
+assert sent == [(f"Duplicate IP 10.0.60.5: answered by {A}, {B}", "alert.ip_conflict", {"ip": "10.0.60.5", "macs": f"{A}, {B}"})], sent
 
 # it ends and comes back while the app runs: not sent again; a third MAC on the address is a new alert
 macverdict.refresh_conflicts([])

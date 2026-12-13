@@ -92,7 +92,7 @@ class Presence:
         try:
             last = await asyncio.to_thread(history.last_presence)
         except Exception:
-            logger.exception("Lettura dello storico presenza fallita")
+            logger.exception("Reading the presence history failed")
             return
         for device_id, (online, ts) in last.items():
             self.db_state[device_id] = online
@@ -123,7 +123,7 @@ class Presence:
         try:
             await asyncio.to_thread(history.record_presence, device_id, ip, mac, online, ts)
         except Exception:
-            logger.exception("Salvataggio dello storico presenza fallito per %s", device_id)
+            logger.exception("Saving the presence history failed for %s", device_id)
 
     def forget(self, device_id: str) -> None:
         self.misses.pop(device_id, None)
@@ -165,7 +165,7 @@ def _announce(found: dict | None, judge_result: dict, emit_alert) -> None:
     if found and found["new"] and settings.alerts_enabled():
         name = judge_result.get("name") or judge_result.get("ip")
         other = identity_shift.describe(found)
-        emit_alert("Dietro %s rispondono due dispositivi diversi: %s" % (name, other), "alert.other_device", name=name, other=other)
+        emit_alert("Behind %s two different devices answer: %s" % (name, other), "alert.other_device", name=name, other=other)
 
 
 # --- DeviceState.diagnostics: how the service is doing, for the export (was py)
@@ -206,7 +206,7 @@ def _mac_layer_info(history) -> dict | None:
     try:
         return {**history.maclayer_summary(), **maclayer.observation_report(history, dhcp.seen)}
     except Exception:
-        logger.exception("Riepilogo del livello MAC non disponibile")
+        logger.exception("MAC layer summary not available")
         return None
 
 

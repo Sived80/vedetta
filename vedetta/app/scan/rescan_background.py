@@ -64,7 +64,7 @@ async def _full_ports_background(device_id: str, ip: str) -> None:
     except asyncio.CancelledError:
         raise
     except Exception:
-        logger.exception("%s: scansione completa in background fallita", ip)
+        logger.exception("%s: full background scan failed", ip)
 
 
 def _may_be_scanned(device_id: str) -> bool:
@@ -86,7 +86,7 @@ async def _scan_all_ports(device_id: str, ip: str) -> None:
             return
         if pressure := host_load.busy():
             host_load.note_deferred(pressure)
-            logger.info("%s: scansione completa rimandata, il sistema e' sotto pressione (%s)", ip, pressure)
+            logger.info("%s: full scan postponed, the system is under pressure (%s)", ip, pressure)
             return
         if done == 0:
             await _read_known_services(device_id, ip)
@@ -112,7 +112,7 @@ def _note_block_timed_out(device_id: str, ip: str, first: int, last: int) -> Non
     delay = full_ports_plan.retry_delay(failures)
     info.update(full_ports_next=first, full_ports_failures=failures, full_ports_retry_at=time.time() + delay)
     devices_config.update_scan_info(device_id, info)
-    logger.info("%s: porte %d-%d: scansione in background scaduta, restano le porte lette; si riprova tra %d ore", ip, first, last, delay // 3600)
+    logger.info("%s: ports %d-%d: background scan timed out, the ports read are kept; trying again in %d hours", ip, first, last, delay // 3600)
     journal.add("detail", "journal.fullports_failed", icon="alert", ip=ip)
 
 
@@ -130,7 +130,7 @@ async def _save_block(device_id: str, ip: str, last: int, found: list[dict]) -> 
     if last < full_ports_plan.LAST_PORT:
         info["full_ports_next"] = last + 1
         devices_config.update_scan_info(device_id, info)
-        logger.info("%s: porte fino alla %d lette in background, %d porte aperte finora", ip, last, len(info["ports"]))
+        logger.info("%s: ports up to %d read in background, %d open ports so far", ip, last, len(info["ports"]))
         return False
     info["full_ports_at"] = time.time()
     await _read_services(info, ip)
@@ -138,7 +138,7 @@ async def _save_block(device_id: str, ip: str, last: int, found: list[dict]) -> 
     info.pop("full_ports_next", None)
     devices_config.update_scan_info(device_id, info)
     await state.refresh_device(device_id, force=True)
-    logger.info("%s: scansione completa in background terminata, %d porte (%+d)", ip, len(info["ports"]), added)
+    logger.info("%s: full background scan finished, %d ports (%+d)", ip, len(info["ports"]), added)
     journal.add("detail", "journal.fullports", icon="magnify", ip=ip, ports=len(info["ports"]), added=max(added, 0))
     return True
 
@@ -174,7 +174,7 @@ async def _read_services(info: dict, ip: str) -> None:
     except asyncio.CancelledError:
         raise
     except Exception:
-        logger.exception("%s: riconoscimento dei servizi in background fallito", ip)
+        logger.exception("%s: background service recognition failed", ip)
     info["services_at"] = time.time()   # attempted: not repeated on every search, only with the full ports
 
 

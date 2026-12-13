@@ -246,11 +246,11 @@ def has(log, kind, name=None, text=None):
     return any(l[0] == kind and (name is None or l[1] == name) and (text is None or text in l[2]) for l in log)
 
 
-assert count(lambda lg: has(lg, "log", "info", "Rete grande")) > 100
-assert count(lambda lg: has(lg, "log", "info", "Primo giro")) > 100
-assert count(lambda lg: has(lg, "log", "info", "Rete di dimensione normale")) > 60
+assert count(lambda lg: has(lg, "log", "info", "Large network")) > 100
+assert count(lambda lg: has(lg, "log", "info", "First round")) > 100
+assert count(lambda lg: has(lg, "log", "info", "Normal size network")) > 60
 assert count(lambda lg: has(lg, "log", "warning")) > 80
-assert count(lambda lg: has(lg, "log", "exception", "Scansione ARP fallita")) > 80
+assert count(lambda lg: has(lg, "log", "exception", "ARP scan failed")) > 80
 assert count(lambda lg: has(lg, "log", "debug")) > 60
 assert count(lambda lg: has(lg, "fresh")) > 150
 assert count(lambda lg: has(lg, "small")) > 150

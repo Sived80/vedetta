@@ -48,7 +48,7 @@ class IdentityUpkeep:
         try:
             self._judge_twins(scope, own_ip, host_ips, await asyncio.to_thread(devices_config.load_devices))
         except Exception:                      # the steps after this one in the cycle (new devices, the MAC layer) must run whatever happens here
-            logger.exception("Schede gemelle non aggiornate")
+            logger.exception("Twin cards not updated")
 
     def _judge_twins(self, scope, own_ip, host_ips: set, saved_cards: list) -> None:
         saved = {c["id"]: c for c in saved_cards}
@@ -132,7 +132,7 @@ class IdentityUpkeep:
             if key in self._conflicts_reported:
                 continue
             self._conflicts_reported.add(key)
-            self.emit_alert(f"IP duplicato {ip}: risponde da {', '.join(macs)}", "alert.ip_conflict", ip=ip, macs=", ".join(macs))
+            self.emit_alert(f"Duplicate IP {ip}: answered by {', '.join(macs)}", "alert.ip_conflict", ip=ip, macs=", ".join(macs))
 
     async def follow_links(self, moves: dict[str, str]) -> None:
         """The linked cards found at another address in this cycle (state_cycle: their MAC alone answered there) follow their MAC (1.0 step P5):
@@ -151,7 +151,7 @@ class IdentityUpkeep:
         for cid, ip in plan.items():
             self._misses[cid] = 0
             label = (self.devices.get(cid) or {}).get("name") or cards[cid]
-            self.emit_alert(f"{label}: IP cambiato {cards[cid]} -> {ip}", "alert.ip_changed", label=label, old=cards[cid], new=ip)
+            self.emit_alert(f"{label}: IP changed {cards[cid]} -> {ip}", "alert.ip_changed", label=label, old=cards[cid], new=ip)
         self.trigger(reason="ip_changed")
 
     @staticmethod
@@ -299,7 +299,7 @@ class IdentityUpkeep:
     def _announce_merge(self, keep: dict, drop_id: str, old_ip: str, new_ip: str, address: str) -> None:
         keep_id = keep["id"]
         label = keep.get("name") or old_ip
-        self.emit_alert(f"{label}: schede unite (stesso telefono) {drop_id} -> {keep_id}", "alert.duplicate_merged",
+        self.emit_alert(f"{label}: cards merged (same phone) {drop_id} -> {keep_id}", "alert.duplicate_merged",
                         label=label, old=old_ip if address != old_ip else new_ip, new=address)
 
     async def _carry_over(self, keep_id: str, keep_config: dict, choices: dict, newer_scan: dict) -> None:

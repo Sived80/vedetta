@@ -45,7 +45,7 @@ def _load() -> dict:
         except FileNotFoundError:
             pass
         except (OSError, ValueError) as exc:
-            logger.warning("Dispositivi visti tramite Home Assistant: file non leggibile (%s), si riparte vuoti", exc)
+            logger.warning("Devices seen through Home Assistant: file not readable (%s), starting empty", exc)
         _cache = data
     return _cache
 

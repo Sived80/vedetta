@@ -108,13 +108,13 @@ class DeviceState(IdentityUpkeep):
         """Suspends periodic checks for N minutes (0 = until resumed).
         Manually requested actions (refresh, search) remain possible."""
         self._pause.start(minutes)
-        logger.info("Controllo periodico in pausa (%s)", f"{minutes} min" if minutes else "fino alla ripresa")
+        logger.info("Periodic check paused (%s)", f"{minutes} min" if minutes else "until resumed")
         self.emit_event(self.poll_info())
         self._wake.set()
 
     def resume(self) -> None:
         self._pause.stop()
-        logger.info("Controllo periodico ripreso")
+        logger.info("Periodic check resumed")
         self._force = True
         self.emit_event(self.poll_info())
         self._wake.set()
@@ -291,7 +291,7 @@ class DeviceState(IdentityUpkeep):
         try:
             await asyncio.to_thread(history.record_latency, rows)
         except Exception:
-            logger.exception("Salvataggio dello storico latenza fallito")
+            logger.exception("Saving the latency history failed")
 
     # ---- new devices on the network ----
     def set_new_devices(self, devices: list[dict]) -> None:

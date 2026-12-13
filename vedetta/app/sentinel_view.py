@@ -54,7 +54,7 @@ def on_presence(result: dict, online: bool, ts: float) -> None:
         sentinel().presence(result["id"], online, ts, watched=watched(result["id"]), label=result.get("name") or result.get("ip") or result["id"],
                             ip=result.get("ip") or "-", **ha_data.device_facts(result, ha_data.config_map().get(result["id"])))
     except Exception:
-        logger.exception("Sentinella: cambio di presenza non registrato")
+        logger.exception("Sentinel: presence change not recorded")
 
 
 def _quiet_until_back_over(card_id: str) -> None:
@@ -75,7 +75,7 @@ def on_new_device(mac: str, label: str, ip: str, entry: dict | None = None) -> N
     try:
         sentinel().new_device(mac, time.time(), label=label, ip=ip, **_new_facts(entry or {}))
     except Exception:
-        logger.exception("Sentinella: nuovo dispositivo non registrato")
+        logger.exception("Sentinel: new device not recorded")
 
 
 def _new_facts(entry: dict) -> dict:
@@ -102,7 +102,7 @@ def after_cycle(devices: dict, emit_alert: Callable[..., None], now: float | Non
         _save(s)
         return ready
     except Exception:
-        logger.exception("Sentinella: fine ciclo non riuscita")
+        logger.exception("Sentinel: end of cycle failed")
         return []
 
 
@@ -128,10 +128,10 @@ def _announce(ready: list[dict], emit_alert) -> None:
         if ev["kind"] in (NET_DOWN, NET_BACK):
             _announce_network(ev, p, emit_alert)
         elif ev["kind"] == DOWN:
-            emit_alert(f"Non risponde: {p.get('label')} ({p.get('ip')})", "alert.device_down", label=p.get("label"), ip=p.get("ip"))
+            emit_alert(f"No answer: {p.get('label')} ({p.get('ip')})", "alert.device_down", label=p.get("label"), ip=p.get("ip"))
         elif ev["kind"] == BACK:
             minutes = max(1, round((p.get("away_s") or 0) / 60))
-            emit_alert(f"Di nuovo in rete: {p.get('label')} ({p.get('ip')}) dopo {minutes} min", "alert.device_back",
+            emit_alert(f"Back on the network: {p.get('label')} ({p.get('ip')}) after {minutes} min", "alert.device_back",
                        label=p.get("label"), ip=p.get("ip"), minutes=minutes)
         # NEW: newdevicewatch has already announced it
 
@@ -153,7 +153,7 @@ def _deliver(ready: list[dict]) -> None:
         try:
             send(ready)
         except Exception:
-            logger.exception("Sentinella: invio non riuscito")
+            logger.exception("Sentinel: sending failed")
 
 
 def _save(s: Sentinel) -> None:
@@ -165,5 +165,5 @@ def _save(s: Sentinel) -> None:
         write_atomic(STORE, lambda f: f.write(text), ".sentinel-", durable=False)
         _saved = text
     except OSError:
-        logger.exception("Sentinella: stato non salvato")
+        logger.exception("Sentinel: state not saved")
 

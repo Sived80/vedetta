@@ -128,7 +128,7 @@ async def _send_quietly(cmds: list[dict]) -> None:
         reason = f"{type(exc).__name__}: {exc}"[:200]
         if reason not in _failed_once:
             _failed_once.add(reason)
-            logger.warning("Avvisi verso Home Assistant non inviati (%s)", reason)
+            logger.warning("Notifications to Home Assistant not sent (%s)", reason)
 
 
 async def send(cmds: list[dict]) -> None:
@@ -185,7 +185,7 @@ async def notify_services() -> list[str]:
             await ws.send(json.dumps({"id": 1, "type": "get_services"}))
             msg = await _answer(ws, 1)
     except Exception as exc:
-        logger.info("Servizi di notifica non letti (%s)", f"{type(exc).__name__}: {exc}"[:200])
+        logger.info("Notification services not read (%s)", f"{type(exc).__name__}: {exc}"[:200])
         return []
     return services_of(msg)
 

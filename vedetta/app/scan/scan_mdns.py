@@ -46,7 +46,7 @@ async def mdns_scan() -> dict[str, str]:
     try:   # the names seen are remembered per MAC (a sleeping phone does not lose them)
         mdns_listener.remember_scan(found)
     except Exception:
-        logger.exception("Memoria mDNS: salvataggio dalla scansione fallito")
+        logger.exception("mDNS memory: saving from the scan failed")
     return {ip: truncate_name(v[1]) for ip, v in best.items()}
 
 
@@ -57,10 +57,10 @@ async def _browse_into(found: list) -> bool:
     except asyncio.TimeoutError:
         pass
     except ImportError:
-        logger.warning("Libreria zeroconf non installata: scansione mDNS saltata")
+        logger.warning("zeroconf library not installed: mDNS scan skipped")
         return True
     except Exception as exc:
-        logger.warning("Scansione mDNS fallita: %r", exc)
+        logger.warning("mDNS scan failed: %r", exc)
         if not found:
             return True
     return False
@@ -219,7 +219,7 @@ def _read_dns_name(data: bytes, pos: int) -> tuple[str, int]:
     labels, end, jumped, hops = [], pos, False, 0
     while True:
         if pos >= len(data) or hops > 20:
-            raise ValueError("nome DNS non valido")
+            raise ValueError("DNS name not valid")
         length = data[pos]
         if length == 0:
             pos += 1

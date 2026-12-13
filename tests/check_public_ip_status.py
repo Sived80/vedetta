@@ -167,7 +167,7 @@ r = run_check({DEBUG: lambda q: txt_answer(q, REAL_TXT)})
 assert r["public_ip_status"] == "no_reply", "the real OpenDNS answers but gave no address: transient"
 assert SECRET_SOURCE not in json.dumps(r) and "m99" not in json.dumps(r), "the text of the debug TXT is never kept"
 assert records and not any(SECRET_SOURCE in m or "m99" in m for m in records), ("nor written in the log", records)
-assert any("IP pubblico" in m for m in records), records
+assert any("public IP" in m for m in records), records
 
 os.environ["VEDETTA_INTERNET_PUBLIC_IP"] = "false"
 r = run_check({})

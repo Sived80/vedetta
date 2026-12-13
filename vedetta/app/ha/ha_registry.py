@@ -274,14 +274,14 @@ async def refresh() -> bool:
         cache = {"at": _state["at"], "by_mac": index["by_mac"], "by_ip": index["by_ip"], "counts": _state["counts"]}
         with contextlib.suppress(OSError):
             write_atomic(CACHE_PATH, lambda f: json.dump(cache, f, ensure_ascii=False), ".ha-registry-", durable=False)   # a cache: rebuilt if lost
-        logger.info("Registro di Home Assistant letto: %d dispositivi, %d con MAC, %d con IP", len(raw["devices"]), len(index["by_mac"]), len(index["by_ip"]))
+        logger.info("Home Assistant registry read: %d devices, %d with MAC, %d with IP", len(raw["devices"]), len(index["by_mac"]), len(index["by_ip"]))
         studio_events.note("ha", "registry", "", result="found", label=str(len(raw["devices"])))
         n = len(raw["devices"])
         _tell("connected", "Home Assistant connected: %d device%s in its registry" % (n, "" if n == 1 else "s"))
         return True
     except Exception as exc:   # HA down, missing permission, network: never an error for the user
         _state["error"] = f"{type(exc).__name__}: {exc}"[:200]
-        logger.info("Registro di Home Assistant non letto (%s)", _state["error"])
+        logger.info("Home Assistant registry not read (%s)", _state["error"])
         if token():
             _tell_failure(exc)
         return False
@@ -323,7 +323,7 @@ async def _with_classes(ws, number: int, entities: list) -> list:
         try:
             got = await _command(ws, number, "config/entity_registry/get_entries", entity_ids=wanted[start:start + ENTRIES_BATCH])
         except RuntimeError as exc:
-            logger.info("Classi delle entita di Home Assistant non lette (%s)", str(exc)[:200])
+            logger.info("Home Assistant entity classes not read (%s)", str(exc)[:200])
             return entities
         found.update(got if isinstance(got, dict) else {})
         number += 1

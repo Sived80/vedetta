@@ -14,6 +14,13 @@ boot: auto
 init: false
 # Read-only access to the Home Assistant registries, for the name, brand, model and area of devices.
 homeassistant_api: true
+# The integration of the two dashboard cards: the app copies it into custom_components/vedetta of the Home Assistant configuration (the only
+# folder it writes there) and announces it to the Supervisor, so Home Assistant shows Vedetta among the discovered integrations.
+map:
+  - type: homeassistant_config
+    read_only: false
+discovery:
+  - vedetta
 # The host network is needed for arp-scan, nmap, ping, SSDP/mDNS and the passive DHCP listener (UDP 67).
 host_network: true
 # NET_RAW for arp-scan and nmap (raw and packet sockets): since Supervisor 2026.12 a new installation no longer gives it to an app by

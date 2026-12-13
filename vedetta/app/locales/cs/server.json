@@ -91,7 +91,7 @@
   "log.col_message": "Zpráva",
   "log.empty": "Od spuštění služby nebyly zaznamenány žádné události.",
   "settings.title": "Nastavení",
-  "settings.open": "Nastavení", 
+  "settings.open": "Nastavení",
   "settings.theme": "Vzhled",
   "settings.theme_auto": "Automaticky",
   "settings.theme_light": "Světlý",
@@ -210,5 +210,7 @@
   "auth.too_short": "Heslo musí mít alespoň {min} znaků.",
   "auth.too_long": "Heslo může mít nejvýše 128 znaků.",
   "auth.too_common": "Toto heslo je příliš snadné uhodnout: zvolte jiné.",
-  "auth.mismatch": "Hesla se liší."
+  "auth.mismatch": "Hesla se liší.",
+  "integration.restart_title": "Vedetta: restartujte Home Assistant",
+  "integration.restart_message": "Integrace Vedetta byla nainstalována nebo aktualizována. Jednou restartujte Home Assistant (Nastavení > Systém > Restartovat): pak se Vedetta objeví v Nastavení > Zařízení a služby, připravená k nastavení, a její dvě karty budou ve výběru karet."
 }

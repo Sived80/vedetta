@@ -56,6 +56,16 @@ A non-admin user is enough for everything but one switch: **Events in Home Assis
 - Home Assistant on **HTTPS** needs Vedetta on HTTPS too (a browser does not show an HTTP page inside an HTTPS one): use a reverse proxy, see below.
 - The login inside the frame works when Home Assistant and Vedetta are on the **same host** (or the same domain behind a proxy); otherwise the browser keeps the session cookie away from the frame and the page asks the password each time. Open Vedetta in its own tab then.
 
+### The two cards (overview and radar)
+
+The integration that brings the cards is in the image, under `/app/integration/vedetta`. In Docker it is installed by hand, once:
+
+1. Make a key of at least 24 characters (`openssl rand -base64 32`), put it in a file and give it to Vedetta as the secret `integration_key` (`/run/secrets/integration_key`, or `VEDETTA_INTEGRATION_KEY_FILE`). Restart Vedetta.
+2. Copy the folder into the configuration of Home Assistant: `docker cp vedetta:/app/integration/vedetta <config>/custom_components/vedetta`, then restart Home Assistant.
+3. *Settings → Devices & services → Add integration → Vedetta*: the address of Vedetta and the key.
+
+The key opens only the two paths of the cards (`/api/integration/…`); the rest of Vedetta still wants the login.
+
 ## Settings
 
 | Variable | Default | What it does |
@@ -77,7 +87,7 @@ A non-admin user is enough for everything but one switch: **Events in Home Assis
 | `VEDETTA_LOG_LEVEL` | `info` | `debug`, `info`, `warning`, `error`. |
 | `TZ` | `UTC` | Your time zone, for the times in the log. |
 
-Every secret (`ha_token`, `mqtt_password`) can also be given as a plain variable (`VEDETTA_HA_TOKEN`), but then `docker inspect` shows it: the log says so once. Prefer the file.
+Every secret (`ha_token`, `mqtt_password`, `integration_key`) can also be given as a plain variable (`VEDETTA_HA_TOKEN`), but then `docker inspect` shows it: the log says so once. Prefer the file.
 
 ## Behind a reverse proxy (HTTPS)
 

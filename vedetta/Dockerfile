@@ -21,6 +21,7 @@ RUN python3 -m venv /opt/venv \
 COPY VERSION /app/VERSION
 COPY LICENSE NOTICE /app/
 COPY app /app/app
+COPY integration /app/integration
 COPY run.sh docker-run.sh install-tools.sh /
 COPY vedetta-passwd /usr/local/bin/vedetta-passwd
 RUN chmod a+x /run.sh /docker-run.sh /install-tools.sh /usr/local/bin/vedetta-passwd

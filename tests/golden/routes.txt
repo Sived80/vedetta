@@ -30,6 +30,7 @@
 ['GET'] /api/ha/registry/status
 ['GET'] /api/ha/summary
 ['GET'] /api/ignored
+['GET'] /api/integration/cards
 ['GET'] /api/mqtt
 ['GET'] /api/networks
 ['GET'] /api/networks/{nid}/purge
@@ -73,6 +74,7 @@
 ['POST'] /api/ignored
 ['POST'] /api/ignored/forget
 ['POST'] /api/ignored/hosts
+['POST'] /api/integration/check
 ['POST'] /api/lang/{code}
 ['POST'] /api/mqtt
 ['POST'] /api/networks

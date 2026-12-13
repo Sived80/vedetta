@@ -12,6 +12,7 @@ import time
 from . import identity_changes, linkview, macpresence, macverdict, netutil, sentinel_view
 from .applog import logger
 from .ha import tracker_hold
+from . import heard_hold
 from .storage.history import history
 from .formatters import update_generic_titles
 from .scan import latency, presence_confirm, probe, touch_policy
@@ -53,6 +54,7 @@ async def probe_one(state, config: dict, configs: list[dict], arp_task) -> dict:
     told = probe_input(state, config, configs)
     result = await probe.probe_device(told, arp_task)
     await tracker_hold.mark([told], [result])
+    await heard_hold.mark([told], [result])
     return result
 
 
@@ -90,6 +92,7 @@ async def poll_once(state) -> None:
     moves = await _found_elsewhere(state, inputs, results, arp_task, started)
     await presence_confirm.confirm_before_offline(state, inputs, results)
     await tracker_hold.mark(inputs, results)
+    await heard_hold.mark(inputs, results)        # a card that never answered ARP and is heard by DHCP/Bonjour (#125)
     _apply_results(state, snapshot, results, samples)
     await state._save_latency()
     await _after_cycle(state, await _arp_of(arp_task), moves)

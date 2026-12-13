@@ -10,7 +10,7 @@ from pathlib import Path  # noqa: F401  the tests replace ha_data.Path with a fa
 
 from ..recognition import brand_logo
 from ..storage import devices_config
-from .. import i18n
+from .. import heard_hold, i18n
 from ..device_groups import DEFAULT_FAMILY, GROUP_FAMILIES, chosen_family, ha_group
 from . import identity_shift, tracker_hold
 from ..storage.history import History, history
@@ -219,7 +219,7 @@ def compact_device(device: dict, cfg: dict | None = None) -> dict:
         "scanned_at": device.get("scanned_at"),
         "web_open": device.get("web_open"),
         "deep_empty_at": device.get("deep_empty_at"),
-        "attrs": _extra_attrs(extra) + identity_shift.attrs_for(device["id"], i18n.t) + tracker_hold.attrs_for(device),
+        "attrs": _extra_attrs(extra) + identity_shift.attrs_for(device["id"], i18n.t) + tracker_hold.attrs_for(device) + heard_hold.attrs_for(device),
     }
 
 

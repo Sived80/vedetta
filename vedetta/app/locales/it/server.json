@@ -191,6 +191,7 @@
   "extra.seen_by_ha": "Home Assistant (Vedetta non lo controlla)",
   "extra.presence_held": "Presenza",
   "extra.presence_held_ha": "tenuta da Home Assistant: il router lo vede ancora, ora non risponde",
+  "extra.presence_held_heard": "sentito in rete (DHCP, Bonjour): non risponde all'ARP",
   "auth.login_sub": "Accedi per vedere la tua rete",
   "auth.password": "Password",
   "auth.login": "Accedi",

@@ -7,7 +7,7 @@ Sending the events and the alerts is left to the caller through two callbacks, s
 import asyncio
 from collections.abc import Callable
 
-from . import inventory_view, maclayer, sentinel_view
+from . import heard_hold, inventory_view, maclayer, sentinel_view
 from .applog import logger
 from .networks import registry
 from .scan import dhcp
@@ -78,6 +78,9 @@ class NewDeviceWatch:
         skip_ips = await self._skip_ips()
         seen = await asyncio.to_thread(inventory_view.seen_now, arp)      # 1.0 step P7: the inventory, not only the snapshot of this cycle
         observed = newdevices.observed_macs(seen, dhcp.seen, skip_ips)
+        heard = {m: o for m, o in heard_hold.sightings(seen).items() if m not in observed and o["ip"] not in skip_ips}   # #125: heard, no ARP
+        newdevices.note_heard(set(heard))
+        observed.update(heard)
         observed = {m: o for m, o in observed.items()
                     if not blocklist.matches(mac=m, ip=o["ip"], name=o["hostname"])}
         hidden_macs = set()

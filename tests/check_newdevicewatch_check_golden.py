@@ -126,7 +126,9 @@ newdevicewatch.dhcp = dhcp_ns
 newdevicewatch.blocklist = types.SimpleNamespace(matches=fake_matches)
 newdevicewatch.settings = types.SimpleNamespace(alerts_enabled=fake_alerts_enabled)
 newdevicewatch.newdevices = types.SimpleNamespace(normalize_mac=real_newdevices.normalize_mac, observed_macs=fake_observed_macs, evaluate=fake_evaluate, own_macs=fake_own_macs,
-                                                  readable_label=real_newdevices.readable_label, event=real_newdevices.event)
+                                                  readable_label=real_newdevices.readable_label, event=real_newdevices.event,
+                                                  note_heard=lambda macs: None)
+newdevicewatch.heard_hold = types.SimpleNamespace(sightings=lambda seen: {})    # #125: nothing heard without ARP, the behaviour of before
 
 MACS = ["AA:BB:CC:00:00:%02X" % i for i in range(0x10, 0x1A)]
 IPS = ["192.168.1.%d" % i for i in range(2, 9)]

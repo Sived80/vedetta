@@ -32,6 +32,8 @@ _orphans: set[str] = set()
 # when each MAC was last seen (inventory_view.seen_now sets both every cycle).
 _asleep: set[str] = set()
 _last_seen: dict[str, float] = {}
+# #125: the MACs heard by DHCP and Bonjour that answer no ARP (heard_hold.sightings, set by newdevicewatch every cycle): the list says so.
+_heard: set[str] = set()
 _MAC_RE = re.compile(r"^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
 
 
@@ -233,11 +235,21 @@ def _seen_field(mac: str) -> dict:
     return {"last_seen": when} if when is not None else {}
 
 
+def note_heard(macs: set[str]) -> None:
+    """The MACs heard this cycle that answer no ARP (upper case)."""
+    global _heard
+    _heard = {m.upper() for m in macs}
+
+
+def _heard_field(mac: str) -> dict:
+    return {"heard_only": True} if str(mac).upper() in _heard else {}
+
+
 def list_new(hist: History = history) -> list[dict]:
     """The 'new' devices, in the API format: the MACs of the home network and the addresses behind the router (step P11), by first sight."""
     out = [{
                 "mac": r["mac"], "ip": r["ip"], "vendor": lookup_vendor(r["mac"]) or r["vendor"],
-                "hostname": r["hostname"], "first_seen": r["first_seen"], **_seen_field(r["mac"]), **_brand_fields(r["mac"], r["hostname"]),
+                "hostname": r["hostname"], "first_seen": r["first_seen"], **_seen_field(r["mac"]), **_heard_field(r["mac"]), **_brand_fields(r["mac"], r["hostname"]),
             } for r in hist.known_all().values() if (r["status"] == "new" or r["mac"] in _orphans)
             and (_present is None or r["mac"] in _present or r["mac"] in _asleep)]
     return sorted(out + _routed_new(hist), key=lambda d: d["first_seen"])

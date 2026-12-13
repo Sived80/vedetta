@@ -280,6 +280,7 @@
   "js.ha.new.found_other": "{n} dispositivi trovati",
   "js.ha.new.add_all": "Aggiungi tutti",
   "js.ha.new.old_mac": "Forse un vecchio MAC di {name}",
+  "js.ha.new.heard_only": "Sentito in rete, non risponde all'ARP",
   "js.ha.menu.speed": "Reattività",
   "js.ha.menu.speed_fast": "Veloce",
   "js.ha.menu.speed_normal": "Normale",

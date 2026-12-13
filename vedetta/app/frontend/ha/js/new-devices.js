@@ -50,7 +50,7 @@ function newRows() {
   const list = (S.scanDone || S.newReady) ? S.newDevices.devices : [];
   list.forEach(function (d) {
     if (!shownNew(d)) return;     // closed with "Cancel" (it comes back only for a device not seen before), or not answering now
-    take({ src: "new", ip: d.ip, mac: d.mac, name: d.hostname || "", lastSeen: d.last_seen, net: d.network, oldOf: d.old_mac_of || null });     // P11: "network" behind the router
+    take({ src: "new", ip: d.ip, mac: d.mac, name: d.hostname || "", lastSeen: d.last_seen, net: d.network, oldOf: d.old_mac_of || null, heard: d.heard_only === true });     // P11: "network" behind the router
   });
   const ad = S.adding;
   if (ad) Object.keys(ad.ips).forEach(function (ip) { if (ad.meta[ip]) take(ad.meta[ip]); });
@@ -119,7 +119,9 @@ function renderNewCard() {
     // A row not added says why in place of its MAC (the reason is what the person needs now).
     // #97 case 2: a MAC the history saw behind a card that answers now with another one is probably an old MAC of that card (said, and left out of «Add all»)
     const old = state === "idle" && d.oldOf ? '<span class="nd-old">' + esc(t("js.ha.new.old_mac", { name: d.oldOf.name })) + "</span> · " : "";
-    const sub = state === "skip" ? '<span class="nd-why">' + esc(skipText(ad.skip[d.ip])) + "</span>" : old + esc(d.ip && d.mac ? d.mac : "");
+    // #125: heard by DHCP and Bonjour, it answers no ARP (its card stays online while it is heard)
+    const heard = state === "idle" && d.heard ? '<span class="nd-old">' + esc(t("js.ha.new.heard_only")) + "</span> · " : "";
+    const sub = state === "skip" ? '<span class="nd-why">' + esc(skipText(ad.skip[d.ip])) + "</span>" : old + heard + esc(d.ip && d.mac ? d.mac : "");
     return '<div class="nd-row nd-' + state + '" data-ip="' + esc(d.ip || "") + '"><span class="nd-ic">' + ic + '</span><div class="nd-text"><div class="nd-name">' + esc(label) +
       '</div><div class="nd-sub">' + sub + '</div></div><div class="nd-actions">' + cells + "</div></div>";
   }).join("");

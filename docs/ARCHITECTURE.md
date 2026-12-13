@@ -19,7 +19,7 @@ A module may import from its own layer or from a lower one, never from a higher 
 - **layer 1**: `auth/`, `frontend_serving`, `i18n`, `inventory`, `lifecycle`, `linkview`, `macclassify`, `macidentity`, `maclayer`, `macpresence`, `networks/`, `pause`, `routedinv`, `storage/`, `twins`
 - **layer 2**: `analysis/`, `cardlink`, `health/`, `recognition/`, `topology/`
 - **layer 3**: `scan/`
-- **layer 4**: `arpview`, `cardlink_cycle`, `ha/`, `identity_upkeep`, `inventory_view`, `maintenance`, `name_origin`, `newdevicewatch`, `old_macs`, `routedwatch`, `sentinel_view`, `state_cycle`, `state_support`, `state`
+- **layer 4**: `arpview`, `cardlink_cycle`, `ha/`, `heard_hold`, `identity_upkeep`, `inventory_view`, `maintenance`, `name_origin`, `newdevicewatch`, `old_macs`, `routedwatch`, `sentinel_view`, `state_cycle`, `state_support`, `state`
 - **layer 5**: `export/`
 - **layer 6**: `access`, `forwarded`, `ingress`, `routes/`
 - **layer 7**: `main`
@@ -75,6 +75,7 @@ The functions that were restructured have a reference test that was generated fr
 | `forwarded.py` | X-Forwarded-* in Docker mode, inside the app instead of uvicorn (discussion #81). |
 | `frontend_serving.py` | Serving of the front-end of the /ha page: ha.css and the script from their parts, the modules one by one, and the static folder. |
 | `hardware.py` | How big the computer is, for the defaults that cost something (the Flows record every question Vedetta asks). |
+| `heard_hold.py` | Presence heard on the network (#125). |
 | `i18n.py` | Internationalization: one folder per language in app/locales/<code>/ with one or more flat JSON files key -> text (server.json for the templates and Python, js.json for the browser). |
 | `identity_changes.py` | Which changes of a card's identity are worth remembering (storage/history_identity.py). |
 | `identity_upkeep.py` | Upkeep of the identity of the cards: what to do when the same device shows up with another address or another card. |
@@ -374,7 +375,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/net-rotator.js` | 319 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/netpanel.js` | 498 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/network.js` | 60 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/new-devices.js` | 435 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/new-devices.js` | 437 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/settings.js` | 152 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

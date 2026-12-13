@@ -195,6 +195,7 @@
   "kind.hub": "шлюз",
   "extra.presence_held": "Присутствие",
   "extra.presence_held_ha": "удерживается Home Assistant: роутер всё ещё видит его, сейчас не отвечает",
+  "extra.presence_held_heard": "слышен в сети (DHCP, Bonjour): не отвечает на ARP",
   "auth.login_sub": "Войдите, чтобы увидеть свою сеть",
   "auth.password": "Пароль",
   "auth.login": "Войти",

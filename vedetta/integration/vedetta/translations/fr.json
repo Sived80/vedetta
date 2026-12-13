@@ -1,0 +1,30 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "hassio_confirm": {
+        "title": "Vedetta",
+        "description": "Connecter Home Assistant à l'application {addon} ? Ses deux cartes, la vue d'ensemble et le radar, deviennent disponibles dans vos tableaux de bord."
+      },
+      "user": {
+        "title": "Vedetta",
+        "description": "Vedetta dans Docker : son adresse et la clé définie dans VEDETTA_INTEGRATION_KEY.",
+        "data": {
+          "url": "Adresse de Vedetta",
+          "key": "Clé"
+        },
+        "data_description": {
+          "url": "Par exemple http://192.168.0.50:8765",
+          "key": "La valeur de VEDETTA_INTEGRATION_KEY (au moins 24 caractères)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Vedetta ne répond pas à cette adresse.",
+      "invalid_auth": "Vedetta a refusé la clé."
+    },
+    "abort": {
+      "already_configured": "Vedetta est déjà configurée."
+    }
+  }
+}

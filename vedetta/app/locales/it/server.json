@@ -209,5 +209,7 @@
   "auth.too_short": "La password deve avere almeno {min} caratteri.",
   "auth.too_long": "La password può avere al massimo 128 caratteri.",
   "auth.too_common": "Questa password è troppo facile da indovinare: scegline un'altra.",
-  "auth.mismatch": "Le due password sono diverse."
+  "auth.mismatch": "Le due password sono diverse.",
+  "integration.restart_title": "Vedetta: riavvia Home Assistant",
+  "integration.restart_message": "L'integrazione Vedetta è stata installata o aggiornata. Riavvia Home Assistant una volta (Impostazioni > Sistema > Riavvia): poi Vedetta compare in Impostazioni > Dispositivi e servizi, pronta da configurare, e le sue due card sono nel selettore delle card."
 }

@@ -6,7 +6,9 @@ In Docker the page is on a port of the network, so every request needs the sessi
 - /login and /setup (the forms to get one; /setup only before a password exists);
 - /healthz, and only from the container itself (the healthcheck of Compose): from the network it is 404, it says nothing. "From the
   container" is both the TCP peer kept by forwarded.py and the client after X-Forwarded-For: a proxy on the host itself connects from
-  127.0.0.1 too, and the browser behind it is not the container.
+  127.0.0.1 too, and the browser behind it is not the container;
+- the paths of the Home Assistant integration (integration_key.PREFIX): they need its key instead of a session (Home Assistant is not a
+  browser: no cookie, no Origin), and without the key they answer 401.
 
 With VEDETTA_AUTH_HEADER (auth/header.py) the user name a trusted reverse proxy sends stands for the session, request by request; a header
 that does not count is just absent, and the normal login answers.
@@ -28,7 +30,7 @@ import secrets
 from http.cookies import CookieError, SimpleCookie
 from urllib.parse import quote, urlsplit
 
-from . import runtime
+from . import integration_key, runtime
 from .auth import header, store
 from .forwarded import client, peer
 from .ingress import security_headers
@@ -131,7 +133,7 @@ def decision(scope) -> tuple:
 
 
 def _without_session(scope) -> tuple | None:
-    """The Host, the healthcheck, the websockets, the origin of a change and the public forms, in this order; None = ask the session."""
+    """The Host, the healthcheck, the websockets, the integration, the origin of a change and the public forms, in this order; None = ask the session."""
     path = scope.get("path", "")
     if scope["type"] == "http" and not allowed_host(_header(scope, b"host")):
         return _HOST_REFUSED
@@ -139,9 +141,16 @@ def _without_session(scope) -> tuple | None:
         return _APP if peer(scope) in LOOPBACK and client(scope) in LOOPBACK else _NOT_FOUND
     if scope["type"] == "websocket":
         return _CLOSE
+    if integration_key.is_integration_path(path):
+        return _integration(scope)
     if scope.get("method", "GET") in UNSAFE and not same_origin(scope):
         return _FORBIDDEN
     return _APP if path in PUBLIC else None
+
+
+def _integration(scope) -> tuple:
+    """The Home Assistant integration: its key instead of the session (Home Assistant sends no cookie and no Origin)."""
+    return _APP if integration_key.accepted(integration_key.header_of(scope)) else _LOGIN_REQUIRED
 
 
 def _with_session(scope) -> tuple:

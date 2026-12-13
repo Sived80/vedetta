@@ -11,7 +11,7 @@ from fastapi.templating import Jinja2Templates
 
 from .storage import devices_config, journal, settings as settings_store
 from .storage.history import history
-from .ha import analysis_view, health_view, ha_notify, ha_registry, ha_tz, ha_update, passive_service
+from .ha import analysis_view, health_view, ha_notify, ha_registry, ha_tz, ha_update, integration_link, passive_service
 from .scan import mdns_listener, dhcp, host_load, internet, scanner
 from . import cardlink_cycle, external, i18n, lifecycle, maclayer, paths, routedwatch, sentinel_view
 from .state_support import _process_info
@@ -26,7 +26,7 @@ from .frontend_serving import mount_frontend
 from .routes import flows as routes_flows
 from .routes.bodies import json_dict
 from .routes import brands as routes_brands, export_routes as routes_export, ignored as routes_ignored, ha as routes_ha, mqtt as routes_mqtt, passive_routes as routes_passive
-from .routes import network_routes as routes_network, auth_routes as routes_auth, studio_routes as routes_studio
+from .routes import network_routes as routes_network, auth_routes as routes_auth, studio_routes as routes_studio, integration_routes as routes_integration
 from .ha.mqtt_ha import service as mqtt_service
 from .state import state
 from .sse import SSE_HEADERS, _sse  # noqa: F401
@@ -61,6 +61,7 @@ async def lifespan(_: FastAPI):
     ha_registry.start()  # Home Assistant registry (read-only; empty outside HA)
     passive_service.start(on_change=state.emit_event)  # the clients Home Assistant sees on other networks (off until the user turns it on)
     ha_update.start()  # is there a newer version of this add-on? (asks the Supervisor for its own card; nothing outside HA)
+    integration_link.start()  # the integration of the two cards: copied into Home Assistant and announced to the Supervisor (nothing in Docker)
     await asyncio.to_thread(maclayer.load_verdict, history)   # the single MAC verdict of the last run, before the listeners ask it
     await asyncio.to_thread(cardlink_cycle.load, history)   # the card -> MAC links of the last run, read by the cycle (linkview) until the first judgement
     maclayer.after_verdict(cardlink_cycle.update)   # the card -> MAC links, judged after the verdict of each cycle
@@ -82,6 +83,7 @@ async def lifespan(_: FastAPI):
     await ha_registry.stop()
     await passive_service.stop()
     await ha_update.stop()
+    await integration_link.stop()
     await mdns_listener.stop()
     await analysis_view.stop()
     await health_view.stop()
@@ -95,7 +97,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Vedetta", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)   # no automatic API pages: nobody needs them
 for _routes in (routes_brands, routes_ignored, routes_flows, routes_ha, routes_export, routes_mqtt, routes_passive, routes_scan_routes,
-                routes_device_routes, routes_settings_routes, routes_network, routes_auth, routes_studio):      # in this order: the first route that matches answers
+                routes_device_routes, routes_settings_routes, routes_network, routes_auth, routes_studio, routes_integration):      # in this order: the first route that matches answers
     app.include_router(_routes.router)
 
 

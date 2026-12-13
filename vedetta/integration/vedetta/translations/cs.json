@@ -1,0 +1,30 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "hassio_confirm": {
+        "title": "Vedetta",
+        "description": "Propojit Home Assistant s aplikací {addon}? Její dvě karty, přehled a radar, budou dostupné ve vašich nástěnkách."
+      },
+      "user": {
+        "title": "Vedetta",
+        "description": "Vedetta v Dockeru: její adresa a klíč nastavený ve VEDETTA_INTEGRATION_KEY.",
+        "data": {
+          "url": "Adresa Vedetty",
+          "key": "Klíč"
+        },
+        "data_description": {
+          "url": "Například http://192.168.0.50:8765",
+          "key": "Hodnota VEDETTA_INTEGRATION_KEY (alespoň 24 znaků)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Vedetta na této adrese neodpovídá.",
+      "invalid_auth": "Vedetta klíč odmítla."
+    },
+    "abort": {
+      "already_configured": "Vedetta je již nastavena."
+    }
+  }
+}

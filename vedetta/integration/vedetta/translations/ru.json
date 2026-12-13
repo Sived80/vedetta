@@ -1,0 +1,30 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "hassio_confirm": {
+        "title": "Vedetta",
+        "description": "Подключить Home Assistant к приложению {addon}? Две его карточки, обзор и радар, станут доступны на ваших панелях."
+      },
+      "user": {
+        "title": "Vedetta",
+        "description": "Vedetta в Docker: её адрес и ключ, заданный в VEDETTA_INTEGRATION_KEY.",
+        "data": {
+          "url": "Адрес Vedetta",
+          "key": "Ключ"
+        },
+        "data_description": {
+          "url": "Например, http://192.168.0.50:8765",
+          "key": "Значение VEDETTA_INTEGRATION_KEY (не менее 24 символов)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Vedetta не отвечает по этому адресу.",
+      "invalid_auth": "Vedetta отклонила ключ."
+    },
+    "abort": {
+      "already_configured": "Vedetta уже настроена."
+    }
+  }
+}

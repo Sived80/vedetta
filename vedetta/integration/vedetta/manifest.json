@@ -1,0 +1,13 @@
+{
+  "domain": "vedetta",
+  "name": "Vedetta",
+  "codeowners": ["@Sived80"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "websocket_api"],
+  "documentation": "https://github.com/Sived80/vedetta",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Sived80/vedetta/issues",
+  "requirements": [],
+  "version": "1.2.3"
+}

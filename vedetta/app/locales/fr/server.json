@@ -209,5 +209,7 @@
   "auth.too_short": "Le mot de passe doit comporter au moins {min} caractères.",
   "auth.too_long": "Le mot de passe peut comporter au plus 128 caractères.",
   "auth.too_common": "Ce mot de passe est trop facile à deviner : choisissez-en un autre.",
-  "auth.mismatch": "Les deux mots de passe sont différents."
+  "auth.mismatch": "Les deux mots de passe sont différents.",
+  "integration.restart_title": "Vedetta : redémarrez Home Assistant",
+  "integration.restart_message": "L'intégration Vedetta a été installée ou mise à jour. Redémarrez Home Assistant une fois (Paramètres > Système > Redémarrer) : Vedetta apparaît alors dans Paramètres > Appareils et services, prête à être configurée, et ses deux cartes sont dans le sélecteur de cartes."
 }

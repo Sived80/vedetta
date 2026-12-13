@@ -8,7 +8,8 @@ VEDETTA_BASE_PATH); absent = empty string and nothing changes compared to the LX
 
 VEDETTA_INGRESS_ONLY=1 (off by default): 403 for anyone not coming from the Supervisor
 (172.30.32.2). Not even localhost: with host_network another app on the host would reach the API. Only /healthz is answered
-on localhost too (the watch loop of run.sh).
+on localhost too (the watch loop of run.sh), and the paths of the Home Assistant integration (integration_key.PREFIX) from localhost with
+its key: Home Assistant runs on the host network and reads the data of the cards from 127.0.0.1.
 
 Every answer carries the security headers (SECURITY_HEADERS); the page gets a Content-Security-Policy with a new nonce at each
 request, so only its own three inline scripts run (template_context gives the nonce to the template)."""
@@ -16,7 +17,7 @@ import os
 import secrets
 from urllib.parse import urlsplit
 
-from . import runtime
+from . import integration_key, runtime
 from .paths import env_base_path, normalize_base
 
 SUPERVISOR_IP = "172.30.32.2"
@@ -77,7 +78,7 @@ class IngressMiddleware:
         # /healthz stays reachable by the watch loop of run.sh (from localhost), not by the rest of the network.
         if ingress_only():
             client = (scope.get("client") or ("",))[0]
-            if client not in (_HEALTH_PEERS if scope.get("path") == "/healthz" else _ALLOWED_PEERS):
+            if client not in (_HEALTH_PEERS if scope.get("path") == "/healthz" else _ALLOWED_PEERS) and not _integration_call(scope, client):
                 if scope["type"] == "http":
                     body = b"Forbidden"
                     await send({"type": "http.response.start", "status": 403, "headers": [
@@ -90,6 +91,12 @@ class IngressMiddleware:
         nonce = secrets.token_urlsafe(16)
         scope.setdefault("state", {}).update(base=base_from_headers(headers), nonce=nonce)
         await self.app(scope, receive, _with_security_headers(send, nonce, scope.get("path", "")) if scope["type"] == "http" else send)
+
+
+def _integration_call(scope, client: str) -> bool:
+    """A request of the Home Assistant integration: from this machine, on its paths, with its key."""
+    return (scope["type"] == "http" and client in ("127.0.0.1", "::1") and integration_key.is_integration_path(scope.get("path", ""))
+            and integration_key.accepted(integration_key.header_of(scope)))
 
 
 def security_headers(nonce: str, path: str = "") -> list:

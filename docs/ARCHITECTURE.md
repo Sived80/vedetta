@@ -15,7 +15,7 @@ This page is written to be read in ten minutes. The index at the end is generate
 
 A module may import from its own layer or from a lower one, never from a higher one. `tests/check_structure.py` enforces it (and forbids import cycles), so the dependencies always point down:
 
-- **layer 0**: `applog`, `assets`, `atomic`, `cyclestats`, `datafile`, `device_groups`, `eventbus`, `external`, `formatters`, `hardware`, `identity_changes`, `iface`, `macaddr`, `macverdict`, `netutil`, `paths`, `procfs`, `quiet`, `runtime`, `sentinel`, `sse`, `studio_events`
+- **layer 0**: `applog`, `assets`, `atomic`, `cyclestats`, `datafile`, `device_groups`, `eventbus`, `external`, `formatters`, `hardware`, `identity_changes`, `iface`, `integration_key`, `macaddr`, `macverdict`, `netutil`, `paths`, `procfs`, `quiet`, `runtime`, `sentinel`, `sse`, `studio_events`
 - **layer 1**: `auth/`, `frontend_serving`, `i18n`, `inventory`, `lifecycle`, `linkview`, `macclassify`, `macidentity`, `maclayer`, `macpresence`, `networks/`, `pause`, `routedinv`, `storage/`, `twins`
 - **layer 2**: `analysis/`, `cardlink`, `health/`, `recognition/`, `topology/`
 - **layer 3**: `scan/`
@@ -80,6 +80,7 @@ The functions that were restructured have a reference test that was generated fr
 | `identity_upkeep.py` | Upkeep of the identity of the cards: what to do when the same device shows up with another address or another card. |
 | `iface.py` | LAN network interface: from VEDETTA_IFACE, otherwise from the default routing (/proc/net/route, no external command: it also works with BusyBox). |
 | `ingress.py` | Home Assistant ingress support (add-on). |
+| `integration_key.py` | The key of the Home Assistant integration "Vedetta" (the two dashboard cards). |
 | `inventory.py` | The single inventory (1.0 step P7): who is on the network, remembered, instead of the snapshot of the last ARP read. |
 | `inventory_view.py` | What the guard of new devices sees (1.0 step P7): the inventory of the MAC layer instead of the snapshot of the last ARP read. |
 | `lifecycle.py` | Why did the service restart? A small record of the run (tests/check_lifecycle.py): when it started, a heartbeat (time, memory, the longest delay of the event loop) and a mark when it stops cleanly. |
@@ -160,6 +161,7 @@ The functions that were restructured have a reference test that was generated fr
 | module | what it is for |
 |---|---|
 | `ha/analysis_view.py` | The state of every card (identified, settling, analysing) for the page. |
+| `ha/card_data.py` | What the two Home Assistant cards of Vedetta show (the overview and the radar), in one answer: the same facts the page of the app uses, cut to what a card needs. |
 | `ha/device_debug.py` | What debug mode shows for a device: the clues that decided its group, the candidates for its name, brand, mobile score, DHCP, roles, scan data and the registry/mDNS memory. |
 | `ha/ha_data.py` | Data for the Home Assistant-style dashboard (/ha): inferred device type, compact format for the UI, summary, event log. |
 | `ha/ha_entity_kinds.py` | The kind of a device as Home Assistant declares it: the domains and device classes of its entities (ha_registry "entity_classes") turned into a kind of data/device_kinds.json by data/ha_entity_kinds.json. |
@@ -173,6 +175,7 @@ The functions that were restructured have a reference test that was generated fr
 | `ha/health_page.py` | The network-health findings as the page draws them: who (the name and the IP of each device; the MAC only for a device that has no card, the one thing that tells it apart), what (the rule and its counts), when (first and last sight) and how many times. |
 | `ha/health_view.py` | The network-health findings for the page and the log (health/). |
 | `ha/identity_shift.py` | Who is behind a card: two different devices answering at the same address. |
+| `ha/integration_link.py` | The Home Assistant integration "Vedetta" (the two dashboard cards), brought by the app itself: no HACS, no file to copy by hand. |
 | `ha/mqtt_config.py` | mqtt_config: moved out of mqtt_ha.py (see tools/split_module.py). |
 | `ha/mqtt_ha.py` | Publishes Vedetta's state over MQTT using Home Assistant's "device" discovery (homeassistant/device/<id>/config). |
 | `ha/mqtt_payloads.py` | mqtt_payloads: moved out of mqtt_ha.py (see tools/split_module.py). |
@@ -235,6 +238,7 @@ The functions that were restructured have a reference test that was generated fr
 | `routes/flows.py` | API of the search flows: which functions (steps) each profile enables. |
 | `routes/ha.py` | Home Assistant-style dashboard (/ha) and its JSON APIs (/api/ha/*). |
 | `routes/ignored.py` | API of the ignored devices. |
+| `routes/integration_routes.py` | The routes of the Home Assistant integration "Vedetta" (the two dashboard cards): GET /api/integration/cards and POST /api/integration/check. |
 | `routes/mqtt.py` | Status and configuration API for MQTT publishing (GET/POST /api/mqtt). |
 | `routes/network_routes.py` | The networks API, for the panel «Networks»: the main network (read from the host, never written) and the networks written by the person, with how many cards each holds; add, change (touch, state, excluded ranges) and remove. |
 | `routes/passive_routes.py` | Routes of the devices that Home Assistant sees ("Networks seen by Home Assistant"): the switch, the reading, the list to choose from, the adoption, and the changes to an adopted device. |

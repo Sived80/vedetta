@@ -34,14 +34,14 @@ def is_docker() -> bool:
 def secret(name: str, warn=None) -> str | None:
     """The secret NAME (lower case, e.g. "ha_token"): from VEDETTA_<NAME>_FILE, else /run/secrets/<name>, else VEDETTA_<NAME>.
     The content of a file is stripped of the spaces and line ends around it. None when there is none (or the file cannot be read).
-    warn(text) is called once per secret taken from a plain variable."""
+    warn(text) is called once per secret taken from a plain variable, in Docker only (the hint is about `docker inspect`)."""
     var = "VEDETTA_" + name.upper()
     paths = [p for p in (os.environ.get(var + "_FILE", "").strip(), str(SECRETS_DIR / name)) if p]
     from_file = next((v for v in (_read(Path(p), name, warn) for p in paths) if v), None)    # lazy: the second file only if the first gives nothing
     if from_file:
         return from_file
     value = os.environ.get(var, "").strip()
-    if value and warn and name not in _warned:
+    if value and warn and is_docker() and name not in _warned:      # the app's run.sh can only hand a service password over this way
         _warned.add(name)
         warn("%s comes from an environment variable: a secret file (%s_FILE or /run/secrets/%s) keeps it out of `docker inspect`" % (var, var, name))
     return value or None

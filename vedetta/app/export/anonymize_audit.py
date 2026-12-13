@@ -6,6 +6,8 @@ from itertools import chain
 import ipaddress
 import re
 
+from ..macaddr import client_id_mac
+
 
 class AuditMixin:
     def _leaks_addresses(self, text: str):
@@ -170,6 +172,8 @@ class AuditMixin:
             return self._leaks_data_dict(obj)
         if isinstance(obj, list):
             return sorted(set(chain.from_iterable(self.leaks_data(v, key) for v in obj)))
+        if isinstance(obj, str) and key == "client_id" and client_id_mac(obj) in self._macs:
+            return ["MAC address"]                   # a real MAC at the end of a DUID: other hex digits touch it, the pattern cannot see it
         if isinstance(obj, str) and key not in _KEEP and obj != "***":
             return self.leaks(obj)
         return []

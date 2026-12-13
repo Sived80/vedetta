@@ -40,3 +40,32 @@ def device_mac(mac: str | None, source: str) -> bool:
         _logged.add(text)
         logger.info("MAC %s ignored (%s): not a device (multicast, broadcast or null)", text, source)
     return False
+
+
+_HEX = re.compile(r"^[0-9a-f]+$")
+
+
+def client_id_mac(client_id) -> str | None:
+    """The MAC a DHCP client identifier (option 61, kept as hex) carries, lower case with colons; None when it carries none.
+    RFC 2132: hardware type 01 (Ethernet) + the 6 octets of a MAC. RFC 4361: ff + IAID (4 octets) + a DUID (RFC 8415 section 11), whose
+    DUID-LL (type 3) and DUID-LLT (type 1, after 4 octets of time) end with the MAC when the hardware type is 1. The MAC need not be the one
+    the request came from: a device that joins with a private MAC may still name its hardware one here."""
+    cid = str(client_id or "").strip().lower()
+    if not _HEX.match(cid):
+        return None
+    if cid.startswith("01") and len(cid) == 14:
+        flat = cid[2:]
+    elif cid.startswith("ff") and len(cid) > 10:
+        flat = _duid_mac(cid[10:])
+    else:
+        return None
+    return ":".join(flat[i:i + 2] for i in range(0, 12, 2)) if flat else None
+
+
+def _duid_mac(duid: str) -> str | None:
+    """The 12 hex digits of the MAC at the end of a DUID-LL or DUID-LLT over Ethernet, else None."""
+    if duid.startswith("00030001") and len(duid) == 8 + 12:
+        return duid[8:]
+    if duid.startswith("00010001") and len(duid) == 8 + 8 + 12:
+        return duid[16:]
+    return None

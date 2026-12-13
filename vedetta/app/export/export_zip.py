@@ -18,7 +18,7 @@ from ..storage import ignored_cards, journal, network_store, passive_store, remo
 from ..scan import dhcp, mdns_listener
 from ..recognition import evidence, roles
 from ..ha import ha_registry, ha_tz, mqtt_ha
-from .. import cardlink_cycle, inventory_view, maintenance, paths, routedwatch
+from .. import cardlink_cycle, inventory_view, macaddr, maintenance, paths, routedwatch
 from ..state import state
 from ..ha import ha_data, health_view
 from ..scan import host_load
@@ -198,6 +198,8 @@ def _add_board_devices(anon: anonymize.Anonymizer, devices: list[dict]) -> None:
     anon.add_devices(cards)                             # together: a name shared by several devices must not merge them
     for mac in chain(dhcp.seen, mdns_listener.by_mac, ha_registry._state["by_mac"]):   # devices known but not on the board
         anon.add_mac(mac)
+    for mac in filter(None, (macaddr.client_id_mac((card or {}).get("client_id")) for card in dhcp.seen.values())):
+        anon.add_mac(mac)                   # the MAC a client identifier names, which may not be the one the request came from (#125)
 
 
 def _board_card(anon: anonymize.Anonymizer, d: dict) -> tuple:

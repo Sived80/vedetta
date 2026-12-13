@@ -18,6 +18,7 @@ from .anonymize_patterns import _SSH_FP, _TLS_FP, _DOMAIN, _EMAIL, _NOTIFY, _NOT
 from .anonymize_patterns import _URL_TOKEN, url_token
 from .anonymize_audit import AuditMixin
 from .anonymize_registry import Registry
+from ..macaddr import client_id_mac
 
 
 class Anonymizer(Registry, AuditMixin):
@@ -160,7 +161,18 @@ class Anonymizer(Registry, AuditMixin):
         """A text value: hidden when its field is a secret or a private one, left alone when the field describes the device."""
         if value and (_SECRET_KEY.search(key) or key in _PRIVATE_KEYS):
             return "***"
+        if key == "client_id":
+            return self._client_id(value)
         return value if key in _KEEP else self.text(value)
+
+    def _client_id(self, value: str) -> str:
+        """A DHCP client identifier: the MAC it carries (always its last 12 digits, even inside a DUID, where other hex digits touch it
+        and text() would leave it) becomes its placeholder; the rest stays, it describes the kind of identifier."""
+        mac = client_id_mac(value)
+        if mac is None:
+            return self.text(value)
+        self.add_mac(mac)
+        return value[:-12] + self._macs[mac].replace(":", "")
 
     def _compile_for(self, table: dict) -> re.Pattern:
         if getattr(self, "_leak_re", None) is None or self._leak_re[0] != len(table):

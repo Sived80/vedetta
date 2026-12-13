@@ -148,6 +148,19 @@ class Lan:
                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         return address
 
+    def add_mute(self, name: str, mac: str, host_number: int) -> str:
+        """A device that answers no ARP request at all, broadcast or direct (#125: a tablet and a laptop that ask DHCP and announce Bonjour, and are
+        never heard by an ARP sweep); it still sends what it sends on its own (announce, bonjour)."""
+        address = self.add_client(name, mac, host_number)
+        _run("ip", "netns", "exec", _ns(name), "sysctl", "-qw", "net.ipv4.conf.all.arp_ignore=8", "net.ipv4.conf.e0.arp_ignore=8")
+        return address
+
+    def bonjour(self, name: str, address: str, instance: str) -> None:
+        """The device announces a Bonjour service at its address and answers the questions about it until the run ends (announce_mdns.py)."""
+        helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), "announce_mdns.py")
+        self.responders.append(subprocess.Popen(["ip", "netns", "exec", _ns(name), sys.executable, "-B", helper, address, instance],
+                                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+
     def probe(self, *command: str) -> bool:
         """Runs a command in the vedetta machine and says whether it succeeded (the tools of a search: arp-scan, ping, nmap)."""
         return subprocess.run(["ip", "netns", "exec", _ns("vedetta"), *command], capture_output=True, text=True).returncode == 0

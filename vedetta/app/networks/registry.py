@@ -116,9 +116,9 @@ async def allowed(ips: list) -> list:
     presence = [ip for ip in rejected if scope.network_of(ip) is not None]      # in a known network that allows only presence: not "outside"
     outside = [ip for ip in rejected if ip not in set(presence)]
     if presence:
-        logger.warning("Ricerca approfondita non permessa, rete solo presenza (si sceglie «Porte» nel pannello Reti): %s", ", ".join(presence))
+        logger.warning("Deep search not allowed, presence-only network (choose «Ports» in the Networks panel): %s", ", ".join(presence))
     if outside:
-        logger.warning("Scansione rifiutata, IP fuori dalla rete locale %s: %s", scope.networks[0].cidr, ", ".join(outside))
+        logger.warning("Scan refused, IP outside the local network %s: %s", scope.networks[0].cidr, ", ".join(outside))
     return kept
 
 
@@ -209,8 +209,8 @@ def propose(ips) -> list:
             stored.append(network_store.add(candidate, main_net))
         except Rejected as exc:
             _not_proposed.add((candidate["cidr"], cidr))          # said once in the log, not at every cycle
-            logger.info("Rete %s non proposta: %s", candidate["cidr"], exc.code)
+            logger.info("Network %s not proposed: %s", candidate["cidr"], exc.code)
     if stored:
-        logger.info("Reti proposte per le schede fuori dalla rete principale: %s", ", ".join(str(n.cidr) for n in stored))
+        logger.info("Networks proposed for the cards outside the main network: %s", ", ".join(str(n.cidr) for n in stored))
     return stored
 

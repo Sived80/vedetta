@@ -27,7 +27,7 @@ assert len(warnings) == 1 and s.total_chains == 1
 s.note_end(time.monotonic() - 1.0, 254, 40, None)             # a normal cycle
 assert s.total_cycles == 1 and 1.0 <= s.slowest < 2.0 and len(warnings) == 1
 s.note_end(time.monotonic() - 45.0, 254, 40, None)            # a slow one
-assert len(warnings) == 2 and "Controllo lento: 45 s (254 indirizzi" in warnings[1], warnings
+assert len(warnings) == 2 and "Slow check: 45 s (254 addresses" in warnings[1], warnings
 assert s.slowest >= 45.0 and s.last_summary is None and infos == []
 
 s._stat_since -= cyclestats.SUMMARY_S + 1                     # an hour has passed: the summary is written and the counters restart
@@ -36,5 +36,5 @@ assert len(infos) == 1 and s.last_summary["cycles"] == 3 and s.last_summary["cha
 assert s.last_summary["addresses_asked"] == (254 + 254 + 300) // 3 and s._stat == []
 s._stat_since -= cyclestats.SUMMARY_S + 1
 s.note_end(time.monotonic() - 2.0, 10, 5, {"network": "10.0.0.0/16", "done": 3, "total": 9})
-assert "3 parti su 9" in infos[1] and s.last_summary["cycles"] == 1 and s.last_summary["walk"] == {"done": 3, "total": 9}, (infos[1], s.last_summary)   # P8: every network walked in parts
+assert "3 of 9 parts" in infos[1] and s.last_summary["cycles"] == 1 and s.last_summary["walk"] == {"done": 3, "total": 9}, (infos[1], s.last_summary)   # P8: every network walked in parts
 print("ALL OK")

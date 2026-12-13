@@ -159,16 +159,16 @@ async def login(request: Request):
     if ok is None:
         return _page(request, "login.html", status=429, target=target, error="auth.wait", seconds=_wait_seconds(throttle_login, client))
     if not ok:
-        logger.info("Accesso rifiutato da %s", client)
+        logger.info("Login refused from %s", client)
         return _page(request, "login.html", status=401, target=target, error="auth.wrong")
     if passwords.needs_rehash(stored):
         rehashed = await asyncio.to_thread(passwords.hash_password, password)
         store.set_password_hash(rehashed, if_generation=generation, same_password=True)     # never over a password changed meanwhile
     session = store.new_session(generation)
     if session is None:
-        logger.info("Accesso da %s rifiutato: la password e' cambiata durante il controllo", client)
+        logger.info("Login from %s refused: the password changed during the check", client)
         return _page(request, "login.html", status=401, target=target, error="auth.wrong")
-    logger.info("Accesso da %s", client)
+    logger.info("Login from %s", client)
     return _logged_in(request, target, session)
 
 
@@ -194,7 +194,7 @@ async def setup(request: Request):
     if ok is None:
         return _page(request, "setup.html", status=429, error="auth.wait", seconds=_wait_seconds(throttle_setup, client), expired=False)
     if not ok:
-        logger.info("Codice di configurazione errato da %s", client)
+        logger.info("Wrong setup code from %s", client)
         return _page(request, "setup.html", status=401, error="auth.code_wrong", expired=not setup_code.active())
     password = form.get("password", "")
     problem = passwords.problem(password) or (None if password == form.get("confirm") else "mismatch")
@@ -206,7 +206,7 @@ async def setup(request: Request):
         raise HTTPException(404)
     generation = store.set_password_hash(stored)
     setup_code.used()
-    logger.warning("Password di Vedetta impostata dalla pagina (da %s)", client)
+    logger.warning("Vedetta password set from the page (from %s)", client)
     session = store.new_session(generation)
     if session is None:                                         # set again from the host in the same instant: sign in with that one
         return RedirectResponse(env_base_path() + "/login", status_code=303)

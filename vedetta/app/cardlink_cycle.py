@@ -50,7 +50,7 @@ async def update(history, now: float | None = None) -> None:
         linkview.refresh(*args, **kw)
         _keep_counts(counts)
     except Exception:
-        logger.exception("Legami fra schede e MAC non aggiornati")
+        logger.exception("Links between cards and MACs not updated")
 
 
 def load(history) -> None:
@@ -59,7 +59,7 @@ def load(history) -> None:
     try:
         linkview.load(history.card_links())
     except Exception:
-        logger.exception("Legami fra schede e MAC non letti")
+        logger.exception("Links between cards and MACs not read")
 
 
 def _keep_counts(counts: dict) -> None:
@@ -98,7 +98,7 @@ def _successions(history, now: float) -> dict[str, str]:
     try:
         succ = {**maclayer.translations(history, now), **maclayer.successions(history, now)}     # the MAC a repeater gives a device too (#70)
     except Exception:
-        logger.exception("Successioni dei MAC privati non lette")
+        logger.exception("Successions of private MACs not read")
         succ = {}
     return succ
 
@@ -169,7 +169,7 @@ def counts(history=None) -> dict | None:
     try:
         rows = history.card_links().values()
     except Exception:
-        logger.exception("Conteggio dei legami fra schede e MAC non riuscito")
+        logger.exception("Count of the links between cards and MACs failed")
         return None
     return {"linked": sum(1 for r in rows if r["state"] == "linked"), "held": dict(Counter(r["reason"] for r in rows if r["state"] == "held")),
             "unlinked": dict(_unlinked), "source": dict(Counter(r["source"] for r in rows)), "successions": dict(_succession)}

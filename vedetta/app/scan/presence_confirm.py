@@ -48,12 +48,12 @@ async def _answers(ips: list[str]) -> dict[str, dict]:
     try:
         hosts = await scan_arp.arp_scan(ips, timeout=TIMEOUT_S, interval_ms=INTERVAL_MS)
     except Exception as exc:
-        logger.debug("Conferma prima di offline non riuscita (%r)", exc)
+        logger.debug("Check before offline failed (%r)", exc)
         hosts = []
     try:
         hosts = scan_arp.with_neighbours(hosts, await scan_arp.neighbors(netutil.last_network))
     except Exception as exc:
-        logger.debug("Tabella dei vicini non letta per la conferma (%r)", exc)
+        logger.debug("Neighbour table not read for the check (%r)", exc)
     wanted = set(ips)
     return {h["ip"]: h for h in hosts if h.get("ip") in wanted}
 
@@ -73,4 +73,4 @@ async def confirm_before_offline(state, inputs: list[dict], results: list) -> No
         confirmed = await presence.complete_with_arp(results[k], inputs[k], ip, view())
         if confirmed.get("online"):
             results[k] = confirmed
-        logger.debug("Conferma prima di offline: %s %s", ip, "risponde, resta online" if confirmed.get("online") else "non risponde")
+        logger.debug("Check before offline: %s %s", ip, "answers, stays online" if confirmed.get("online") else "no answer")

@@ -75,10 +75,10 @@ def start(path: Path, rss_mb, log, on_begin=None, on_beat=None) -> "asyncio.Task
     previous.clear()
     previous.update({"kind": kind, **info, **({"verdict": verdict(info)} if kind == "unclean" else {})})
     if kind == "unclean":
-        log("Avvio precedente interrotto SENZA arresto pulito (visse %d s, ultimo segno di vita %d s prima, memoria %s MB, ritardo massimo del ciclo %.1f s): primo sospetto %s",
+        log("Previous run stopped WITHOUT a clean shutdown (lived %d s, last sign of life %d s before, memory %s MB, max cycle delay %.1f s): first suspect %s",
             info["ran_s"], info["silent_s"], info["rss_mb"], info["max_lag_s"], previous["verdict"])
     elif kind == "clean":
-        log("Avvio precedente concluso con un arresto pulito (visse %d s, fermo da %d s)", info["ran_s"], info["down_s"])
+        log("Previous run ended with a clean shutdown (lived %d s, stopped for %d s)", info["ran_s"], info["down_s"])
     now = time.time()
     begin(path, now, rss_mb())
     if on_begin:

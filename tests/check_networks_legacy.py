@@ -45,7 +45,7 @@ netutil.last_network = "192.168.50.0/25"                              # a main n
 LOGS.clear()
 registry.propose(["192.168.50.200"])
 registry.propose(["192.168.50.200"])
-assert sum("non proposta" in m for m in LOGS) == 1, LOGS
+assert sum("not proposed" in m for m in LOGS) == 1, LOGS
 
 # 4) mark_off_limits
 netutil.last_network = "192.168.50.0/24"

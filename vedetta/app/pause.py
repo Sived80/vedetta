@@ -53,7 +53,7 @@ class Pause:
             until = "forever" if self.until == FOREVER else self.until
             write_atomic(path, lambda f: json.dump({"until": until, "total": self.total}, f), ".pause-")
         except OSError:
-            logger.exception("Pausa non salvata su disco")
+            logger.exception("Pause not saved to disk")
 
     def remaining(self) -> float | None:
         """Seconds until the pause ends (inf = no expiry); None if not paused."""

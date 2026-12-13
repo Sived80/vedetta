@@ -92,7 +92,7 @@ class ArpView:
             blocks = await asyncio.to_thread(history.scan_blocks)
             return arpplan.plan(net[0], net[1], known, blocks, force=bool(os.environ.get("VEDETTA_ARP_BLOCKS")), cycle_s=_cycle_s())
         except Exception:
-            logger.exception("Piano ARP fallito: si chiede solo la rete attorno a questo computer")
+            logger.exception("ARP plan failed: only the network around this computer is asked")
             return arpplan.own_block_only(net[1])
 
     @staticmethod
@@ -124,7 +124,7 @@ class ArpView:
         try:
             await asyncio.to_thread(history.scan_blocks_mark, found, now)
         except Exception:
-            logger.debug("Blocchi ARP non salvati", exc_info=True)
+            logger.debug("ARP blocks not saved", exc_info=True)
 
     async def _remember(self, hosts: list[dict], plan: dict) -> dict[str, dict]:
         """Large network: what the blocks asked now replace what was remembered of them; the rest is kept (up to ARP_MEMORY_S), so the
@@ -185,15 +185,15 @@ class ArpView:
     async def _read_small(self) -> tuple[dict[str, dict], int]:
         """A network of normal size: the view and how many addresses were asked."""
         if self.plan_info is not None:
-            logger.info("Rete di dimensione normale: tutta la rete ogni %d minuti, nei giri in mezzo solo i dispositivi configurati", FULL_SWEEP_S // 60)
+            logger.info("Normal size network: the whole network every %d minutes, only the configured devices in the rounds between", FULL_SWEEP_S // 60)
         self.plan_info = None
         return await self._arp_small()
 
     async def _read_blocks(self, plan: dict) -> tuple[dict[str, dict], list[dict]]:
         """A large network: the view (with what is remembered) and the hosts that answered now."""
         if self.plan_info is None and not self._is_small(plan["network"]):
-            logger.info("Rete grande (%s, %d blocchi da 256 indirizzi): a ogni giro si chiede la rete attorno a questo computer, "
-                        "i dispositivi noti e un blocco in piu', a turno", plan["network"], plan["total"])
+            logger.info("Large network (%s, %d blocks of 256 addresses): every round asks the network around this computer, "
+                        "the known devices and one more block, in turn", plan["network"], plan["total"])
         paced = {"interval_ms": SWEEP_INTERVAL_MS} if self._is_small(plan["network"]) else {}     # the slices of a home network are paced, as its sweeps (P8)
         hosts = await scanner.arp_scan(plan["targets"], timeout=ARP_CYCLE_TIMEOUT_S, **paced)
         return await self._remember(hosts, plan), hosts
@@ -201,7 +201,7 @@ class ArpView:
     def _log_first_blocks(self, hosts: list[dict]) -> None:
         if not self.first_blocks_logged:
             self.first_blocks_logged = True
-            logger.info("Primo giro a blocchi: %d indirizzi chiesti, %d host trovati", self.asked, len(hosts))
+            logger.info("First round by blocks: %d addresses asked, %d hosts found", self.asked, len(hosts))
 
     async def _read_arp(self) -> None:
         """Reads the ARP once (the whole network or the plan of blocks) and caches the view."""
@@ -224,10 +224,10 @@ class ArpView:
         try:
             await self._read_arp()
         except asyncio.TimeoutError:
-            logger.warning("La ricerca ARP non e' finita in tempo e si e' fermata: si usa l'ultimo risultato")
+            logger.warning("The ARP search did not finish in time and was stopped: the last result is used")
             self._cache_empty_if_none()
         except Exception:
-            logger.exception("Scansione ARP fallita")
+            logger.exception("ARP scan failed")
             self._cache_empty_if_none()
 
     def answered_since(self, t: float) -> dict[str, dict]:

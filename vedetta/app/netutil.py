@@ -40,8 +40,8 @@ async def get_local_network() -> tuple[str, str]:
     out = await communicate_briefly(proc)
     match = re.search(r"inet (\d+\.\d+\.\d+\.\d+/\d+)", out.decode())
     if not match:
-        logger.error("Impossibile determinare la subnet locale, output 'ip addr': %r", out.decode())
-        raise HTTPException(500, "Impossibile determinare la subnet locale")
+        logger.error("Cannot find the local subnet, output of ip addr: %r", out.decode())
+        raise HTTPException(500, "Cannot find the local subnet")
     iface = ipaddress.ip_interface(match.group(1))
     network = iface.network if iface.network.prefixlen < HOST_PREFIX else await _host_address_network(iface.ip)
     last_network, last_own = str(network), str(iface.ip)
@@ -85,5 +85,5 @@ async def filter_local_ips(ips: list[str]) -> list[str]:
     for ip in ips:
         (allowed if ipaddress.ip_address(ip) in network else rejected).append(ip)
     if rejected:
-        logger.warning("Scansione rifiutata, IP fuori dalla rete locale %s: %s", subnet, ", ".join(rejected))
+        logger.warning("Scan refused, IP outside the local network %s: %s", subnet, ", ".join(rejected))
     return allowed

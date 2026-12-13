@@ -56,7 +56,7 @@ async def api_flows_set(request: Request):
     except flows.FlowError as exc:
         raise HTTPException(400, i18n.t(exc.key, **exc.params))
     except OSError:
-        logger.exception("Salvataggio flussi di ricerca fallito")
+        logger.exception("Saving the search flows failed")
         raise HTTPException(500, "Salvataggio non riuscito")
     return _payload()
 
@@ -67,6 +67,6 @@ async def api_flows_reset(request: Request):
     try:
         settings.flows_reset()
     except OSError:
-        logger.exception("Ripristino flussi di ricerca fallito")
+        logger.exception("Restoring the search flows failed")
         raise HTTPException(500, "Salvataggio non riuscito")
     return _payload()

@@ -29,7 +29,7 @@ def lan_iface() -> str:
         return forced
     if forced:
         from .applog import logger
-        logger.warning("Opzione «interface» ignorata: %r non e' un nome di interfaccia; uso quella della rotta predefinita", forced[:40])
+        logger.warning("Option «interface» ignored: %r is not an interface name; using the one of the default route", forced[:40])
     try:
         with open(_ROUTE_FILE, encoding="ascii", errors="replace") as fh:
             found = parse_default_route(fh.read())

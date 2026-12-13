@@ -170,11 +170,11 @@ def _put_aside(why: str) -> None:
     except OSError as exc:
         _damaged.clear()
         _damaged.update({"copy": None, "at": time.time(), "why": why, "failed": True})
-        logger.error("Impostazioni rovinate (%s) e copia non riuscita (%s): non vengono salvate finché il file non si legge", why, exc)
+        logger.error("Settings damaged (%s) and copy failed (%s): they are not saved until the file can be read", why, exc)
         return
     _damaged.clear()
     _damaged.update({"copy": copy.name, "at": time.time(), "why": why})
-    logger.warning("Impostazioni rovinate (%s): copia in %s, si riparte dai valori predefiniti", why, copy.name)
+    logger.warning("Settings damaged (%s): copy in %s, starting from the defaults", why, copy.name)
 
 
 def damaged() -> dict:
@@ -207,7 +207,7 @@ def _stored_flows() -> dict[str, list[str]]:
             try:
                 stored[profile] = flows.validate_profile(profile, ids)
             except flows.FlowError:
-                logger.warning("Flusso '%s' nelle impostazioni non valido, uso il default", profile)
+                logger.warning("Flow %s in the settings is not valid, using the default", profile)
     return stored
 
 

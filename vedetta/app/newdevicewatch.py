@@ -118,7 +118,7 @@ class NewDeviceWatch:
         try:
             await self._refresh_card(device_id)
         except Exception:
-            logger.exception("Lettura della scheda ripristinata non riuscita: %s", device_id)
+            logger.exception("Reading the restored card failed: %s", device_id)
 
     def _warn_new(self, fresh: list[dict]) -> None:
         warn_new(fresh, self._emit_alert)
@@ -129,7 +129,7 @@ class NewDeviceWatch:
             try:
                 fresh, current = await self._evaluate(arp)
             except Exception:
-                logger.exception("Controllo nuovi dispositivi fallito")
+                logger.exception("New devices check failed")
                 return
             self._warn_new(fresh)
             self.set(current)

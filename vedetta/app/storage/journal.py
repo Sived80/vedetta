@@ -82,7 +82,7 @@ def add(level: str, key: str, icon: str = "history", **params) -> None:
             _entries.append(entry)
             _store(entry)
     except Exception:
-        logger.exception("Registro eventi: voce non salvata")
+        logger.exception("Event log: entry not saved")
 
 
 def entries(level: str, limit: int) -> list[dict]:

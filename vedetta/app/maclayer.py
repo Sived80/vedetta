@@ -229,7 +229,7 @@ def load_verdict(history) -> None:
     try:
         _read_verdict(history, time.time())
     except Exception:
-        logger.exception("Verdetto del livello MAC non letto")
+        logger.exception("MAC layer verdict not read")
 
 
 async def store_verdict(history, now: float | None = None) -> None:
@@ -238,7 +238,7 @@ async def store_verdict(history, now: float | None = None) -> None:
     try:
         await asyncio.to_thread(_store_verdict_now, history, now)
     except Exception:
-        logger.exception("Verdetto del livello MAC non salvato")
+        logger.exception("MAC layer verdict not saved")
 
 
 _after_verdict: list = []     # the steps that read the fresh verdict and live above this module (step P4: the card links, cardlink_cycle)
@@ -255,7 +255,7 @@ async def _run_after_verdict(history) -> None:
         try:
             await step(history)
         except Exception:
-            logger.exception("Passo dopo il verdetto del livello MAC non riuscito")
+            logger.exception("Step after the MAC layer verdict failed")
 
 
 async def observe_pass(arp: dict[str, dict], history) -> None:
@@ -264,7 +264,7 @@ async def observe_pass(arp: dict[str, dict], history) -> None:
     try:
         await asyncio.to_thread(history.observe, from_arp(arp, time.time()))
     except Exception:
-        logger.exception("Registro dei MAC del tasto non riuscito")
+        logger.exception("Register of the button MACs failed")
 
 
 async def record(arp: dict[str, dict], history, neighbours=()) -> None:
@@ -275,6 +275,6 @@ async def record(arp: dict[str, dict], history, neighbours=()) -> None:
         rows = only_new(from_arp(arp, now) + from_mdns(mdns_listener.by_mac, now) + from_dhcp(dhcp.seen, now) + from_neigh(neighbours, now), _EVENT_MEMORY)
         await asyncio.to_thread(history.observe, rows)
     except Exception:
-        logger.exception("Registro dei MAC osservati non riuscito")
+        logger.exception("Register of the observed MACs failed")
     await store_verdict(history)
     await _run_after_verdict(history)

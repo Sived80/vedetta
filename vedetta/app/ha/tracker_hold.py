@@ -64,7 +64,7 @@ async def mark(inputs: list[dict], results: list) -> None:
 
 def _hold(probe_input: dict, result: dict) -> None:
     result["presence_held"] = HELD
-    logger.debug("Presenza tenuta da Home Assistant: %s", probe_input.get("ip"))
+    logger.debug("Presence held by Home Assistant: %s", probe_input.get("ip"))
 
 
 async def _hold_by_other_macs(inputs: list[dict], results: list, rest: list[int], home: dict) -> None:
@@ -106,7 +106,7 @@ async def _owners_of(macs: frozenset) -> dict:
         try:
             of = await asyncio.to_thread(history.mac_owners, sorted(macs))
         except Exception:      # the history cannot be read: only the MAC of now counts, as before 1.0.4
-            logger.exception("Storico dei MAC delle schede non letto")
+            logger.exception("MAC history of the cards not read")
             of = {}
         _owners.update(at=now, macs=macs, of=of)
     return _owners["of"]
@@ -127,7 +127,7 @@ async def _read() -> dict:
     try:
         rows = await ha_trackers.fetch()
     except Exception as exc:   # Home Assistant down or no permission: nothing is held, the rule of today applies
-        logger.debug("Tracker di Home Assistant non letti (%r)", exc)
+        logger.debug("Home Assistant trackers not read (%r)", exc)
         return {}
     return {row["mac"]: row["online"] for row in rows}
 

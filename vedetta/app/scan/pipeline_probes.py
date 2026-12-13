@@ -26,10 +26,10 @@ async def _plan_nmap_scan(batch, ip, slow):
         try:
             probe = await _pilot(batch, ip)
         except Exception as exc:
-            logger.info("%s: prova pilota fallita (%r), scansione normale", ip, exc)
+            logger.info("%s: pilot probe failed (%r), normal scan", ip, exc)
             probe = None
         if probe and probe["slow"]:
-            logger.info("%s: dispositivo lento (1000 porte in %.1fs), scansione mirata invece di tutte le porte", ip, probe["elapsed"])
+            logger.info("%s: slow device (1000 ports in %.1fs), targeted scan instead of all ports", ip, probe["elapsed"])
             slow = True
             nmap_args = compose_nmap_args(run, ip, True)
     return chosen, nmap_args, slow
@@ -41,7 +41,7 @@ async def _pilot(batch, ip):
     if not batch.shared_pilot:
         return await scanner.pilot(ip)
     if pressure := host_load.busy():
-        logger.info("%s: prova pilota da sola, il sistema e' sotto pressione (%s)", ip, pressure)
+        logger.info("%s: pilot probe alone, the system is under pressure (%s)", ip, pressure)
         return await scanner.pilot(ip)
     return await scanner.pilot(ip, shared_first=True)
 
@@ -82,12 +82,12 @@ async def _targeted_ports_fallback(info, ip):
     try:
         fast = await scanner.fast_ports(ip)
     except Exception as exc:
-        logger.info("%s: scansione mirata di ripiego fallita (%r)", ip, exc)
+        logger.info("%s: fallback targeted scan failed (%r)", ip, exc)
         fast = None
     if fast and fast.get("ports"):
         info["ports"] = fast["ports"]
         info["http_title"] = info.get("http_title") or fast.get("http_title")
-        logger.info("%s: scansione completa scaduta, %d porte trovate con la scansione mirata", ip, len(fast["ports"]))
+        logger.info("%s: full scan timed out, %d ports found with the targeted scan", ip, len(fast["ports"]))
 
 
 def _merge_mdns_and_upnp_info(info, ip, protocol_info, chosen, batch):
@@ -134,14 +134,14 @@ async def _read_tls_ssh_and_local_api(chosen, info, ip):
         try:
             info.update(await scanner.tls_ssh_scan(ip, info["ports"]))
         except Exception as exc:
-            logger.info("%s: certificato/chiave non letti (%r)", ip, exc)
+            logger.info("%s: certificate/key not read (%r)", ip, exc)
     if "local_api" in chosen:
         # Without known ports (slow devices that exceed the nmap timeout) port 80 is
         # tried anyway: it is a single documented GET, with a short timeout.
         try:
             info.update(await studio_events.timed("api", "http", ip, localapi.probe(ip, [p["port"] for p in info["ports"]] or [80])))
         except Exception as exc:
-            logger.info("%s: interfaccia locale non letta (%r)", ip, exc)
+            logger.info("%s: local interface not read (%r)", ip, exc)
 
 
 async def _confirm_web_identity(chosen, ip, info):

@@ -79,7 +79,7 @@ async def pilot(ip: str, shared_first: bool = False) -> dict:
         first = await _pilot_once(ip, alone=False)
         if not first["slow"]:
             return first
-        logger.info("%s: prova pilota lenta accanto ad altre scansioni, ripetuta da sola", ip)
+        logger.info("%s: pilot probe slow next to other scans, repeated alone", ip)
     return await _pilot_once(ip, alone=True)
 
 
@@ -157,7 +157,7 @@ async def _run_nmap(args: list[str], semaphore: asyncio.Semaphore | None = None)
     sem = semaphore or _NMAP_SEMAPHORE
     label = _describe_nmap(args)
     if sem.locked():
-        logger.info("In coda (nmap occupato): %s", label)
+        logger.info("Queued (nmap busy): %s", label)
     async with sem, work_time.running():
         logger.info("Avviata: %s", label)
         t0 = time.monotonic()
@@ -167,7 +167,7 @@ async def _run_nmap(args: list[str], semaphore: asyncio.Semaphore | None = None)
         try:
             out = await _communicate_limited(proc, args)
         except asyncio.CancelledError:
-            logger.info("Annullata: %s", label)
+            logger.info("Cancelled: %s", label)
             raise
         if out is None:
             return _hung(args, label, time.monotonic() - t0)
@@ -183,10 +183,10 @@ async def _run_nmap(args: list[str], semaphore: asyncio.Semaphore | None = None)
         if configured is not None and elapsed >= configured - 1.5:
             if is_valid_ipv4(target):
                 timed_out.add(target)
-            logger.warning("Host-timeout quasi raggiunto (%.1fs su %.0fs configurati), dati probabilmente incompleti: %s", elapsed, configured, label)
+            logger.warning("Host timeout almost reached (%.1fs of %.0fs set), data probably incomplete: %s", elapsed, configured, label)
         else:
             timed_out.discard(target)
-            logger.info("Completata (%.1fs): %s", elapsed, label)
+            logger.info("Completed (%.1fs): %s", elapsed, label)
         return out.decode(errors="replace")
 
 
@@ -216,7 +216,7 @@ def _hung(args: list[str], label: str, elapsed: float) -> str:
     studio_events.note("nmap", _nmap_code(args), _studio_target(target), took_s=elapsed, ms=elapsed * 1000, result="timeout")
     if is_valid_ipv4(target):
         timed_out.add(target)
-    logger.warning("nmap fermato dopo %.0fs senza risposta: %s", elapsed, label)
+    logger.warning("nmap stopped after %.0fs without an answer: %s", elapsed, label)
     return ""
 
 

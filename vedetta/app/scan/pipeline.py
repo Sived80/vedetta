@@ -76,7 +76,7 @@ async def _initial_targets(net: str | None, own_ip: str | None) -> list[str] | N
         blocks = await asyncio.to_thread(history.scan_blocks)
         plan = arpplan.plan(net, own_ip, known, blocks)
     except Exception:
-        logger.exception("Piano ARP della ricerca fallito: si chiede solo la rete attorno a questo computer")
+        logger.exception("ARP plan of the search failed: only the network around this computer is asked")
         plan = arpplan.own_block_only(own_ip)
     return plan["targets"] if plan else None
 
@@ -91,13 +91,13 @@ async def run_initial() -> list[dict]:
     except Exception:
         net, own_ip = None, None
     targets = await _initial_targets(net, own_ip)
-    logger.info("Avviata: scansione ARP (%s)", "tutta la LAN" if targets is None else "rete grande: %d blocchi e i dispositivi noti" % sum("/" in t for t in targets))
+    logger.info("Started: ARP scan (%s)", "the whole LAN" if targets is None else "large network: %d blocks and the known devices" % sum("/" in t for t in targets))
     arp_hosts = await scanner.arp_scan(targets)
     arp_hosts = scanner.with_neighbours(arp_hosts, await scanner.neighbors(net))   # a device silent to broadcast ARP that the system has just seen (issue #35)
     me = scanner.own_host(own_ip, arp_hosts)
     if me:
         arp_hosts.append(me)
-    logger.info("Completata (%.1fs): scansione ARP, %d host trovati", time.monotonic() - t0, len(arp_hosts))
+    logger.info("Completed (%.1fs): ARP scan, %d hosts found", time.monotonic() - t0, len(arp_hosts))
     hosts = []
     for h in arp_hosts:
         name, _ = naming.pick([("dhcp", _dhcp_hostname(h["mac"]))])

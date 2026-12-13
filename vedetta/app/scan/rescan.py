@@ -80,7 +80,7 @@ async def _run_deep_scan(device, batch):
     if not fields:
         # An old but good scan is not overwritten with an empty result
         # (host momentarily unreachable or too filtered).
-        logger.log(_empty_result_level(device), "%s scansione completata senza alcun risultato utile (%s), dati precedenti mantenuti", label, elapsed)
+        logger.log(_empty_result_level(device), "%s scan completed without any useful result (%s), previous data kept", label, elapsed)
         # Remember that the deep search was done, without touching scanned_at (that one means "ports and services
         # were really read" and feeds the mobile guess): otherwise a device that never answers (a phone with every
         # port closed) would stay "never analysed" forever and be retried by every "only missing" search and night.
@@ -130,10 +130,10 @@ async def _save_scan_and_alert_ports(previous, fields, device, now, label):
             closed = []   # the ports kept from the analysis are a start, not a deep reading: a port that this search did not see is no proof that it closed
         if opened:
             ports = ", ".join(map(str, opened))
-            state.emit_alert(f"{label}: nuova porta aperta {ports}", "alert.port_opened", label=label, ports=ports)
+            state.emit_alert(f"{label}: new open port {ports}", "alert.port_opened", label=label, ports=ports)
         if closed:
             ports = ", ".join(map(str, closed))
-            state.emit_alert(f"{label}: porta non piu' aperta {ports}", "alert.port_closed", label=label, ports=ports)
+            state.emit_alert(f"{label}: port no longer open {ports}", "alert.port_closed", label=label, ports=ports)
 
 
 def _hold_unanswered_ports(previous: dict, fields: dict) -> None:
@@ -187,9 +187,9 @@ def _pick_name_from_scan(info, device):
 async def _apply_name_and_refresh(fields, name, label, elapsed, device, source, info, now, previous) -> dict:
     if name and naming.is_better(device, source, name):
         if await asyncio.to_thread(devices_config.update_auto_name, device["id"], name, source):
-            logger.info("%s nome aggiornato: \"%s\" (%s)", label, name, source)
+            logger.info("%s name updated: \"%s\" (%s)", label, name, source)
 
-    logger.info("%s scansionato in %s", label, elapsed)
+    logger.info("%s scanned in %s", label, elapsed)
     await state.refresh_device(device["id"], force=True)
     # Slow device: the full port scan continues in the background.
     if info.get("slow_scan") and full_ports_plan.is_due(previous, now, FULL_PORTS_EVERY_S):

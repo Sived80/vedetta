@@ -128,9 +128,9 @@ async def _one(net, trackers: dict, names: dict, known: routedinv.Known) -> rout
                    with_mac=_counts["with_mac"] + out.with_mac, new=_counts["new"] + len(out.fresh),
                    seconds=_counts["seconds"] + time.monotonic() - started)
     if out.baseline and out.rows:
-        logger.info("Rete %s dietro il router: punto di partenza di %d indirizzi, nessun avviso", net.cidr, len(out.rows))
+        logger.info("Network %s behind the router: starting point of %d addresses, no notification", net.cidr, len(out.rows))
     elif _said.get(net.id) != len(answered):
-        logger.info("Giro di ping sulla rete %s: %d indirizzi su %d rispondono", net.cidr, len(answered), len(asked))
+        logger.info("Ping round on network %s: %d of %d addresses answer", net.cidr, len(answered), len(asked))
     _said[net.id] = len(answered)
     return out
 
@@ -149,7 +149,7 @@ async def _turn() -> None:
     try:
         await sweep()
     except Exception:
-        logger.exception("Giro di ping sulle reti dietro il router fallito")
+        logger.exception("Ping round on the networks behind the router failed")
 
 
 async def _loop() -> None:

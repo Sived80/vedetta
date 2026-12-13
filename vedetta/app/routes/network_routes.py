@@ -63,7 +63,7 @@ async def api_networks_add(request: Request):
         network = await asyncio.to_thread(network_store.add, body, registry.main_network(cidr))
     except model.Rejected as exc:
         raise _refused(exc)
-    logger.info("Rete aggiunta: %s (%s, %s)", network.cidr, ",".join(sorted(network.via)), network.state)
+    logger.info("Network added: %s (%s, %s)", network.cidr, ",".join(sorted(network.via)), network.state)
     return await asyncio.to_thread(_state, cidr, own)
 
 
@@ -86,7 +86,7 @@ async def api_networks_test(request: Request):
         raise _refused(exc)
     async with _TRYING:
         asked, answering = await trial.sweep(network, _ping)
-    logger.info("Rete provata: %s, %d indirizzi su %d rispondono", network.cidr, len(answering), len(asked))
+    logger.info("Network tested: %s, %d of %d addresses answer", network.cidr, len(answering), len(asked))
     seen = await asyncio.to_thread(panel.gather, devices_config.load_devices(), own, registry.main_interface(), router_arp.last_ips())
     return trial.outcome(network, seen, asked, answering)
 
@@ -103,7 +103,7 @@ async def api_networks_change(nid: str, request: Request):
         raise _refused(exc)
     if network is None:
         raise HTTPException(404, i18n.t("networks.error.not_found"))
-    logger.info("Rete cambiata: %s (%s, %s)", network.cidr, network.touch, network.state)
+    logger.info("Network changed: %s (%s, %s)", network.cidr, network.touch, network.state)
     return await asyncio.to_thread(_state, cidr, own)
 
 
@@ -123,7 +123,7 @@ async def api_networks_remove(nid: str, request: Request):
     cidr, own = await registry.main()
     if not await asyncio.to_thread(network_store.remove, nid):
         raise HTTPException(404, i18n.t("networks.error.not_found"))
-    logger.info("Rete tolta: %s", nid)
+    logger.info("Network removed: %s", nid)
     return await asyncio.to_thread(_state, cidr, own)
 
 
@@ -152,5 +152,5 @@ async def api_networks_purge(nid: str, request: Request):
     gone = await asyncio.to_thread(purge.run, network)
     for device_id in gone:
         state.remove(device_id)
-    logger.info("Rete eliminata da zero: %s (%d schede)", network.cidr, len(gone))
+    logger.info("Network deleted from scratch: %s (%d cards)", network.cidr, len(gone))
     return await asyncio.to_thread(_state, cidr, own)

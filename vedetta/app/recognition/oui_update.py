@@ -125,7 +125,7 @@ def install(texts, min_blocks: int = MIN_BLOCKS) -> dict:
     try:
         brands.update_user({"oui_meta": {"updated": now, "blocks": blocks}})
     except OSError as exc:
-        logger.warning("Metadati aggiornamento prefissi MAC non salvati: %s", exc)
+        logger.warning("MAC prefix update metadata not saved: %s", exc)
     return {"blocks": blocks, "updated": now}
 
 
@@ -134,9 +134,9 @@ def update() -> dict:
     try:
         result = install(download())
     except OuiUpdateError as exc:
-        logger.warning("Aggiornamento prefissi MAC non riuscito (%s)", exc)
+        logger.warning("MAC prefix update failed (%s)", exc)
         raise
-    logger.info("Prefissi MAC aggiornati dall'IEEE: %d blocchi", result["blocks"])
+    logger.info("MAC prefixes updated from the IEEE: %d blocks", result["blocks"])
     return result
 
 

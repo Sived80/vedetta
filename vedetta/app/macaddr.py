@@ -38,5 +38,5 @@ def device_mac(mac: str | None, source: str) -> bool:
     text = str(mac or "").strip().upper().replace("-", ":")
     if _MAC.match(text) and text not in _logged and len(_logged) < _LOGGED_MAX:
         _logged.add(text)
-        logger.info("MAC %s ignorato (%s): non è un dispositivo (multicast, broadcast o nullo)", text, source)
+        logger.info("MAC %s ignored (%s): not a device (multicast, broadcast or null)", text, source)
     return False

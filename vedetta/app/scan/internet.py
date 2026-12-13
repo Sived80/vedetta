@@ -194,7 +194,7 @@ async def _home() -> tuple:
     try:
         scope = await registry.current()
     except Exception as exc:  # noqa: BLE001  (the check of the way out must not fail for the networks)
-        logger.info("Reti di casa non lette per il doppio NAT (%r)", exc)
+        logger.info("Home networks not read for the double NAT check (%r)", exc)
         return ()
     return tuple(n.cidr for n in scope.networks if n.state == "confirmed")
 
@@ -237,13 +237,13 @@ async def check(previous: dict | None = None) -> dict:
     return result
 
 
-_IP_LOG = {"redirected": "non letto, le richieste DNS sono deviate", "no_reply": "non letto, nessuna risposta", "off": "spento"}
+_IP_LOG = {"redirected": "not read, DNS requests are redirected", "no_reply": "not read, no answer", "off": "off"}
 
 
 def _log(result: dict) -> None:
     ip = result["public_ip"] or _IP_LOG.get(result.get("public_ip_status"), "-")
-    logger.info("Internet: IP pubblico %s, salti %s, doppio NAT %s, CGNAT %s", ip, " > ".join(result["hops"]) or "-",
-                "si" if result["double_nat"] else "forse" if result["maybe_double_nat"] else "no", "si" if result["cgnat"] else "no")
+    logger.info("Internet: public IP %s, hops %s, double NAT %s, CGNAT %s", ip, " > ".join(result["hops"]) or "-",
+                "yes" if result["double_nat"] else "maybe" if result["maybe_double_nat"] else "no", "yes" if result["cgnat"] else "no")
 
 
 async def _router_wan(hops: list[str]) -> str | None:
@@ -253,5 +253,5 @@ async def _router_wan(hops: list[str]) -> str | None:
     try:
         return await studio_events.timed("upnp", "igd", hops[0], upnp_wan.wan_address(hops[0]))
     except Exception as exc:  # noqa: BLE001  (the check of the way out must not fail for the router's UPnP)
-        logger.info("UPnP del router non letto (%r)", exc)
+        logger.info("UPnP of the router not read (%r)", exc)
         return None

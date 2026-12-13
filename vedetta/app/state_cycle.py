@@ -156,7 +156,7 @@ def _apply_results(state, snapshot: list[dict], results: list, samples: dict) ->
     current = {c["id"]: c for c in devices_config.load_devices()}
     for config, result in zip(snapshot, results):
         if isinstance(result, Exception):
-            logger.error("Probe fallito per %s: %r", config.get("ip"), result)
+            logger.error("Probe failed for %s: %r", config.get("ip"), result)
             continue
         state._apply(config, result, current, samples.get(config["id"]))
     for device_id in [i for i in state.devices if i not in current]:
@@ -211,7 +211,7 @@ async def _poll(state) -> bool:
     except asyncio.CancelledError:
         raise
     except Exception:
-        logger.exception("Ciclo di aggiornamento fallito")
+        logger.exception("Update cycle failed")
         state.ready.set()
     return state._polled_ok
 
@@ -320,7 +320,7 @@ def _write_identity(rows: list[dict]) -> None:
     try:
         history.identity_record(rows)
     except Exception:
-        logger.exception("Storia del riconoscimento non salvata")
+        logger.exception("Recognition history not saved")
 
 
 def publish(state, result: dict, force: bool) -> None:

@@ -52,7 +52,7 @@ async def api_settings_set(request: Request):
     except ValueError as exc:
         raise HTTPException(400, f"Valore non valido: {exc}")
     except OSError:
-        logger.exception("Salvataggio impostazioni fallito")
+        logger.exception("Saving the settings failed")
         raise HTTPException(500, "Salvataggio non riuscito")
 
 
@@ -91,7 +91,7 @@ async def api_new_devices_ignore(request: Request):
     if macs is not None and not isinstance(macs, list):
         raise HTTPException(400, "Elenco MAC non valido")
     devices = await asyncio.to_thread(newdevices.ignore, [str(m) for m in macs or []])
-    logger.info("Nuovi dispositivi ignorati: %s", ", ".join(map(str, macs)) if macs else "tutti")
+    logger.info("New devices ignored: %s", ", ".join(map(str, macs)) if macs else "all")
     state.set_new_devices(devices)
     return devices
 
@@ -142,7 +142,7 @@ def _update_or_error(update, body: dict) -> dict:
     except ValueError as exc:
         raise HTTPException(400, f"Valore non valido: {exc}")
     except OSError:
-        logger.exception("Salvataggio impostazioni fallito")
+        logger.exception("Saving the settings failed")
         raise HTTPException(500, "Salvataggio non riuscito")
 
 

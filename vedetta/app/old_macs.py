@@ -36,5 +36,5 @@ def mark_rows(rows: list[dict], state) -> list[dict]:
         current = {cid: (state.devices.get(cid) or {}).get("mac") or state._last_mac.get(cid) for cid in cards}
         return mark(rows, history.mac_owners(macs), cards, current)
     except Exception as exc:                 # noqa: BLE001  told in the log, the list stays as it was
-        logger.warning("Vecchi MAC delle schede non letti: %r", exc)
+        logger.warning("Old MACs of the cards not read: %r", exc)
         return rows

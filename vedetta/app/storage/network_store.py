@@ -54,7 +54,7 @@ def _data() -> dict:
     except FileNotFoundError:
         return {}
     except (OSError, ValueError):
-        logger.warning("networks.json illeggibile: nessuna rete in piu'")
+        logger.warning("networks.json not readable: no extra networks")
         return {}
     return data if isinstance(data, dict) else {}
 
@@ -84,7 +84,7 @@ def _checked(rows: list, main: model.Network) -> tuple:
         try:
             kept.append(model.validate(row, [main, *kept]))
         except model.Rejected as exc:
-            logger.warning("Rete %s lasciata fuori: %s", row.get("cidr"), exc.code)
+            logger.warning("Network %s left out: %s", row.get("cidr"), exc.code)
     return tuple(kept)
 
 

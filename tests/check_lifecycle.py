@@ -70,13 +70,13 @@ async def whole_run(previous_never_stopped=True):
 
 
 asyncio.new_event_loop().run_until_complete(whole_run())
-assert logged and "SENZA arresto pulito" in logged[0], logged
+assert logged and "WITHOUT a clean shutdown" in logged[0], logged
 assert lifecycle.previous["kind"] == "unclean" and lifecycle.previous["verdict"] in ("loop_blocked", "memory", "unknown"), lifecycle.previous
 kind, _ = lifecycle.describe_previous(lifecycle.previous_run(path), T0 + 99999999)
 assert kind == "clean", "the stop was marked"
 logged.clear()
 asyncio.new_event_loop().run_until_complete(whole_run(previous_never_stopped=False))      # the run before stopped cleanly
-assert "arresto pulito" in logged[0] and lifecycle.previous["kind"] == "clean", logged
+assert "clean shutdown" in logged[0] and lifecycle.previous["kind"] == "clean", logged
 
 # 6) the loop monitor: a blocked loop is seen as a long delay
 async def blocked():

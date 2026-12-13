@@ -52,7 +52,7 @@ def _read(path: Path) -> dict:
             logger.warning("Brand rules file %s is missing: no brand is recognised from the shipped rules", path.name)
         return {}
     except (OSError, ValueError) as exc:
-        logger.warning("Regole marche non lette (%s): %s", path.name, exc)
+        logger.warning("Brand rules not read (%s): %s", path.name, exc)
         return {}
 
 
@@ -182,7 +182,7 @@ def _compile(pairs: list) -> tuple[tuple[re.Pattern, str], ...]:
         try:
             compiled.append((re.compile(pattern), brand))
         except re.error as exc:
-            logger.warning("Espressione marca non valida %r: %s", pattern, exc)
+            logger.warning("Brand expression not valid %r: %s", pattern, exc)
     return tuple(compiled)
 
 

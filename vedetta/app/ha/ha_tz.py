@@ -49,7 +49,7 @@ async def refresh(force: bool = False) -> bool:
         found = await _read_zone(token)
     except Exception as exc:
         _state["at"] = time.time() - REFRESH_S + RETRY_S
-        logger.info("Fuso orario di Home Assistant non letto (%s): si usa quello del contenitore", type(exc).__name__)
+        logger.info("Home Assistant time zone not read (%s): using the one of the container", type(exc).__name__)
         return False
     return _apply_zone(found)
 
@@ -100,5 +100,5 @@ def _apply_zone(found: ZoneInfo | None) -> bool:
     changed = str(_state["zone"]) != str(found)
     _state["zone"] = found
     if changed:
-        logger.info("Fuso orario: %s (da Home Assistant)", found)
+        logger.info("Time zone: %s (from Home Assistant)", found)
     return changed

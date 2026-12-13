@@ -144,7 +144,7 @@ def _successions(predecessor, unseen: list[str]) -> dict[str, str]:
     try:
         return predecessor(set(unseen)) or {}
     except Exception:
-        logger.warning("Successioni dei MAC privati non lette: i MAC mai visti restano nuovi", exc_info=True)
+        logger.warning("Successions of private MACs not read: MACs never seen stay new", exc_info=True)
         return {}
 
 
@@ -155,7 +155,7 @@ def _seed_baseline(observed: dict, hist: History, now: float) -> None:
     for mac, obs in observed.items():
         hist.known_set(mac, now, obs["ip"], obs["vendor"] or lookup_vendor(mac), obs["hostname"], "known")
     hist.meta_set(BASELINE_KEY, str(int(now)))
-    logger.info("Nuovi dispositivi: baseline di %d MAC, nessun avviso", len(observed))
+    logger.info("New devices: baseline of %d MACs, no notification", len(observed))
 
 
 class _Round:

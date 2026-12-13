@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
-"""The Detailed level of the Log in the language of the viewer (#107): the raw trace of the service is written in Italian, so only a viewer
-in Italian gets it; in any other language the Detailed level lists the work of Vedetta from its journal (network roles, DHCP, searches,
-analyses...), whose sentences are translated when they are read. The Normal level is the same for everyone. Values invented.
+"""The Detailed level of the Log in the language of the viewer (#107, #121): the raw trace of the service is in English for whoever
+troubleshoots (log page, exports), so no viewer gets it on the page; in every language, Italian included, the Detailed level lists the work
+of Vedetta from its journal (network roles, DHCP, searches, analyses...), whose sentences are translated when they are read. The Normal
+level is the same for everyone. Values invented.
     python tests/check_logbook_lang.py"""
 import os
 import sys
@@ -18,7 +19,7 @@ from app.ha import ha_data  # noqa: E402
 from app.routes import ha as ha_routes  # noqa: E402
 from app.storage import journal  # noqa: E402
 
-RAW = "Ruoli di rete: 10.9.8.1=gateway/dhcp/dns; tramite ripetitore: -"
+RAW = "Network roles: 10.9.8.1=gateway/dhcp/dns; through a repeater: -"
 applog.get_entries = lambda: [{"ts": 1000.0, "level": "INFO", "message": RAW}]
 ha_data.recent_presence = lambda n: []
 journal.add("detail", "journal.quick", icon="magnify", seen=49, new=3)
@@ -41,16 +42,14 @@ def events(lang, level):
     return r.json()["events"]
 
 
-for lang in ("en", "de", "fr", "cs", "ru"):
+for lang in ("en", "it", "de", "fr", "cs", "ru"):
     ev = events(lang, "detail")
     msgs = [e["message"] for e in ev]
-    check(RAW not in msgs, lang + ": no raw line of the service in Italian at the Detailed level")
+    check(RAW not in msgs, lang + ": no raw line of the service at the Detailed level")
     quick = [m for m in msgs if "49" in m]
-    check(len(quick) == 1 and "Ricerca rapida" not in quick[0], lang + ": the quick search of the journal, translated: " + (quick[0] if quick else "-"))
+    check(len(quick) == 1 and [e for e in ev if "49" in e["message"]][0]["id"].startswith("j"),
+          lang + ": the quick search comes from the journal, translated: " + (quick[0] if quick else "-"))
     check(any("2" in m for m in msgs if m not in quick), lang + ": and the normal entries too")
-ev = events("it", "detail")
-check(RAW in [e["message"] for e in ev], "it: the Detailed level keeps the full trace of the service, in its language")
-check(not any("49" in e["message"] and e["id"].startswith("j") for e in ev), "it: the service entries of the journal are not repeated (they are in the trace)")
 for lang in ("en", "it"):
     check([e["message"] for e in events(lang, "normal")] and RAW not in [e["message"] for e in events(lang, "normal")], lang + ": Normal never has the raw trace")
 print("ALL OK" if not failed else "FAILED: %d" % failed)

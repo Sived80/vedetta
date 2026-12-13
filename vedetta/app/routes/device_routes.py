@@ -38,13 +38,13 @@ async def api_devices_add(request: Request):
     try:
         added = devices_config.add_devices(to_add)
     except Exception:
-        logger.exception("Errore aggiungendo dispositivi: %s", [c.get("ip") for c in to_add])
+        logger.exception("Error adding devices: %s", [c.get("ip") for c in to_add])
         raise HTTPException(500, "Salvataggio non riuscito")
     skipped = _skipped(candidates, refusals, added)
     if added:
         await _settle_added(added)
     if skipped:
-        logger.info("Non aggiunti %d dispositivi: %s", len(skipped), ", ".join("%s (%s)" % (s["ip"], s["reason"]) for s in skipped))
+        logger.info("Not added %d devices: %s", len(skipped), ", ".join("%s (%s)" % (s["ip"], s["reason"]) for s in skipped))
     return {"added": added, "skipped": skipped}
 
 
@@ -129,7 +129,7 @@ def _kept_ports(ports) -> list[dict]:
 
 async def _settle_added(added: list[dict]) -> None:
     """The new cards: log, journal, read each one at once and tell the new-devices watch (a just-added 'new' MAC becomes 'known')."""
-    logger.info("Aggiunti %d dispositivi: %s", len(added), ", ".join(d["ip"] for d in added))
+    logger.info("Added %d devices: %s", len(added), ", ".join(d["ip"] for d in added))
     for d in added:
         journal.add("normal", "journal.added", icon="plus-circle", name=d.get("name") or d["ip"], ip=d["ip"])
     await asyncio.gather(*(state.refresh_device(d["id"]) for d in added))
@@ -148,7 +148,7 @@ async def api_device_wake(device_id: str):
     sent = await asyncio.to_thread(wol.send, mac, await _broadcast_targets())
     if not sent:
         raise HTTPException(500, "Invio non riuscito")
-    logger.info("Wake-on-LAN inviato a %s (%s)", device.get("name") or device["ip"], mac)
+    logger.info("Wake-on-LAN sent to %s (%s)", device.get("name") or device["ip"], mac)
     studio_events.note("wol", "wol", device.get("ip") or "", result="sent", direction="out")   # one packet, no answer by design
     # The packet gets no reply: we check whether the device turns on within 2 minutes and, if so,
     # we remember that wake-up works (wol_ok), so the button stays offered for that device.
@@ -183,10 +183,10 @@ async def _watch_wake(device_id: str) -> None:
             await asyncio.sleep(5)
             if (state.devices.get(device_id) or {}).get("online"):
                 await asyncio.to_thread(devices_config.set_override, device_id, "wol_ok", "1")
-                logger.info("Wake-on-LAN riuscito su %s: sveglia ricordata", device_id)
+                logger.info("Wake-on-LAN worked on %s: wake remembered", device_id)
                 return
     except Exception:
-        logger.exception("Controllo della sveglia fallito per %s", device_id)
+        logger.exception("Wake check failed for %s", device_id)
 
 
 @router.post("/api/devices/{device_id}/rename")
@@ -207,11 +207,11 @@ async def api_device_rename(device_id: str, request: Request):
     try:
         updated = devices_config.update_device(device_id, name, port, mobile)
     except Exception:
-        logger.exception("Errore rinominando %s", device_id)
+        logger.exception("Error renaming %s", device_id)
         raise HTTPException(500, "Salvataggio non riuscito")
     if not updated:
         raise HTTPException(404, "Dispositivo non trovato")
-    logger.info("Rinominato %s -> \"%s\" (porta %s)", device_id, name, updated.get("port"))
+    logger.info("Renamed %s -> \"%s\" (port %s)", device_id, name, updated.get("port"))
     await state.refresh_device(device_id)
     return updated
 
@@ -231,7 +231,7 @@ async def api_device_override(device_id: str, request: Request):
     updated = _set_brand_type(device_id, body) or updated
     if not updated:
         raise HTTPException(404, "Dispositivo non trovato")
-    logger.info("Scelta manuale su %s: %s", device_id, _logged(body))
+    logger.info("Manual choice on %s: %s", device_id, _logged(body))
     # The device is read again behind the answer (a probe over the network takes seconds): the page already shows the choice,
     # and the card is sent again to it (event) as soon as the reading is done.
     _bg(state.refresh_device(device_id))
@@ -246,7 +246,7 @@ def _bg(coro) -> None:
     def done(t):
         _bg_tasks.discard(t)
         if not t.cancelled() and t.exception():
-            logger.error("Aggiornamento in secondo piano non riuscito: %s", t.exception())
+            logger.error("Background update failed: %s", t.exception())
     task.add_done_callback(done)
 
 
@@ -351,7 +351,7 @@ async def api_device_delete(device_id: str, ignore: bool = False, forget: bool =
     _delete_config(device_id)
     if forget:       # with ignore too (#118): the entry of the ignored list stays, the card's history goes
         await asyncio.to_thread(_forget_card, device_id, macs)
-    logger.info("Eliminato %s", device_id)
+    logger.info("Deleted %s", device_id)
     journal.add("normal", "journal.ignored" if ignore else "journal.removed", icon="eye-off" if ignore else "close-circle",
                 name=gone.get("name") or gone.get("ip") or device_id, ip=gone.get("ip") or "-")
     state.remove(device_id)
@@ -369,7 +369,7 @@ def _delete_config(device_id: str) -> None:
     try:
         removed = devices_config.remove_device(device_id)
     except Exception:
-        logger.exception("Errore eliminando %s", device_id)
+        logger.exception("Error deleting %s", device_id)
         raise HTTPException(500, "Eliminazione non riuscita")
     if not removed:
         raise HTTPException(404, "Dispositivo non trovato")
@@ -422,7 +422,7 @@ async def api_devices_rescan(request: Request):
     body = await json_dict(request)
     ids = set(list_field(body, "ids", str))
     devices = await _local_devices_of(ids)
-    logger.info("Scansione approfondita avviata su %d dispositivi: %s", len(devices), ", ".join(d["ip"] for d in devices))
+    logger.info("Deep search started on %d devices: %s", len(devices), ", ".join(d["ip"] for d in devices))
     state.rescan_started([d["id"] for d in devices])
     batch = await _prepare_batch_or_release(devices)
     tasks = _start_rescans(devices, batch)
@@ -452,7 +452,7 @@ def _start_rescans(devices: list[dict], batch) -> list:
         try:
             await rescan_device(d, batch)
         except Exception:
-            logger.exception("%s (%s) scansione fallita", d["ip"], d.get("name") or d["ip"])
+            logger.exception("%s (%s) scan failed", d["ip"], d.get("name") or d["ip"])
         finally:
             state.rescan_finished(d["id"])
         return d
@@ -471,7 +471,7 @@ async def _rescan_stream(devices: list[dict], tasks: list):
         d = await task
         done += 1
         yield _sse({"type": "progress", "done": done, "total": total, "name": d.get("name") or d["ip"], "id": d["id"]})
-    logger.info("Scansione approfondita completata (%d dispositivi)", total)
+    logger.info("Deep search completed (%d devices)", total)
     yield _sse({"type": "complete", "rescanned": total})
 
 
@@ -492,7 +492,7 @@ async def api_device_relink(device_id: str):
         raise HTTPException(404, "Dispositivo non trovato")
     if not _relink_offered(device_id, device) or not cardlink_cycle.relink(device_id):
         raise HTTPException(409, "Not offered")
-    logger.info("Scheda %s: legame passato all'apparecchio nuovo (gesto dell'utente)", device_id)
+    logger.info("Card %s: link moved to the new device (user action)", device_id)
     state.trigger(reason="relink")
     return {"ok": True}
 

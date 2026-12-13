@@ -64,12 +64,12 @@ async def read_now() -> dict:
             error = None
         except Exception as exc:   # Home Assistant down, no permission, a token missing outside HA: told in the panel, never an error for the user
             rows, error = [], f"{type(exc).__name__}: {exc}"[:200]
-            _say(("error", error), ts, "Dispositivi visti da Home Assistant non letti (%s)", error)
+            _say(("error", error), ts, "Devices seen by Home Assistant not read (%s)", error)
         await asyncio.to_thread(passive_store.record_read, rows, ts, error)
         data = await asyncio.to_thread(passive_store.snapshot)
         if error is None:
             await asyncio.to_thread(_write_presence, data, ts)
-            _say(("read", len(rows), len(data["adopted"])), ts, "Dispositivi visti da Home Assistant: %d letti, %d adottati", len(rows), len(data["adopted"]))
+            _say(("read", len(rows), len(data["adopted"])), ts, "Devices seen by Home Assistant: %d read, %d adopted", len(rows), len(data["adopted"]))
         if _on_change:
             _on_change({"type": "passive"})
         return data

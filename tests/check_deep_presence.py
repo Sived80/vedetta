@@ -3,7 +3,7 @@
 know it, or the deep search badge counts devices that can never be analysed and its number never goes down (first report on 1.0.0).
 1) every card of /api/ha/devices and of a live "device" event says deep_ok: True on the main network and on a "ports" network, False on a
    "presence" network and outside every network; 2) while the main network is not known yet nothing is marked (the page keeps counting them);
-3) registry.allowed names the "presence only" network in its warning, and keeps the old warning, word for word, for an address outside.
+3) registry.allowed names the "presence only" network in its warning, and keeps the plain warning, word for word, for an address outside.
 Invented private addresses only.
     python tests/check_deep_presence.py"""
 import asyncio
@@ -70,10 +70,10 @@ async def fake_current():
 registry.current = fake_current
 kept = asyncio.run(registry.allowed([MAIN, PRESENCE, OUTSIDE]))
 check(kept == [MAIN], f"only the main address is searched: {kept}")
-check(any(PRESENCE in line and "presenza" in line for line in grab.lines), f"the warning names the 'presence only' network: {grab.lines}")
-check(any(line == f"Scansione rifiutata, IP fuori dalla rete locale 10.40.0.0/24: {OUTSIDE}" for line in grab.lines),
+check(any(PRESENCE in line and "presence-only" in line for line in grab.lines), f"the warning names the 'presence only' network: {grab.lines}")
+check(any(line == f"Scan refused, IP outside the local network 10.40.0.0/24: {OUTSIDE}" for line in grab.lines),
       "an address outside every network keeps the old warning word for word")
-check(not any(PRESENCE in line and "fuori dalla rete locale" in line for line in grab.lines), "the presence address is not called 'outside'")
+check(not any(PRESENCE in line and "outside the local network" in line for line in grab.lines), "the presence address is not called 'outside'")
 
 print("ALL OK" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

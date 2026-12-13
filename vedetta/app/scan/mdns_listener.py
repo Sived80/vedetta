@@ -226,7 +226,7 @@ def start(state) -> None:
     try:
         import zeroconf  # noqa: F401
     except ImportError:
-        logger.warning("zeroconf non installato: ascolto mDNS continuo non attivo")
+        logger.warning("zeroconf not installed: continuous mDNS listening not active")
         return
     if _task is None or _task.done():
         _task = asyncio.create_task(_listen())
@@ -248,7 +248,7 @@ async def _listen() -> None:
     browsing = Browsing.open(_remember, 3000)
     try:
         browsing.start()
-        logger.info("Ascolto mDNS continuo avviato")
+        logger.info("Continuous mDNS listening started")
         question = TypesQuestion(time.monotonic())
         while True:
             await asyncio.sleep(60)
@@ -277,7 +277,7 @@ def _save() -> None:
     try:
         write_atomic(STORE_PATH, lambda f: json.dump(snapshot, f, ensure_ascii=False), ".mdns-", folder=STORE_PATH.parent)
     except (OSError, ValueError, RuntimeError):
-        logger.warning("Memoria mDNS non salvata", exc_info=True)      # never stop the listener for a failed save
+        logger.warning("mDNS memory not saved", exc_info=True)      # never stop the listener for a failed save
 
 
 def _housekeeping() -> None:

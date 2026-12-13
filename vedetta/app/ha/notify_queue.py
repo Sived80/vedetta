@@ -30,7 +30,7 @@ def put(message: str, order: list[dict], send) -> int:
         return waiting()
     if len(_jobs) >= MAX_WAITING:
         _jobs.popleft()
-        logger.warning("Coda degli avvisi piena: tolto il messaggio più vecchio")
+        logger.warning("Notification queue full: the oldest message was dropped")
     _jobs.append((message, steps(order), send))
     if all(t.done() for t in _worker):      # a worker that has just finished is still in the set until its callback runs: it takes nothing more
         task = asyncio.create_task(_work())
@@ -69,7 +69,7 @@ async def _hand(send, service: str, message: str) -> None:
         _last[service] = {"at": time.time(), "ok": False, "error": reason}
         if (service, reason) not in _said:
             _said.add((service, reason))
-            logger.warning("Avviso non consegnato a %s (%s)", service, reason)
+            logger.warning("Notification not delivered to %s (%s)", service, reason)
         return
     _last[service] = {"at": time.time(), "ok": True}
     _said.difference_update({s for s in _said if s[0] == service})

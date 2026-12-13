@@ -48,7 +48,7 @@ def path_target() -> str:
         return DEFAULT_PATH_TARGET
     if _TARGET.match(raw):
         return raw
-    logger.warning("Riferimento del traceroute non valido (%r): uso %s", raw[:40], DEFAULT_PATH_TARGET)
+    logger.warning("Traceroute reference not valid (%r): using %s", raw[:40], DEFAULT_PATH_TARGET)
     return DEFAULT_PATH_TARGET
 
 

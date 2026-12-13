@@ -78,7 +78,7 @@ def resolve_plan(steps) -> tuple[list[str], list[tuple[str, str]]]:
 
 def _log_skipped(skipped: list[tuple[str, str]], where: str) -> None:
     for step_id, reason in skipped:
-        logger.info("%s: funzione '%s' saltata, %s", where, step_id, reason)
+        logger.info("%s: function %s skipped, %s", where, step_id, reason)
 
 
 @dataclass
@@ -109,7 +109,7 @@ async def prepare_batch(profile: str, ips: list[str], steps: list[str] | None = 
     results = await asyncio.gather(*jobs.values(), return_exceptions=True)
     for key, result in zip(jobs, results):
         if isinstance(result, Exception):
-            logger.error("Funzione '%s' fallita: %r", key, result)
+            logger.error("Function %s failed: %r", key, result)
             continue
         setattr(batch, _BATCH_FIELD[key], result)
     return batch

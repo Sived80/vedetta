@@ -114,7 +114,7 @@ def ensure_seq_safely() -> int:
                 backup.write_bytes(DEVICES_PATH.read_bytes())
             return ensure_seq()
     except Exception:  # noqa: BLE001  (the start of the service must not fail for a file that is damaged: told in the log)
-        logger.exception("Numerazione delle schede non riuscita (devices.yaml non leggibile?)")
+        logger.exception("Numbering of the cards failed (devices.yaml not readable?)")
         return 0
 
 

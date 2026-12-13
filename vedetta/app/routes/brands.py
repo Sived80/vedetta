@@ -50,9 +50,9 @@ async def api_brands_rule_add(request: Request):
     except ValueError as exc:
         raise HTTPException(400, i18n.t(f"brands.error.invalid_{exc}"))
     except OSError:
-        logger.exception("Errore salvando la regola marca")
+        logger.exception("Error saving the brand rule")
         raise HTTPException(500, i18n.t("brands.error.save_failed"))
-    logger.info("Regola marca aggiunta: %s \"%s\" -> %s", body.get("kind"), str(body.get("text", "")).strip(),
+    logger.info("Brand rule added: %s \"%s\" -> %s", body.get("kind"), str(body.get("text", "")).strip(),
                 str(body.get("brand", "")).strip())
     return await asyncio.to_thread(_state)
 
@@ -63,11 +63,11 @@ async def api_brands_rule_delete(rule_id: str, request: Request):
     try:
         removed = await asyncio.to_thread(brands.delete_rule, rule_id)
     except OSError:
-        logger.exception("Errore eliminando la regola marca %s", rule_id)
+        logger.exception("Error deleting the brand rule %s", rule_id)
         raise HTTPException(500, i18n.t("brands.error.save_failed"))
     if not removed:
         raise HTTPException(404, i18n.t("brands.error.rule_not_found"))
-    logger.info("Regola marca eliminata: %s", rule_id)
+    logger.info("Brand rule deleted: %s", rule_id)
     return await asyncio.to_thread(_state)
 
 
@@ -97,7 +97,7 @@ async def api_brands_update(request: Request):
         except oui_update.OuiUpdateError as exc:
             raise HTTPException(502, i18n.t(f"brands.error.update_{exc.code}", detail=exc.detail))
         except Exception:
-            logger.exception("Aggiornamento prefissi MAC fallito")
+            logger.exception("MAC prefix update failed")
             raise HTTPException(502, i18n.t("brands.error.update_write", detail=""))
     return {"ok": True, "blocks": result["blocks"], "updated": result["updated"]}
 
@@ -112,7 +112,7 @@ async def api_brands_auto_update(request: Request):
     try:
         await asyncio.to_thread(brands.update_user, {"auto_update": body["enabled"]})
     except OSError:
-        logger.exception("Errore salvando l'aggiornamento automatico dei prefissi")
+        logger.exception("Error saving the automatic update of the prefixes")
         raise HTTPException(500, i18n.t("brands.error.save_failed"))
-    logger.info("Aggiornamento automatico prefissi MAC: %s", "attivo" if body["enabled"] else "disattivato")
+    logger.info("Automatic MAC prefix update: %s", "on" if body["enabled"] else "off")
     return await asyncio.to_thread(_state)

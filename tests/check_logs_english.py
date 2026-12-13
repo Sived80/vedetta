@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
+"""The service log (stdout/stderr: docker logs, podman logs, the log of the app in Home Assistant, the exports) is in English (#121): it
+is read by whoever troubleshoots, in any language, and the page shows each person the translated event log instead.
+The Italian vocabulary is taken from the app's own translations: the words of locales/it that no English, German or French text uses. A
+text passed to the logger, or to a helper that writes the log (emit_alert, on_alert, _say, _tell, log), must contain none of them.
+    python tools/run_test.py check_logs_english.py"""
+import ast
+import json
+import re
+import sys
+from pathlib import Path
+
+APP = Path(__file__).resolve().parent.parent / "vedetta" / "app"
+CALLS = {"debug", "info", "warning", "warn", "error", "exception", "critical", "log", "_say", "_tell", "emit_alert", "on_alert"}
+NOT_ITALIAN = {"query"}       # words of the Italian texts that are English too
+WORD = re.compile(r"[A-Za-zÀ-ÿ]{3,}")
+failures = []
+
+
+def check(cond: bool, msg: str) -> None:
+    print(("ok   " if cond else "FAIL ") + msg)
+    if not cond:
+        failures.append(msg)
+
+
+def words(obj, out: set) -> set:
+    if isinstance(obj, dict):
+        for v in obj.values():
+            words(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            words(v, out)
+    elif isinstance(obj, str):
+        out.update(w.lower() for w in WORD.findall(re.sub(r"\{[^}]*\}", " ", obj)))
+    return out
+
+
+def vocabulary(lang: str) -> set:
+    out: set = set()
+    for f in (APP / "locales" / lang).glob("*.json"):
+        words(json.loads(f.read_text(encoding="utf-8")), out)
+    return out
+
+
+def italian_words(text: str, vocab: set) -> list[str]:
+    found = [w for w in WORD.findall(text) if w.lower() in vocab]
+    return found or [w for w in WORD.findall(text) if re.search(r"[àèéìòù]", w)]
+
+
+def log_texts(source: str):
+    """(line, text) of every string inside a call that writes the log."""
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Call):
+            f = node.func
+            name = f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else ""
+            if name in CALLS:
+                for c in ast.walk(node):
+                    if isinstance(c, ast.Constant) and isinstance(c.value, str):
+                        yield c.lineno, c.value
+
+
+vocab = vocabulary("it") - vocabulary("en") - vocabulary("de") - vocabulary("fr") - NOT_ITALIAN
+check(len(vocab) > 500, "the Italian vocabulary is read from the translations: %d words" % len(vocab))
+
+found = []
+for path in sorted(APP.rglob("*.py")):
+    for line, text in log_texts(path.read_text(encoding="utf-8")):
+        it = italian_words(text, vocab)
+        if it:
+            found.append("%s:%d %r %s" % (path.relative_to(APP).as_posix(), line, text[:80], it[:3]))
+check(not found, "every log text is in English (%d in Italian)" % len(found))
+for f in found[:40]:
+    print("     " + f)
+
+# The rule itself, on invented code.
+sample = 'log.info("Scansione fallita su %s", ip)\nlogger.warning("Scan failed on %s", ip)\nstate.emit_alert(f"{x}: porta aperta", "k")\n'
+hits = [t for _, t in log_texts(sample) if italian_words(t, vocab)]
+check(hits == ["Scansione fallita su %s", ": porta aperta"], "Italian log texts are found, English ones are not: %s" % hits)
+
+if failures:
+    print("\n%d FAILED" % len(failures))
+    sys.exit(1)
+print("ALL OK")

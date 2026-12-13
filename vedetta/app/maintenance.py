@@ -44,16 +44,16 @@ async def run_nightly() -> None:
     """Rescan devices with data older than STALE_DAYS (or never
     scanned), one at a time so as not to compete for the container's CPU."""
     stale = await _stale_local_devices()
-    logger.info("Manutenzione notturna: %d dispositivi da sottoporre alla ricerca approfondita", len(stale))
+    logger.info("Nightly maintenance: %d devices for the deep search", len(stale))
 
     if stale:
         await _rescan_stale(stale)
 
     removed = await asyncio.to_thread(history.prune)
-    logger.info("Manutenzione notturna completata (%d eventi vecchi rimossi dallo storico)", removed)
+    logger.info("Nightly maintenance completed (%d old events removed from the history)", removed)
     forgotten = await asyncio.to_thread(history.known_prune)
     if forgotten:
-        logger.info("Manutenzione notturna: %d MAC privati senza scheda e assenti da 30 giorni dimenticati", forgotten)
+        logger.info("Nightly maintenance: %d private MACs without a card and away for 30 days forgotten", forgotten)
 
     await _update_mac_prefixes()
 
@@ -77,7 +77,7 @@ async def _rescan_stale(stale: list[dict]) -> None:
         try:
             await rescan_device(device, batch)
         except Exception:
-            logger.exception("Manutenzione notturna: scansione fallita per %s", device["ip"])
+            logger.exception("Nightly maintenance: scan failed for %s", device["ip"])
 
 
 async def _update_mac_prefixes() -> None:
@@ -86,7 +86,7 @@ async def _update_mac_prefixes() -> None:
         if await asyncio.to_thread(oui_update.auto_update_enabled) and await asyncio.to_thread(oui_update.is_due):
             await asyncio.to_thread(oui_update.update)
     except Exception as exc:
-        logger.warning("Manutenzione notturna: aggiornamento prefissi MAC non riuscito (%s)", exc)
+        logger.warning("Nightly maintenance: MAC prefix update failed (%s)", exc)
 
 
 def is_night(now: datetime) -> bool:
@@ -110,4 +110,4 @@ async def nightly_loop() -> None:
         except asyncio.CancelledError:
             raise
         except Exception:
-            logger.exception("Manutenzione notturna fallita")
+            logger.exception("Nightly maintenance failed")

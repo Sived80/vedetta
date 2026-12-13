@@ -325,7 +325,7 @@ async def _run_jobs_and_check_internet(jobs):
 
 def _record_internet(net, quick: bool = False):
     if isinstance(net, Exception):
-        logger.warning("Controllo dell'uscita verso internet fallito (%r)", net)
+        logger.warning("Internet exit check failed (%r)", net)
         _rt.internet["quick"] = _rt.internet["quick"] or quick      # a failed retry is not tried again before the 6 hours
         return
     changed_net = _rt.internet["data"] != net
@@ -347,14 +347,14 @@ def _record_dhcp_offers(discover, results):
 def _remember_dhcp_discover(offers):
     """The answer of the test DHCP DISCOVER is kept; several DHCP servers raise an alert."""
     if isinstance(offers, Exception):
-        logger.warning("DHCP DISCOVER di prova fallito (%r)", offers)
+        logger.warning("Test DHCP DISCOVER failed (%r)", offers)
         return
     _rt.offers.update(list=offers, ts=time.time())
     servers_seen = sorted({o["server"] for o in offers})
     _journal_dhcp_offers(offers)
     _log_dhcp_offers(offers)
     if len(servers_seen) > 1 and _rt.on_alert:
-        _rt.on_alert(f"Piu' server DHCP in rete: {', '.join(servers_seen)}", "alert.dhcp_multiple",
+        _rt.on_alert(f"More than one DHCP server on the network: {', '.join(servers_seen)}", "alert.dhcp_multiple",
                   servers=", ".join(servers_seen))
 
 
@@ -367,12 +367,12 @@ def _journal_dhcp_offers(offers):
 def _log_dhcp_offers(offers):
     logger.info("DHCP DISCOVER: %s", "; ".join(
         f"server {o['server']} -> gateway {','.join(o.get('router') or ['-'])}, DNS {','.join(o.get('dns') or ['-'])}"
-        for o in offers) or "nessuna offerta")
+        for o in offers) or "no offer")
 
 
 async def _compute_roles_snapshot(upnp, arp, own_ip):
     if isinstance(upnp, Exception):
-        logger.warning("Ruoli: UPnP non disponibile (%r)", upnp)
+        logger.warning("Roles: UPnP not available (%r)", upnp)
         upnp = {}
     if isinstance(arp, Exception):
         arp = {}
@@ -410,7 +410,7 @@ def _store_roles_and_notify(result, now, keys, before):
 
 
 def _announce_roles_change(result):
-    logger.info("Ruoli di rete: %s; tramite ripetitore: %s", _roles_summary(result["by_ip"], "="), _via_summary(result["via"]))
+    logger.info("Network roles: %s; through a repeater: %s", _roles_summary(result["by_ip"], "="), _via_summary(result["via"]))
     journal.add("detail", "journal.roles", icon="router-wireless",
                 roles=_roles_summary(result["by_ip"], " "), via=_via_summary(result["via"]))
     if _rt.on_change:
@@ -448,7 +448,7 @@ async def _wait_next() -> None:
         await asyncio.sleep(GATEWAY_CHECK_S)
         waited += GATEWAY_CHECK_S
         if _gateway_changed():
-            logger.info("Gateway cambiato: ruoli di rete ricalcolati subito")
+            logger.info("Gateway changed: network roles computed again now")
             return
 
 
@@ -458,7 +458,7 @@ async def _loop(state) -> None:
         try:
             await refresh(state)
         except Exception:
-            logger.exception("Calcolo dei ruoli di rete fallito")
+            logger.exception("Network roles computation failed")
         await _wait_next()
 
 

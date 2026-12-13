@@ -11,6 +11,7 @@ The name arrives with an IP: it is tied to the MAC through the ARP table; if the
 (valid for 14 days, an IP can change owner). Passive reading only: no request targeted at a device."""
 import asyncio
 import json
+import ipaddress
 import re
 import time
 
@@ -58,7 +59,7 @@ def score_name(stype: str, instance: str, txt: str) -> tuple[int, str]:
 def record(ip: str, stype: str, instance: str, txt: str, now: float | None = None) -> None:
     """Remembers an announcement (called both by continuous listening and by the scan)."""
     global _dirty
-    if not scan_common.is_valid_ipv4(ip):
+    if not _device_address(ip):
         return
     instance, txt = scan_common.clean_text(instance, 255) or "", scan_common.clean_text(txt, 2048) or ""
     now = time.time() if now is None else now
@@ -74,6 +75,14 @@ def record(ip: str, stype: str, instance: str, txt: str, now: float | None = Non
         by_ip[ip] = card
         scan_common.trim_oldest(by_ip, CARDS_MAX, scan_common.seen_time)
     _dirty = True
+
+
+def _device_address(ip: str) -> bool:
+    """A dotted IPv4 address a device can have: not 0.0.0.0 (a service bound to every interface announces it), loopback, multicast or broadcast."""
+    if not scan_common.is_valid_ipv4(ip):
+        return False
+    addr = ipaddress.IPv4Address(ip)
+    return not (addr.is_unspecified or addr.is_loopback or addr.is_multicast or addr == ipaddress.IPv4Address("255.255.255.255"))
 
 
 def _own_mac(ip: str) -> str | None:

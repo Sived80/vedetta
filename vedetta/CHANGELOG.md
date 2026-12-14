@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.0
+Vedetta on your dashboard.
+
+- **Two cards for your Home Assistant dashboards:** an overview and the radar. The app installs a small integration; after one restart Vedetta appears under *Discovered*, press *Add*. No HACS needed.
+- **Follows the theme of Home Assistant** (D#111): a new choice *As Home Assistant*, the default inside Home Assistant. Glass themes show through the cards as on a dashboard.
+- **One alert when a whole network goes down:** a VLAN of 8 watched cameras with its router down sends one message, not 8 lines, and one when it is back.
+- **Quiet time for a watched device:** tap its bell for a pause (1 hour, 8 hours, until it is back) or weekly hours, like a NAS off every night. A "down" during quiet time is held, not lost.
+- **Names from the DNS behind the router** (#120): devices on other networks get their reverse DNS name, also with Ports off. Never a packet to the device.
+- **Devices that never answer ARP are seen** (#125): a device that keeps asking DHCP and announcing itself on Bonjour is listed among the new devices, with a note, and its card stays online while it is heard.
+- **A phone with a rotating private MAC is followed** (D#123), no longer announced as a new device each time.
+- **The doctor sees a small switch going down:** 4 fixed devices dropping together, on a network of any size.
+- **Log in English** (#121): the service log and its errors are in English, readable by anyone. The *Detailed* log of the page stays in your language.
+- **Docker: sign in through a trusted reverse proxy** (D#81): with `VEDETTA_AUTH_HEADER` the user name your forward-auth proxy sends logs you in.
+- **The export for the developer:** different devices no longer share one placeholder; a MAC inside a DHCP client identifier is hidden too.
+- **No more false `docker inspect` warning** at every start in the Home Assistant app.
+- **Supply chain:** every Python package pinned by hash, signed provenance of the images attached to the release.
+
+**Thank you** to temp for the proxy login, to a-bali, Yinmeout, csaccani and palinkas-jo-reggelt for the clear reports, the exports and the patience in testing.
+
 ## 1.2.3 · Sestante
 Scans again on new installations.
 

@@ -82,11 +82,14 @@ _PORT_TYPE = {
 # SSH served by the server made for small embedded systems (access points, routers, switches, appliance firmware): the open port 22 says
 # nothing about "server" then (servers and PCs use OpenSSH). Generic: the SSH software as nmap names it, never a brand.
 _EMBEDDED_SSH = re.compile(r"\bdropbear\b", re.IGNORECASE)
+# A DSA host key: off by default in OpenSSH since 7.0 (2015), gone since 9.8 (2024). Still offered only by old embedded firmware
+# (issue #126: a Wi-Fi repeater; in 43 real exports only two access points): the open port 22 says nothing about "server" then either.
+_OLD_SSH_KEY = re.compile(r"\(dsa\)", re.IGNORECASE)
 
 
-def _port_kind(port: int | None, label: str) -> str | None:
-    """The category an open port points to; SSH by Dropbear points to none."""
-    if port == 22 and _EMBEDDED_SSH.search(label):
+def _port_kind(port: int | None, label: str, ssh_hostkey: str = "") -> str | None:
+    """The category an open port points to; SSH by Dropbear or with a DSA host key points to none."""
+    if port == 22 and (_EMBEDDED_SSH.search(label) or _OLD_SSH_KEY.search(ssh_hostkey or "")):
         return None
     return _PORT_TYPE.get(port)
 
@@ -208,7 +211,7 @@ class _Clues:
         for p in self.device.get("scanned_ports") or []:
             m = _PORT_RE.match(p.get("label") or "")
             port = int(m.group(1)) if m else None
-            kind = _port_kind(port, p.get("label") or "")
+            kind = _port_kind(port, p.get("label") or "", self.extra.get("ssh_hostkey") or "")
             if kind:
                 fam = _FAMILY_PORT.get(port)
                 # the Cast port is in the Cast family (counts once with service and API); the others are "port" families

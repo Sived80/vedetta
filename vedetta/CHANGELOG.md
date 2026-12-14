@@ -10,6 +10,7 @@ Vedetta on your dashboard.
 - **Names from the DNS behind the router** (#120): devices on other networks get their reverse DNS name, also with Ports off. Never a packet to the device.
 - **Devices that never answer ARP are seen** (#125): a device that keeps asking DHCP and announcing itself on Bonjour is listed among the new devices, with a note, and its card stays online while it is heard.
 - **A phone with a rotating private MAC is followed** (D#123), no longer announced as a new device each time.
+- **A Wi-Fi repeater or access point with old SSH is no longer a server** (#126): an SSH key type modern servers dropped years ago now says "old firmware", not "server".
 - **The doctor sees a small switch going down:** 4 fixed devices dropping together, on a network of any size.
 - **Log in English** (#121): the service log and its errors are in English, readable by anyone. The *Detailed* log of the page stays in your language.
 - **Docker: sign in through a trusted reverse proxy** (D#81): with `VEDETTA_AUTH_HEADER` the user name your forward-auth proxy sends logs you in.

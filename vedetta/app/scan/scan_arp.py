@@ -14,7 +14,8 @@ from .. import studio_events
 ARP_TIMEOUT_S = 120.0   # arp-scan that does not finish is closed: the cycle goes on with the last result
 
 
-async def arp_scan(targets: list[str] | None = None, timeout: float = ARP_TIMEOUT_S, interval_ms: int | None = None) -> list[dict]:
+async def arp_scan(targets: list[str] | None = None, timeout: float = ARP_TIMEOUT_S, interval_ms: int | None = None,
+                   dest_mac: str | None = None) -> list[dict]:
     """Host discovery via ARP: layer 2 only, no ICMP/TCP fallback like nmap
     -sn. On a typical /24 it runs in 1-2 seconds instead of 3-5.
     targets None: the whole network of the interface (--localnet). Otherwise only those (addresses and CIDR blocks, see
@@ -28,11 +29,13 @@ async def arp_scan(targets: list[str] | None = None, timeout: float = ARP_TIMEOU
     explicit action (quick_scan) logs at that level.
 
     interval_ms: minimum pause between two packets (arp-scan --interval, milliseconds). Without it arp-scan sends about 500 packets a
-    second, a burst that a weak Wi-Fi, a repeater or a mesh feels; with 20 ms the same sweep is spread over a few seconds."""
+    second, a burst that a weak Wi-Fi, a repeater or a mesh feels; with 20 ms the same sweep is spread over a few seconds.
+
+    dest_mac: the request goes straight to this MAC instead of to everyone (arp-scan --destaddr; only with targets). A station in Wi-Fi power
+    saving may sleep through the broadcasts, which the access point sends only after some beacons, while it keeps a frame sent to the
+    station's own MAC until the station wakes (IEEE 802.11 power management). Anything but a device MAC is refused (ValueError)."""
+    args = _arp_scan_args(targets, interval_ms, dest_mac)
     sent = studio_events.now()
-    args = ["arp-scan", f"--interface={registry.main_interface()}", "-x"] + (["--file=-"] if targets else ["--localnet"])
-    if interval_ms:
-        args.append(f"--interval={int(interval_ms)}")
     proc = await asyncio.create_subprocess_exec(
         *args, stdin=asyncio.subprocess.PIPE if targets else None,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
@@ -51,6 +54,18 @@ async def arp_scan(targets: list[str] | None = None, timeout: float = ARP_TIMEOU
     if not hosts and proc.returncode not in (0, None):
         raise RuntimeError("arp-scan ended with code %s" % proc.returncode)   # not an empty network: the check keeps the last result
     return hosts
+
+
+def _arp_scan_args(targets: list[str] | None, interval_ms: int | None, dest_mac: str | None) -> list[str]:
+    """The command line of arp_scan; ValueError for a direct request without targets or with anything but a device MAC."""
+    if dest_mac is not None and not (targets and is_device_mac(dest_mac)):
+        raise ValueError("a direct ARP request needs targets and a device MAC")
+    args = ["arp-scan", f"--interface={registry.main_interface()}", "-x"] + (["--file=-"] if targets else ["--localnet"])
+    if interval_ms:
+        args.append(f"--interval={int(interval_ms)}")
+    if dest_mac:
+        args.append("--destaddr=" + dest_mac.strip().lower().replace("-", ":"))
+    return args
 
 
 async def _neigh_text() -> str | None:

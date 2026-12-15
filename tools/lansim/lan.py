@@ -49,6 +49,7 @@ class Lan:
         self.routed = routed
         self.holder: dict[str, str | None] = {}       # client address -> the extender holding it now
         self.responders: list[subprocess.Popen] = []  # the ARP responders of devices that answer in their own way
+        self.dozing: dict[str, subprocess.Popen] = {}  # the responders of the devices in power saving now (doze)
         self.routed_nodes: set[str] = set()           # the devices behind the router (their way back goes through it)
 
     def __enter__(self) -> "Lan":
@@ -147,6 +148,22 @@ class Lan:
         self.responders.append(subprocess.Popen(["ip", "netns", "exec", ns, sys.executable, "-B", helper, mac, address] + (["answer-broadcast"] if answer_broadcast else []),
                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         return address
+
+    def doze(self, name: str, mac: str, address: str, on: bool) -> None:
+        """Wi-Fi power saving of a device added with add_client: `on`, it stops hearing broadcast ARP (sent only after the beacons a dozing station
+        skips) and answers only a request sent straight to its MAC (buffered for it by the access point); off, its own kernel answers everything again."""
+        ns = _ns(name)
+        old = self.dozing.pop(name, None)
+        if old:
+            old.terminate()
+            old.wait()
+        ignore = "8" if on else "0"
+        _run("ip", "netns", "exec", ns, "sysctl", "-qw", "net.ipv4.conf.all.arp_ignore=" + ignore, "net.ipv4.conf.e0.arp_ignore=" + ignore)
+        if on:
+            helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arp_responder.py")
+            self.dozing[name] = subprocess.Popen(["ip", "netns", "exec", ns, sys.executable, "-B", helper, mac, address],
+                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.responders.append(self.dozing[name])
 
     def add_mute(self, name: str, mac: str, host_number: int) -> str:
         """A device that answers no ARP request at all, broadcast or direct (#125: a tablet and a laptop that ask DHCP and announce Bonjour, and are

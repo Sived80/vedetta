@@ -1345,4 +1345,44 @@ def o3_heard_but_mute(code_dir: str) -> dict:
     return {"labels": labels, "steps": steps}
 
 
-SCENARIOS = {"S1": s1_stable, "S4": s4_extender_holds, "S5": s5_inherited_name, "S10": s10_two_extenders, "S11": s11_console_takes_address, "S11B": s11b_laptop_comes_back, "S11C": s11c_automatic_name, "S12": s12_camera_ignores_broadcast, "S13": s13_any_pair, "S13L": s13l_link_holds, "S11L": s11l_laptop_followed, "S31": s31_swap, "S32": s32_move, "S33": s33_replaced, "S35": s35_tv_away_stays_listed, "S37": s37_new_device_found_by_the_slices, "S38": s38_button_lists_the_quiet_tv, "S39": s39_phone_rotates_its_mac, "S40": s40_two_phones_same_model, "S41": s41_routed_new_device, "S42": s42_routed_card_goes_away, "S43": s43_on_at_install_is_listed, "S36": s36_console_at_linked_address, "S30": s30_upgrade_and_back, "S14": s14_shared_address, "S14B": s14b_slower_relay, "S14C": s14c_continuous, "S15": s15_drop_together, "S16": s16_restart_every_150s, "S17": s17_gateway_slows_down, "S10D": lambda code_dir: s10_two_extenders(code_dir, dense=True), "S44": s44_add_all_large, "O1": o1_install_remove_return, "O2": o2_phone_comes_and_goes, "O3": o3_heard_but_mute}
+# O4 (#125): a laptop in Wi-Fi power saving, as in a real export: it misses the broadcast ARP of the sweeps but answers a request sent straight to its MAC,
+# next to a TV that answers everything. Then the computer of Vedetta forgets it from its own neighbour table, the laptop is switched off for real, comes
+# back still dozing, and wakes up.
+DOZING_LAPTOP = ("laptop", "3e:00:00:00:0e:01", 64)      # a private MAC
+STEADY_TV_2 = ("tv", "3c:00:00:00:0e:02", 65)
+DOZE_S, DOZE_OFF_S, DOZE_BACK_S = 600, 600, 360
+
+
+def o4_laptop_dozes(code_dir: str) -> dict:
+    """Returns the table after each step: is the laptop's card online, and how many online/offline events it left."""
+    with Lan() as lan:
+        macs = dict(_base_macs())
+        laptop_ip = lan.add_client(*DOZING_LAPTOP)
+        macs[laptop_ip] = DOZING_LAPTOP[1]
+        macs[lan.add_client(*STEADY_TV_2)] = STEADY_TV_2[1]
+        labels = {DOZING_LAPTOP[1]: "laptop", STEADY_TV_2[1]: "tv", ROUTER_MAC: "router", EXTENDER_MAC: "extender"}
+        lan.announce("laptop", "windows", DOZING_LAPTOP[1], laptop_ip, "Laptop-0e01")
+        with VedettaProcess(code_dir, poll_interval=30) as vedetta:
+            vedetta.post("/api/scan/quick", {})
+            vedetta.post("/api/devices/add", {"devices": [{"ip": "%s.%d" % (SUBNET, n), "name": ""} for _, _, n in (DOZING_LAPTOP, STEADY_TV_2)]})
+            vedetta.wait_cycles(SETTLE)
+            steps = [("0 added, awake", observe.take(vedetta, macs))]
+            lan.doze("laptop", DOZING_LAPTOP[1], laptop_ip, True)
+            time.sleep(DOZE_S)
+            steps.append(("1 dozing %d s: direct ARP only" % DOZE_S, observe.take(vedetta, macs)))
+            lan.probe("ip", "neigh", "flush", "all")
+            vedetta.wait_cycles(3)
+            steps.append(("2 still dozing, neighbour table of this computer emptied", observe.take(vedetta, macs)))
+            lan.link("laptop", False)
+            time.sleep(DOZE_OFF_S)
+            steps.append(("3 switched off %d s" % DOZE_OFF_S, observe.take(vedetta, macs)))
+            lan.link("laptop", True)
+            time.sleep(DOZE_BACK_S)
+            steps.append(("4 back %d s, still dozing" % DOZE_BACK_S, observe.take(vedetta, macs)))
+            lan.doze("laptop", DOZING_LAPTOP[1], laptop_ip, False)
+            vedetta.wait_cycles(SETTLE)
+            steps.append(("5 awake again", observe.take(vedetta, macs)))
+    return {"labels": labels, "steps": steps}
+
+
+SCENARIOS = {"S1": s1_stable, "S4": s4_extender_holds, "S5": s5_inherited_name, "S10": s10_two_extenders, "S11": s11_console_takes_address, "S11B": s11b_laptop_comes_back, "S11C": s11c_automatic_name, "S12": s12_camera_ignores_broadcast, "S13": s13_any_pair, "S13L": s13l_link_holds, "S11L": s11l_laptop_followed, "S31": s31_swap, "S32": s32_move, "S33": s33_replaced, "S35": s35_tv_away_stays_listed, "S37": s37_new_device_found_by_the_slices, "S38": s38_button_lists_the_quiet_tv, "S39": s39_phone_rotates_its_mac, "S40": s40_two_phones_same_model, "S41": s41_routed_new_device, "S42": s42_routed_card_goes_away, "S43": s43_on_at_install_is_listed, "S36": s36_console_at_linked_address, "S30": s30_upgrade_and_back, "S14": s14_shared_address, "S14B": s14b_slower_relay, "S14C": s14c_continuous, "S15": s15_drop_together, "S16": s16_restart_every_150s, "S17": s17_gateway_slows_down, "S10D": lambda code_dir: s10_two_extenders(code_dir, dense=True), "S44": s44_add_all_large, "O1": o1_install_remove_return, "O2": o2_phone_comes_and_goes, "O3": o3_heard_but_mute, "O4": o4_laptop_dozes}

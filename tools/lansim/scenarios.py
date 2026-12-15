@@ -1385,4 +1385,48 @@ def o4_laptop_dozes(code_dir: str) -> dict:
     return {"labels": labels, "steps": steps}
 
 
-SCENARIOS = {"S1": s1_stable, "S4": s4_extender_holds, "S5": s5_inherited_name, "S10": s10_two_extenders, "S11": s11_console_takes_address, "S11B": s11b_laptop_comes_back, "S11C": s11c_automatic_name, "S12": s12_camera_ignores_broadcast, "S13": s13_any_pair, "S13L": s13l_link_holds, "S11L": s11l_laptop_followed, "S31": s31_swap, "S32": s32_move, "S33": s33_replaced, "S35": s35_tv_away_stays_listed, "S37": s37_new_device_found_by_the_slices, "S38": s38_button_lists_the_quiet_tv, "S39": s39_phone_rotates_its_mac, "S40": s40_two_phones_same_model, "S41": s41_routed_new_device, "S42": s42_routed_card_goes_away, "S43": s43_on_at_install_is_listed, "S36": s36_console_at_linked_address, "S30": s30_upgrade_and_back, "S14": s14_shared_address, "S14B": s14b_slower_relay, "S14C": s14c_continuous, "S15": s15_drop_together, "S16": s16_restart_every_150s, "S17": s17_gateway_slows_down, "S10D": lambda code_dir: s10_two_extenders(code_dir, dense=True), "S44": s44_add_all_large, "O1": o1_install_remove_return, "O2": o2_phone_comes_and_goes, "O3": o3_heard_but_mute, "O4": o4_laptop_dozes}
+# O5 (#127): three devices behind a repeater that lends them its own MAC (MAC translation, many to one): the repeater answers ARP for each of their
+# addresses with its MAC, so one MAC stands at four addresses (its own and theirs). Steps: what the button "Scan network" lists, the cards once the user
+# adds what it listed, and one of the three leaving. One row per address, not per MAC: here the MAC names no single device.
+LENT = (("c1", "3c:00:00:00:0f:01", 81), ("c2", "3c:00:00:00:0f:02", 82), ("c3", "3c:00:00:00:0f:03", 83))
+LENDER_CYCLES = 4      # cycles for the single MAC verdict to call the repeater's MAC lent (three addresses at once)
+
+
+def _lent_rows(vedetta: VedettaProcess, button: list, addresses: dict) -> dict:
+    """{label: row} with the columns of observe.render: the address, its card, online, "listed" = in the button's rows or the list of new devices."""
+    cards = {c.get("ip"): c for c in vedetta.cards()}
+    new = {d.get("ip") for d in vedetta.get("/api/new-devices")}
+    shown = {h.get("ip") for h in button}
+    presence = observe.presence_from_db(vedetta.data)
+    rows = {}
+    for label, ip in addresses.items():
+        card = cards.get(ip) or {}
+        rows[label] = {"ip": ip, "card": card.get("name") or (ip if card else None), "type": card.get("type"), "online": card.get("online") if card else None,
+                       "known": None, "listed": ip in shown or ip in new, "alerts": 0, "changes": presence.get(card.get("id"), 0) if card else 0}
+    return rows
+
+
+def o5_lent_mac(code_dir: str) -> dict:
+    """Returns the table after each step: for every address behind the repeater, and for the repeater itself, is it listed, its card, online."""
+    with Lan() as lan:
+        addresses = {"repeater": SUBNET + ".3"}
+        for name, mac, n in LENT:
+            addresses[name] = lan.add_client(name, mac, n)
+            lan.hold(name, addresses[name], "ext")
+        with VedettaProcess(code_dir, poll_interval=30) as vedetta:
+            vedetta.post("/api/scan/quick", {})
+            vedetta.wait_cycles(LENDER_CYCLES)
+            button = vedetta.post("/api/scan/quick", {})
+            steps = [("1 button pressed: %d rows, %d of them behind the repeater" % (len(button), sum(1 for h in button if h.get("ip") in addresses.values())),
+                      _lent_rows(vedetta, button, addresses))]
+            vedetta.post("/api/devices/add", {"devices": [{"ip": h["ip"], "name": ""} for h in button if h.get("ip") in addresses.values()]})
+            vedetta.wait_cycles(SETTLE)
+            steps.append(("2 added what the button listed", _lent_rows(vedetta, [], addresses)))
+            lan.hold("c2", addresses["c2"], None)
+            lan.link("c2", False)
+            vedetta.wait_cycles(SETTLE + 2)
+            steps.append(("3 c2 gone", _lent_rows(vedetta, [], addresses)))
+    return {"labels": {k: k for k in addresses}, "steps": steps}
+
+
+SCENARIOS = {"S1": s1_stable, "S4": s4_extender_holds, "S5": s5_inherited_name, "S10": s10_two_extenders, "S11": s11_console_takes_address, "S11B": s11b_laptop_comes_back, "S11C": s11c_automatic_name, "S12": s12_camera_ignores_broadcast, "S13": s13_any_pair, "S13L": s13l_link_holds, "S11L": s11l_laptop_followed, "S31": s31_swap, "S32": s32_move, "S33": s33_replaced, "S35": s35_tv_away_stays_listed, "S37": s37_new_device_found_by_the_slices, "S38": s38_button_lists_the_quiet_tv, "S39": s39_phone_rotates_its_mac, "S40": s40_two_phones_same_model, "S41": s41_routed_new_device, "S42": s42_routed_card_goes_away, "S43": s43_on_at_install_is_listed, "S36": s36_console_at_linked_address, "S30": s30_upgrade_and_back, "S14": s14_shared_address, "S14B": s14b_slower_relay, "S14C": s14c_continuous, "S15": s15_drop_together, "S16": s16_restart_every_150s, "S17": s17_gateway_slows_down, "S10D": lambda code_dir: s10_two_extenders(code_dir, dense=True), "S44": s44_add_all_large, "O1": o1_install_remove_return, "O2": o2_phone_comes_and_goes, "O3": o3_heard_but_mute, "O4": o4_laptop_dozes, "O5": o5_lent_mac}

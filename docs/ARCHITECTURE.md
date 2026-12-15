@@ -375,7 +375,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/net-rotator.js` | 319 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/netpanel.js` | 498 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/network.js` | 60 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/new-devices.js` | 437 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/new-devices.js` | 438 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/night.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/pause-place.js` | 15 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/settings.js` | 152 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

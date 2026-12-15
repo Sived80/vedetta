@@ -49,8 +49,7 @@ async def _run_quick_scan() -> tuple[list[dict], int]:
         await maclayer.observe_pass({h["ip"]: {"mac": h["mac"]} for h in hosts if newdevices.normalize_mac(h["mac"]) not in own}, history)
         rows = inventory_view.listable(hosts, devices_config.load_devices(), time.time())
         names = await asyncio.to_thread(_known_names)
-        found = [{"ip": r["ip"], "mac": r["mac"], "hostname": r["hostname"] or names.get(str(r["mac"]).upper()),
-                  "already_added": False, "last_seen": r["last_seen"]} for r in rows]
+        found = inventory_view.button_rows(rows, names)
         heard = {f["ip"] for f in found}
         found += [{**r, "already_added": False} for r in routed if r["ip"] not in heard]       # behind the router: the MAC only if Home Assistant said it
         logger.info("Quick search: %d hosts seen, %d to show", len(hosts), len(found))

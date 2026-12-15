@@ -28,6 +28,7 @@ import time
 from . import arpplan, dhcp, flows, scanner, touch_policy
 from ..recognition import naming
 from .adapters import shelly_gen1  # noqa: F401  the tests replace pipeline.shelly_gen1.probe with a fake one
+from .. import macverdict
 from ..applog import logger
 from ..formatters import truncate_name
 from ..networks import registry
@@ -55,8 +56,13 @@ async def scan_host(ip: str, batch: Batch, slow: bool = False) -> dict:
 
 
 # ---- initial profile: initial search ----
-def _dhcp_hostname(mac: str | None) -> str | None:
-    return (dhcp.seen.get((mac or "").lower()) or {}).get("hostname")
+def _dhcp_hostname(mac: str | None, ip: str | None) -> str | None:
+    """The DHCP name heard for the MAC. A MAC lent by a repeater (#127) answers for several devices: there the name is only the one of the
+    address that asked for it, not of every device behind the repeater."""
+    entry = dhcp.seen.get((mac or "").lower()) or {}
+    if macverdict.shared(mac) and entry.get("ip") != ip:
+        return None
+    return entry.get("hostname")
 
 
 def _known_ips() -> list[str]:
@@ -100,7 +106,7 @@ async def run_initial() -> list[dict]:
     logger.info("Completed (%.1fs): ARP scan, %d hosts found", time.monotonic() - t0, len(arp_hosts))
     hosts = []
     for h in arp_hosts:
-        name, _ = naming.pick([("dhcp", _dhcp_hostname(h["mac"]))])
+        name, _ = naming.pick([("dhcp", _dhcp_hostname(h["mac"], h["ip"]))])
         hosts.append({
             "ip": h["ip"],
             "mac": h["mac"],
@@ -127,7 +133,7 @@ async def run_associative(ip: str, name_hint: str | None = None, batch: Batch | 
         ("adapter", info.get("api_name")),  # local interface (Tasmota, ESPHome, Roku, Sonos...)
         ("mdns", name_hint), ("mdns", batch.mdns_names.get(ip)), ("onvif", info.get("onvif_name")),
         ("tls", naming.cn_host(info.get("tls_subject"))), ("web", naming.title_name(info.get("http_title"))),
-        ("upnp", info.get("upnp_name")), ("dhcp", _dhcp_hostname(mac)),
+        ("upnp", info.get("upnp_name")), ("dhcp", _dhcp_hostname(mac, ip)),
         ("netbios", info.get("netbios_name")), ("nmap", info["hostname"]),
     ])
     suggested_name = truncate_name(name) or ip

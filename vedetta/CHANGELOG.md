@@ -10,6 +10,7 @@ Vedetta on your dashboard.
 - **Names from the DNS behind the router** (#120): devices on other networks get their reverse DNS name, also with Ports off. Never a packet to the device.
 - **Devices that never answer ARP are seen** (#125): a device that keeps asking DHCP and announcing itself on Bonjour is listed among the new devices, with a note, and its card stays online while it is heard.
 - **Laptops and phones in Wi-Fi power saving stay online** (#125): many sleep through the ARP sent to everyone, but answer one sent straight to them. Before calling a device offline, Vedetta now also asks it at its own MAC, and looks for an offline one the same way every 5 minutes. A device that is really off still goes offline.
+- **Devices behind a repeater that lends them its MAC can be added** (#127): *Scan network* lists each of them by its address, not only the first one. Each gets its own card and goes offline on its own.
 - **A phone with a rotating private MAC is followed** (D#123), no longer announced as a new device each time.
 - **A Wi-Fi repeater or access point with old SSH is no longer a server** (#126): an SSH key type modern servers dropped years ago now says "old firmware", not "server".
 - **The doctor sees a small switch going down:** 4 fixed devices dropping together, on a network of any size.

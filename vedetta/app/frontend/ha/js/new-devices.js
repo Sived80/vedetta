@@ -29,11 +29,11 @@ export function newWaitingCount() {
 }
 function newRows() {
   const seen = {}, rows = [];
-  // The same device appears only once: by IP or by MAC.
+  // The same device appears only once: by IP or by MAC. A MAC lent by a repeater (#127) names no single device: there only the IP counts.
   function keys(d) {
     const k = [];
     if (d.ip) k.push("i:" + d.ip);
-    if (d.mac) k.push("m:" + String(d.mac).toUpperCase());
+    if (d.mac && !d.lent) k.push("m:" + String(d.mac).toUpperCase());
     return k;
   }
   function take(row) {
@@ -44,7 +44,7 @@ function newRows() {
   }
   S.found.forEach(function (h) {
     if (asleep({ lastSeen: h.last_seen })) return;
-    take({ src: "found", ip: h.ip, mac: h.mac, name: h.hostname || "", lastSeen: h.last_seen, oldOf: h.old_mac_of || null });
+    take({ src: "found", ip: h.ip, mac: h.mac, name: h.hostname || "", lastSeen: h.last_seen, oldOf: h.old_mac_of || null, lent: h.lent === true });
   });
   // Never-seen MACs detected on the network are added only after a completed scan.
   const list = (S.scanDone || S.newReady) ? S.newDevices.devices : [];
@@ -101,8 +101,9 @@ function renderNewCard() {
     let cells;
     if (state === "idle") {
       // A device found by a search, or one behind the router (no MAC, or a MAC Home Assistant said), is ignored by the list of ignored devices.
+      // Behind a repeater that lends its MAC (#127) by its address only: the MAC would hide the repeater and every other device behind it.
       const ignAttrs = d.src === "found" || !d.mac || d.net
-        ? ' data-ign-ip="' + esc(d.ip) + '" data-ign-mac="' + esc(d.mac || "") + '" data-ign-host="' + esc(d.name || "") + '"'
+        ? ' data-ign-ip="' + esc(d.ip) + '" data-ign-mac="' + esc(d.lent ? "" : d.mac || "") + '" data-ign-host="' + esc(d.name || "") + '"'
         : ' data-ignore-mac="' + esc(d.mac) + '"';
       const ignoreBtn = sym("eye-off", t("js.ha.new.ignore"), ignAttrs);
       cells = (d.ip ? sym("plus", t("js.ha.new.add_one"), ' data-add-ip="' + esc(d.ip) + '" data-add-host="' + esc(d.name || "") + '"', "ok") : none) + ignoreBtn;

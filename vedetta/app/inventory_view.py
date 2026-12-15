@@ -104,7 +104,8 @@ def listable(fresh: list[dict], configs: list[dict], now: float, listed: list[di
     """1.0 step P9 (decisions 1A, 2A): what the "Scan network" button shows. The hosts the pass of the button has just heard (`fresh`, seen
     now) and the devices the inventory confirmed or has asleep at the last cycle (`listed`, by default the last cycle's), once per MAC, the
     fresh first; never a configured device: a MAC linked to a card, or an address of a card without a link (decision 2A of P7).
-    Rows: {ip, mac, hostname, last_seen}."""
+    A MAC the verdict calls lent (#127: a repeater that lends its MAC to the clients behind it) is one row per address, marked "lent".
+    Rows: {ip, mac, hostname, last_seen[, lent]}."""
     listed = _listed if listed is None else listed
     linked, unlinked = linked_macs(configs), unlinked_ips(configs)
     out, macs = [], set()
@@ -116,7 +117,21 @@ def listable(fresh: list[dict], configs: list[dict], now: float, listed: list[di
 
 
 def _take(out: list, macs: set, row: dict) -> None:
+    """Once per MAC; a lent MAC names no single device (#127), so there it is once per address."""
     mac = newdevices.normalize_mac(row["mac"]) or row["mac"]
-    if mac not in macs:
-        macs.add(mac)
-        out.append(row)
+    lent = macverdict.kind(mac) == "lender"
+    key = (mac, row["ip"]) if lent else mac
+    if key not in macs:
+        macs.add(key)
+        out.append({**row, "lent": True} if lent else row)
+
+
+def button_rows(rows: list[dict], names: dict[str, str]) -> list[dict]:
+    """The rows of listable as the button sends them: `names` (MAC upper case -> DHCP name already heard) names a row that has none, except a
+    lent one (#127): the name heard at a lent MAC is the repeater's, not the device's."""
+    out = []
+    for r in rows:
+        name = r["hostname"] or (None if r.get("lent") else names.get(str(r["mac"]).upper()))
+        row = {"ip": r["ip"], "mac": r["mac"], "hostname": name, "already_added": False, "last_seen": r["last_seen"]}
+        out.append({**row, "lent": True} if r.get("lent") else row)
+    return out

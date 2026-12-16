@@ -17,12 +17,19 @@ function closeUpdate() {
 }
 function updateGoButton(u) {
   if (!DOCKER) return '<button type="button" class="btn filled rp" data-upd="go">' + icon("upload") + "<span>" + esc(t("js.ha.update.go")) + "</span></button>";
-  const tag = /^\d+\.\d+\.\d+$/.test(u.latest || "") ? u.latest : "";
-  return '<a class="btn filled rp" data-upd="notes" href="' + RELEASES + esc(tag) + '" target="_blank" rel="noopener noreferrer">' + icon("open-in-new") +
+  return '<a class="btn filled rp" data-upd="notes" href="' + RELEASES + esc(releaseTag(u)) + '" target="_blank" rel="noopener noreferrer">' + icon("open-in-new") +
     "<span>" + esc(t("js.ha.update.docker_notes")) + "</span></a>";
 }
+// The image line of docker-compose.yml names a fixed version (DOCKER.md, "Update"): a pull alone would download the same image again, so the
+// first step in Docker is the new line, ready to copy.
+var IMAGE = "ghcr.io/sived80/vedetta:";
+function releaseTag(u) { return /^\d+\.\d+\.\d+$/.test(u.latest || "") ? u.latest : ""; }
+function stepHTML(key, u) {
+  const line = DOCKER && key === "js.ha.update.docker_step1" && releaseTag(u) ? ' <code class="upd-line">' + esc("image: " + IMAGE + releaseTag(u)) + "</code>" : "";
+  return line ? "<li><span>" + esc(t(key)) + line + "</span></li>" : "<li>" + esc(t(key)) + "</li>";      // one block next to the number
+}
 function updateHTML(u) {
-  const steps = (DOCKER ? DOCKER_STEPS : STEPS).map(function (key) { return "<li>" + esc(t(key)) + "</li>"; });
+  const steps = (DOCKER ? DOCKER_STEPS : STEPS).map(function (key) { return stepHTML(key, u); });
   return '<div class="mi"><div class="mi-header"><button type="button" class="icon-btn touch rp" data-upd="close" aria-label="' + esc(t("js.ha.more.close")) + '">' + icon("close") +
     '</button><div class="mi-titles"><h2 class="mi-title" id="updatedlg-title">' + esc(t("js.ha.update.title")) + '</h2><div class="mi-sub">' +
     esc(t("js.ha.update.sub", { installed: u.installed || "", latest: u.latest || "" })) + "</div></div></div>" +

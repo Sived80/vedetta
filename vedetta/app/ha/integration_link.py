@@ -23,7 +23,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from .. import i18n, integration_key, runtime
+from .. import i18n, integration_key, netutil, runtime
 from ..applog import logger
 from . import ha_notify, ha_registry
 from .ha_update import SUPERVISOR_URL
@@ -166,7 +166,6 @@ async def _ask_restart() -> None:
 
 
 async def _run_docker() -> None:
-    from .. import netutil
     for _ in range(OWN_TRIES):              # the own address comes with the first reading of the network, a few seconds after the start
         if netutil.last_own:
             break

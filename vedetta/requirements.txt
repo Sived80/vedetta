@@ -4,7 +4,7 @@ uvicorn[standard]==0.55.0
 httpx==0.29.0
 PyYAML==6.0.4
 jinja2==3.1.6
-zeroconf==0.154.0
+zeroconf==0.154.1
 paho-mqtt==2.2.0
 PyNaCl==1.6.2
 tzdata==2026.6

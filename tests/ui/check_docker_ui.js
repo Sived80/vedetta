@@ -89,7 +89,11 @@ async function haTile(doc) {
   await wait(50);
   const dlg = doc.getElementById("updatedlg");
   const steps = Array.from(dlg.querySelectorAll(".upd-steps li")).map((li) => li.textContent);
-  check(dlg.hasAttribute("open") && steps.length === 3 && /docker compose pull/.test(steps[0]) && /docker compose up -d/.test(steps[1]), "the window gives the commands of Compose");
+  check(dlg.hasAttribute("open") && steps.length === 3 && /docker compose pull/.test(steps[1]) && /docker compose up -d/.test(steps[1]), "the window gives the commands of Compose");
+  // The image line of the compose file names a fixed version (DOCKER.md): a pull alone downloads the same image again. The first step is
+  // the new line, ready to copy, with the version that is out.
+  const line = dlg.querySelector(".upd-steps li code");
+  check(!!line && line.textContent === "image: ghcr.io/sived80/vedetta:1.1.1" && steps[0].indexOf(line.textContent) > 0, "the first step is the new image line, ready to copy: " + steps[0]);
   const notes = dlg.querySelector('a[data-upd="notes"]');
   check(!!notes && notes.getAttribute("href") === "https://github.com/Sived80/vedetta/releases/tag/v1.1.1" && notes.target === "_blank" && /noopener/.test(notes.rel),
     "and a link to the release notes in a new tab");

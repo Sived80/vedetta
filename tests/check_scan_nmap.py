@@ -38,9 +38,9 @@ assert hosts[1]["ports"][0]["service"] is None and "tls_subject" not in hosts[1]
 assert nm._parse_hosts("<not xml") == [] and nm._parse_hosts("<nmaprun/>") == []
 
 # labels written in the log
-for args, word in ((["x", "broadcast-upnp-info"], "SSDP"), (["broadcast-dhcp-discover"], "DHCP"), (["--top-ports", "1000", "1.1.1.1"], "pilota"),
-                   (["broadcast-igmp-discovery"], "IGMP"), (["ssl-cert,ssh-hostkey", "1.1.1.1"], "TLS"), (["--traceroute", "8.8.8.8"], "internet"),
-                   (["-sU", "1.1.1.1"], "SNMP"), (["-sV", "1.1.1.1"], "completa"), (["-p", "80", "1.1.1.1"], "porte")):
+for args, word in ((["x", "broadcast-upnp-info"], "SSDP"), (["broadcast-dhcp-discover"], "DHCP"), (["--top-ports", "1000", "1.1.1.1"], "pilot"),
+                   (["broadcast-igmp-discovery"], "IGMP"), (["ssl-cert,ssh-hostkey", "1.1.1.1"], "TLS"), (["--traceroute", "8.8.8.8"], "Internet"),
+                   (["-sU", "1.1.1.1"], "SNMP"), (["-sV", "1.1.1.1"], "full"), (["-p", "80", "1.1.1.1"], "port")):
     assert word in nm._describe_nmap(args), (args, nm._describe_nmap(args))
 assert nm._configured_host_timeout(["--host-timeout", "45s", "x"]) == 45.0
 assert nm._configured_host_timeout(["x"]) is None and nm._configured_host_timeout(["--host-timeout"]) is None

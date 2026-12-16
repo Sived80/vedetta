@@ -14,7 +14,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
@@ -22,7 +22,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import VedettaAuthError, VedettaClient, VedettaError
 from .config_flow import url_of
-from .const import CARDS_JS, CONF_KEY, DOMAIN, STATIC_URL
+from .const import CARDS_JS, CONF_KEY, DOMAIN, LINK_FILE, STATIC_URL
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -36,7 +36,22 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     add_extra_js_url(hass, "%s/%s?v=%s" % (STATIC_URL, CARDS_JS, version))
     websocket_api.async_register_command(hass, ws_cards)
     websocket_api.async_register_command(hass, ws_check)
+    link = await hass.async_add_executor_job(_docker_link)
+    if link:
+        hass.async_create_task(hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_INTEGRATION_DISCOVERY}, data=link))
     return True
+
+
+def _docker_link() -> dict | None:
+    """Vedetta in Docker with the configuration of Home Assistant mounted writes link.json next to this integration (its address on the LAN
+    and the key): it is offered as discovered, or a configured entry follows a new address. None when there is none or it is not readable."""
+    import json
+    try:
+        data = json.loads((Path(__file__).parent / LINK_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    url, key = data.get("url"), data.get("key")
+    return {"url": url, "key": key} if isinstance(url, str) and url.startswith(("http://", "https://")) and isinstance(key, str) and key else None
 
 
 def _version() -> str:

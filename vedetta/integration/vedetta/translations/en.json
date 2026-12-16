@@ -6,6 +6,10 @@
         "title": "Vedetta",
         "description": "Connect Home Assistant to the {addon} app? Its two cards, the overview and the radar, become available in your dashboards."
       },
+      "docker_confirm": {
+        "title": "Vedetta",
+        "description": "Connect Home Assistant to Vedetta at {url}? Its two cards, the overview and the radar, become available in your dashboards."
+      },
       "user": {
         "title": "Vedetta",
         "description": "Vedetta running in Docker: its address and the key set in VEDETTA_INTEGRATION_KEY.",

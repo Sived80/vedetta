@@ -4,6 +4,8 @@ Home Assistant installed. Run it with tools/ha_integration/run.sh (see there). I
 - the discovery of the Supervisor (service "vedetta") opens the confirmation; Configure makes the entry, with no field to fill;
 - a second discovery (the app on another port) updates the entry, it does not make a second one;
 - the manual way (Docker): a wrong key and an address that does not answer are said in the form;
+- Docker with the configuration mounted: link.json next to the integration (written by the app) offers Vedetta as discovered at the start
+  of Home Assistant; Configure makes the entry with its address and key; a new address in link.json updates the entry;
 - after the setup: the files of the cards are served by Home Assistant and loaded on every page; "vedetta/cards" gives the data with the
   entity of each shared device; "vedetta/check" asks the app for a check cycle; without an entry, a clear error."""
 import pytest
@@ -77,6 +79,45 @@ async def test_manual_docker(hass: HomeAssistant, aioclient_mock) -> None:
     aioclient_mock.get("http://192.0.2.20:8765/api/integration/cards", json=CARDS)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"url": "http://192.0.2.20:8765", "key": " " + KEY + " "})
     assert result["type"] is FlowResultType.CREATE_ENTRY and result["data"] == {"url": "http://192.0.2.20:8765", "key": KEY}
+
+
+def _write_link(url: str) -> "Path":
+    from pathlib import Path
+    import json
+    import custom_components.vedetta as integration
+    path = Path(integration.__file__).parent / "link.json"
+    path.write_text(json.dumps({"url": url, "key": KEY}), encoding="utf-8")
+    return path
+
+
+async def test_docker_link_is_discovered(hass: HomeAssistant, aioclient_mock) -> None:
+    link = _write_link("http://192.0.2.20:8765")
+    try:
+        assert await async_setup_component(hass, "http", {})
+        assert await async_setup_component(hass, DOMAIN, {})
+        await hass.async_block_till_done()
+        flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+        assert len(flows) == 1 and flows[0]["context"]["source"] == config_entries.SOURCE_INTEGRATION_DISCOVERY, flows
+        assert flows[0]["step_id"] == "docker_confirm" and flows[0]["context"]["title_placeholders"] == {"name": "Vedetta"}
+        aioclient_mock.get("http://192.0.2.20:8765/api/integration/cards", json=CARDS)
+        result = await hass.config_entries.flow.async_configure(flows[0]["flow_id"], {})
+        assert result["type"] is FlowResultType.CREATE_ENTRY and result["data"] == {"url": "http://192.0.2.20:8765", "key": KEY}
+    finally:
+        link.unlink()
+
+
+async def test_docker_link_new_address_updates_the_entry(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, data={"url": "http://192.0.2.20:8765", "key": KEY})
+    entry.add_to_hass(hass)
+    link = _write_link("http://192.0.2.21:8765")
+    try:
+        assert await async_setup_component(hass, "http", {})
+        assert await async_setup_component(hass, DOMAIN, {})
+        await hass.async_block_till_done()
+        assert entry.data["url"] == "http://192.0.2.21:8765" and len(hass.config_entries.async_entries(DOMAIN)) == 1
+        assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    finally:
+        link.unlink()
 
 
 async def test_cards_and_check(hass: HomeAssistant, aioclient_mock, hass_ws_client, hass_client) -> None:

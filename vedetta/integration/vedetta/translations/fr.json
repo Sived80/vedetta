@@ -6,6 +6,10 @@
         "title": "Vedetta",
         "description": "Connecter Home Assistant à l'application {addon} ? Ses deux cartes, la vue d'ensemble et le radar, deviennent disponibles dans vos tableaux de bord."
       },
+      "docker_confirm": {
+        "title": "Vedetta",
+        "description": "Connecter Home Assistant à Vedetta sur {url} ? Ses deux cartes, la vue d'ensemble et le radar, deviennent disponibles dans vos tableaux de bord."
+      },
       "user": {
         "title": "Vedetta",
         "description": "Vedetta dans Docker : son adresse et la clé définie dans VEDETTA_INTEGRATION_KEY.",

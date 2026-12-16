@@ -11,7 +11,10 @@ Under the Supervisor, at every start:
 3. announce(): the app tells the Supervisor "service vedetta, at 127.0.0.1:<port>, with this key" (discovery). Home Assistant then shows
    Vedetta among the discovered integrations (Settings > Devices & services); the person presses Configure, nothing to type.
 Nothing here commands a device: it only writes the integration's own folder and talks to the Supervisor and Home Assistant.
-In Docker there is no Supervisor and no mapped configuration: nothing is done (DOCKER.md explains the manual way)."""
+In Docker there is no Supervisor. When the configuration of Home Assistant is mounted at /homeassistant (one line of the compose file):
+docker_link() copies the integration there as above and writes LINK_FILE next to it, the address of Vedetta on the LAN and the key; the
+integration reads it at the start of Home Assistant and offers Vedetta as discovered, so the person only presses Configure. Without the
+mount nothing is done (DOCKER.md explains the manual way)."""
 import asyncio
 import hashlib
 import json
@@ -32,13 +35,15 @@ OURS = "https://github.com/Sived80/vedetta"            # the documentation link 
 NOTIFICATION_ID = "vedetta_integration"
 TIMEOUT_S = 10
 ANNOUNCE_DELAYS_S = (5, 30, 120, 600)                   # the first try once the server listens, then again if the Supervisor is busy
+LINK_FILE = "link.json"                                 # Docker: the address of Vedetta and the key, for the integration (not part of the copy)
+OWN_WAIT_S, OWN_TRIES = 10, 30                          # Docker: the own address is known after the first reading of the network
 _task: asyncio.Task | None = None
 
 
 def tree_digest(folder: Path) -> str:
     """One fingerprint of every file of a folder (names and bytes; caches left out): equal fingerprints = the same integration."""
     h = hashlib.sha256()
-    for f in sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+    for f in sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.relative_to(folder).as_posix() != LINK_FILE):
         h.update(f.relative_to(folder).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
     return h.hexdigest()
 
@@ -77,6 +82,35 @@ def install(source: Path = SOURCE, config: Path = HA_CONFIG) -> str:
     finally:
         shutil.rmtree(fresh, ignore_errors=True)
     return "updated" if existed else "installed"
+
+
+def write_link(target: Path, url: str, key: str) -> bool:
+    """LINK_FILE in the copied integration (mode 600: it holds the key); True when it changed."""
+    body = json.dumps({"url": url, "key": key}, sort_keys=True) + "\n"
+    path = target / LINK_FILE
+    try:
+        if path.read_text(encoding="utf-8") == body:
+            return False
+    except OSError:
+        pass
+    fd, tmp = tempfile.mkstemp(prefix=".link-", dir=target)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(body)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+    return True
+
+
+def docker_link(source: Path = SOURCE, config: Path = HA_CONFIG, own: str | None = None, port: str | None = None) -> str:
+    """Docker: install() into the mounted configuration, then the link for the integration (address http://<own>:<port>, the key). The
+    answer of install(), or "not_writable" when the folder cannot be written by the container."""
+    try:
+        result = install(source, config)
+        if result in ("installed", "updated", "same") and own and port and integration_key.key():
+            write_link(config / "custom_components" / DOMAIN, "http://%s:%s" % (own, port), integration_key.key())
+    except PermissionError:
+        return "not_writable"
+    return result
 
 
 def notification(lang: str | None) -> dict:
@@ -131,10 +165,30 @@ async def _ask_restart() -> None:
         logger.warning("Home Assistant integration: restart notice not sent (%s: %s)", type(exc).__name__, exc)
 
 
+async def _run_docker() -> None:
+    from .. import netutil
+    for _ in range(OWN_TRIES):              # the own address comes with the first reading of the network, a few seconds after the start
+        if netutil.last_own:
+            break
+        await asyncio.sleep(OWN_WAIT_S)
+    result = await asyncio.to_thread(docker_link, own=netutil.last_own, port=os.environ.get("VEDETTA_PORT", "8765"))
+    if result == "not_writable":
+        logger.warning("Home Assistant integration: %s cannot be written by the container (it must belong to root): copy it by hand (DOCKER.md)", HA_CONFIG)
+        return
+    logger.info("Home Assistant integration: %s", result)
+    if result in ("installed", "updated"):
+        await _ask_restart()
+
+
 def start() -> None:
-    """Under the Supervisor only: copy, notice, discovery, in the background (the start of the app does not wait)."""
+    """Under the Supervisor: copy, notice, discovery. In Docker, with the configuration of Home Assistant mounted: copy, link, notice. In
+    the background (the start of the app does not wait)."""
     global _task
-    if runtime.is_docker() or (_task and not _task.done()):
+    if _task and not _task.done():
+        return
+    if runtime.is_docker():
+        if HA_CONFIG.is_dir():
+            _task = asyncio.create_task(_run_docker())
         return
     _task = asyncio.create_task(_run())
 

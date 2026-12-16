@@ -6,6 +6,10 @@
         "title": "Vedetta",
         "description": "Collegare Home Assistant all'app {addon}? Le sue due card, la vista generale e il radar, diventano disponibili nelle tue dashboard."
       },
+      "docker_confirm": {
+        "title": "Vedetta",
+        "description": "Collegare Home Assistant a Vedetta su {url}? Le sue due card, la vista generale e il radar, diventano disponibili nelle tue dashboard."
+      },
       "user": {
         "title": "Vedetta",
         "description": "Vedetta in Docker: il suo indirizzo e la chiave impostata in VEDETTA_INTEGRATION_KEY.",

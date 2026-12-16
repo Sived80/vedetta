@@ -58,7 +58,17 @@ A non-admin user is enough for everything but one switch: **Events in Home Assis
 
 ### The two cards (overview and radar)
 
-The integration that brings the cards is in the image, under `/app/integration/vedetta`. In Docker it is installed by hand, once:
+**The easy way: give Vedetta the configuration folder of Home Assistant.** In `docker-compose.yml` remove the `#` from the line under `volumes:` and write the folder where your Home Assistant keeps `configuration.yaml`:
+
+```yaml
+      - /opt/homeassistant/config:/homeassistant
+```
+
+Then `docker compose up -d`. Vedetta copies the integration of the cards into `custom_components/vedetta` there, with its own address on the LAN and a key it makes once, and asks you (a notification in Home Assistant, if the token is set) to restart Home Assistant. After the restart, *Settings → Devices & services* shows Vedetta under *Discovered*: press *Add*, nothing to type. A new version of Vedetta brings a new copy by itself; if the address of Vedetta changes, the integration follows it at the next start of Home Assistant.
+
+The folder must belong to root, as it usually does (the container keeps no capability to write files of other users: the log says so). Vedetta writes only its own folder `custom_components/vedetta`, never over a folder of another integration with the same name.
+
+**The manual way**, without giving Vedetta that folder. The integration is in the image, under `/app/integration/vedetta`:
 
 1. Make a key of at least 24 characters (`openssl rand -base64 32`), put it in a file and give it to Vedetta as the secret `integration_key` (`/run/secrets/integration_key`, or `VEDETTA_INTEGRATION_KEY_FILE`). Restart Vedetta.
 2. Copy the folder into the configuration of Home Assistant: `docker cp vedetta:/app/integration/vedetta <config>/custom_components/vedetta`, then restart Home Assistant.
@@ -150,7 +160,7 @@ from another machine, without logging in: you must get the login of the proxy, n
 
 ```bash
 cd /opt/vedetta
-nano docker-compose.yml          # the new version in the image line, e.g. ghcr.io/sived80/vedetta:1.2.3
+nano docker-compose.yml          # the new version in the image line, e.g. ghcr.io/sived80/vedetta:1.2.3 (tools inside: the FROM line)
 docker compose pull && docker compose up -d
 ```
 
@@ -162,16 +172,15 @@ Every image is built and signed on GitHub from the tagged commit. Anyone can che
 gh attestation verify oci://ghcr.io/sived80/vedetta:1.2.3 -R Sived80/vedetta
 ```
 
-## Derived image (tools inside)
+## Tools inside the image
 
-By default the container installs Nmap, its scripts and arp-scan from Alpine Linux at its first start: that start needs the Internet, and their versions are not fixed by the signed image. To have them inside instead, build a small image of your own on the published one, pinned by its digest:
+By default the container installs Nmap, its scripts and arp-scan from Alpine Linux at its first start: that start needs the Internet, and their versions are not fixed by the signed image. To have them inside instead, `docker-compose.yml` already holds a small image of your own built on the published one: put a `#` before the line `image: ghcr.io/sived80/vedetta:…`, remove the `#` from the six lines under it (`image: vedetta-tools` … `RUN apk add …`), then:
 
-```dockerfile
-FROM ghcr.io/sived80/vedetta:1.2.3@sha256:<digest>
-RUN apk add --no-cache nmap nmap-scripts arp-scan
+```bash
+docker compose up -d --build
 ```
 
-`docker buildx imagetools inspect ghcr.io/sived80/vedetta:1.2.3` shows the digest. Build it with `docker build -t vedetta-local .` and write `image: vedetta-local` in `docker-compose.yml`. Vedetta then finds the tools and downloads nothing; every start writes their versions in the log (`Network tools: nmap …, nmap-scripts …, arp-scan …`). Rebuild it at every update. Keep that image for yourself: the licences of the tools ([notices](../THIRD_PARTY_NOTICES.md)) are why the published image does not carry them.
+Vedetta then finds the tools and downloads nothing; every start writes their versions in the log (`Network tools: nmap …, nmap-scripts …, arp-scan …`). To update, change the version in the `FROM` line and run the same command again. Keep that image for yourself: the licences of the tools ([notices](../THIRD_PARTY_NOTICES.md)) are why the published image does not carry them. To pin the base by its digest too, write `FROM ghcr.io/sived80/vedetta:1.2.3@sha256:<digest>` (`docker buildx imagetools inspect ghcr.io/sived80/vedetta:1.2.3` shows it).
 
 ## Backup and removal
 

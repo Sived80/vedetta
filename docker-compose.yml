@@ -13,6 +13,14 @@
 services:
   vedetta:
     image: ghcr.io/sived80/vedetta:1.2.3          # a fixed version: update on purpose (DOCKER.md, "Update")
+    # Nmap and arp-scan inside the image, so the first start needs no Internet (DOCKER.md, "Tools inside the image"): put a # before the
+    # image line above, remove the # from the six lines below, then  docker compose up -d --build
+    # image: vedetta-tools
+    # pull_policy: build
+    # build:
+    #   dockerfile_inline: |
+    #     FROM ghcr.io/sived80/vedetta:1.2.3
+    #     RUN apk add --no-cache nmap nmap-scripts arp-scan
     container_name: vedetta
     restart: unless-stopped
     network_mode: host                            # ARP, ping, mDNS, SSDP and the DHCP listener need the LAN itself
@@ -37,6 +45,7 @@ services:
       - ha_token
     volumes:
       - ./data:/data                              # the map of your network, settings, password hash: back it up, keep it private
+      # - /opt/homeassistant/config:/homeassistant  # the configuration folder of Home Assistant: the two dashboard cards install themselves (DOCKER.md)
     mem_limit: 768m
     pids_limit: 256
     logging:

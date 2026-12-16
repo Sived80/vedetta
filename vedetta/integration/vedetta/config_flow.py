@@ -3,7 +3,9 @@
 
 - With the app (Supervisor): the app announces itself (discovery "vedetta": address, port, key); Home Assistant shows Vedetta among the
   discovered integrations and the person only confirms. A new announcement (another port after a restart of the app) updates the entry.
-- Vedetta in Docker: the person writes its address and the key set in VEDETTA_INTEGRATION_KEY.
+- Vedetta in Docker with the configuration of Home Assistant mounted: it writes link.json next to this integration, read at the start of
+  Home Assistant (__init__.py): Vedetta is offered as discovered and the person only confirms; a new address updates the entry.
+- Vedetta in Docker without that: the person writes its address and the key set in VEDETTA_INTEGRATION_KEY.
 Before an entry is made the app is asked once: a wrong key or an address that does not answer is said in the form."""
 from __future__ import annotations
 
@@ -61,6 +63,22 @@ class VedettaConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title=self._addon, data=self._found)
             errors["base"] = error
         return self.async_show_form(step_id="hassio_confirm", description_placeholders={"addon": self._addon}, errors=errors)
+
+    async def async_step_integration_discovery(self, discovery_info: dict[str, Any]) -> ConfigFlowResult:
+        self._found = {CONF_URL: discovery_info[CONF_URL], CONF_KEY: discovery_info[CONF_KEY]}
+        await self.async_set_unique_id(DOMAIN)
+        self._abort_if_unique_id_configured(updates=self._found)
+        self.context["title_placeholders"] = {"name": "Vedetta"}
+        return await self.async_step_docker_confirm()
+
+    async def async_step_docker_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            error = await self._try(self._found[CONF_URL], self._found[CONF_KEY])
+            if error is None:
+                return self.async_create_entry(title="Vedetta", data=self._found)
+            errors["base"] = error
+        return self.async_show_form(step_id="docker_confirm", description_placeholders={"url": self._found[CONF_URL]}, errors=errors)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         await self.async_set_unique_id(DOMAIN)

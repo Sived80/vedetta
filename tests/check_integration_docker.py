@@ -4,7 +4,9 @@ VEDETTA_INTEGRATION_KEY. Home Assistant has no session and sends no Origin:
 - with the key: /api/integration/cards and /check answer (no session, no same-origin, no X-Vedetta-Request needed);
 - without it, with a wrong one, or with a key shorter than 24 characters set on the host: 401;
 - the key opens nothing else (the rest of the API still wants the session);
-- nothing is copied or announced (no Supervisor).
+- nothing is announced (no Supervisor); without the configuration of Home Assistant mounted at /homeassistant nothing is copied;
+- with it mounted, the integration is copied there with link.json next to it (the address of Vedetta and the key): the integration offers
+  Vedetta as discovered, as with the app; without a key set on the host, the key is made once and kept in /data.
 Invented addresses only (192.0.2.x).
     python tools/run_test.py check_integration_docker.py"""
 import os
@@ -55,8 +57,27 @@ check(integration_key.key() is None and web.get("/api/integration/cards", header
       "a key shorter than 24 characters is refused")
 os.environ.pop("VEDETTA_INTEGRATION_KEY")
 check(web.get("/api/integration/cards", headers=GOOD).status_code == 401, "no key set on the host: the integration cannot get in")
+import json  # noqa: E402
+from pathlib import Path  # noqa: E402
+integration_link.HA_CONFIG = Path(tempfile.mkdtemp()) / "not-mounted"
 integration_link.start()
-check(integration_link._task is None, "Docker: nothing copied, nothing announced")
+check(integration_link._task is None, "Docker without the configuration of Home Assistant: nothing copied, nothing announced")
+
+cfg = Path(tempfile.mkdtemp())
+check(integration_link.docker_link(config=cfg, own="192.0.2.5", port="8765") == "installed", "the configuration mounted: the integration is copied")
+dst = cfg / "custom_components" / "vedetta"
+link = json.loads((dst / "link.json").read_text(encoding="utf-8")) if (dst / "link.json").is_file() else {}
+made = integration_key.key()
+check(link.get("url") == "http://192.0.2.5:8765" and link.get("key") == made and len(made or "") >= 24, "link.json: the address of Vedetta and the key made once: %r" % link)
+check(web.get("/api/integration/cards", headers={"Authorization": "Bearer %s" % made}).status_code == 200, "that key opens the paths of the cards")
+check(integration_link.tree_digest(dst) == integration_link.tree_digest(integration_link.SOURCE), "link.json is not part of the integration: the copy is still the same")
+check(integration_link.docker_link(config=cfg, own="192.0.2.5", port="8765") == "same" and (dst / "link.json").is_file(), "the next start: nothing to copy, the link stays")
+integration_link.docker_link(config=cfg, own="192.0.2.6", port="8765")
+check(json.loads((dst / "link.json").read_text(encoding="utf-8"))["url"] == "http://192.0.2.6:8765", "a new address of Vedetta: the link follows it")
+os.environ["VEDETTA_INTEGRATION_KEY"] = KEY
+integration_link.docker_link(config=cfg, own="192.0.2.6", port="8765")
+check(json.loads((dst / "link.json").read_text(encoding="utf-8"))["key"] == KEY, "a key set on the host is the one written")
+os.environ.pop("VEDETTA_INTEGRATION_KEY")
 
 print("ALL OK" if not failed else "FAILED: %d" % failed)
 sys.exit(1 if failed else 0)

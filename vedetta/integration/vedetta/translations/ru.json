@@ -6,6 +6,10 @@
         "title": "Vedetta",
         "description": "Подключить Home Assistant к приложению {addon}? Две его карточки, обзор и радар, станут доступны на ваших панелях."
       },
+      "docker_confirm": {
+        "title": "Vedetta",
+        "description": "Подключить Home Assistant к Vedetta по адресу {url}? Две его карточки, обзор и радар, станут доступны на ваших панелях."
+      },
       "user": {
         "title": "Vedetta",
         "description": "Vedetta в Docker: её адрес и ключ, заданный в VEDETTA_INTEGRATION_KEY.",

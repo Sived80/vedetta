@@ -6,7 +6,8 @@ need this key in the header `Authorization: Bearer <key>`; nothing else opens th
 - Under the Supervisor the key is made once (a random secret, the file integration_key in /data, mode 600) and given to Home Assistant
   through the discovery of the Supervisor (ha/integration_link.py): the person only presses Configure.
 - In Docker the key is the secret "integration_key" (VEDETTA_INTEGRATION_KEY_FILE, /run/secrets/integration_key or
-  VEDETTA_INTEGRATION_KEY): without it the paths answer 401 and the integration cannot be added (DOCKER.md).
+  VEDETTA_INTEGRATION_KEY) when one is set; a secret too short is refused (None: the paths answer 401). Without one the key is made once in
+  /data, as under the Supervisor: with the configuration of Home Assistant mounted, ha/integration_link.py hands it over in link.json.
 The comparison takes the same time whatever the key sent (secrets.compare_digest)."""
 import os
 import secrets
@@ -27,7 +28,8 @@ def key() -> str | None:
     global _cached
     if runtime.is_docker():
         value = runtime.secret(KEY_FILE)
-        return value if value and len(value) >= MIN_LENGTH else None
+        if value:
+            return value if len(value) >= MIN_LENGTH else None
     with _lock:
         if _cached is None:
             _cached = _load_or_make()

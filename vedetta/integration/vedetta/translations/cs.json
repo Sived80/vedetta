@@ -6,6 +6,10 @@
         "title": "Vedetta",
         "description": "Propojit Home Assistant s aplikací {addon}? Její dvě karty, přehled a radar, budou dostupné ve vašich nástěnkách."
       },
+      "docker_confirm": {
+        "title": "Vedetta",
+        "description": "Propojit Home Assistant s Vedettou na {url}? Její dvě karty, přehled a radar, budou dostupné ve vašich nástěnkách."
+      },
       "user": {
         "title": "Vedetta",
         "description": "Vedetta v Dockeru: její adresa a klíč nastavený ve VEDETTA_INTEGRATION_KEY.",

@@ -15,12 +15,20 @@ Vedetta on your dashboard.
 - **A Wi-Fi repeater or access point with old SSH is no longer a server** (#126): an SSH key type modern servers dropped years ago now says "old firmware", not "server".
 - **The doctor sees a small switch going down:** 4 fixed devices dropping together, on a network of any size.
 - **Log in English** (#121): the service log and its errors are in English, readable by anyone. The *Detailed* log of the page stays in your language.
-- **Docker: sign in through a trusted reverse proxy** (D#81): with `VEDETTA_AUTH_HEADER` the user name your forward-auth proxy sends logs you in.
 - **The export for the developer:** different devices no longer share one placeholder; a MAC inside a DHCP client identifier is hidden too.
 - **No more false `docker inspect` warning** at every start in the Home Assistant app.
 - **Supply chain:** every Python package pinned by hash, signed provenance of the images attached to the release.
 
-**Thank you** to temp for the proxy login, to a-bali, Yinmeout, csaccani and palinkas-jo-reggelt for the clear reports, the exports and the patience in testing.
+**For Docker users** (Home Assistant Container):
+- **The two cards install themselves:** one line of `docker-compose.yml` gives Vedetta the configuration folder of Home Assistant. After one restart Vedetta is under *Discovered*, press *Add*: nothing to type.
+- **Nmap and arp-scan inside the image,** from the compose file itself: `docker compose up -d --build`, and the first start needs no Internet.
+- **The update window gives the new image line,** ready to copy: its two commands alone downloaded the same version again.
+- **The compose file names the current release:** a new installation started from 1.2.1.
+- **Sign in through a trusted reverse proxy** (D#81): with `VEDETTA_AUTH_HEADER` the user name your forward-auth proxy sends logs you in.
+- **Images say what they are:** name, description and links to the guide in your update tools.
+- **To update:** write `1.3.0` in the image line, then `docker compose pull && docker compose up -d`.
+
+**Thank you** to temp for the proxy login, to Boebbele for asking for Docker and `latest`, to kim3ra-hub for the study of the repeater, to a-bali, Yinmeout, csaccani and palinkas-jo-reggelt for the clear reports, the exports and the patience in testing.
 
 ## 1.2.3 · Sestante
 Scans again on new installations.

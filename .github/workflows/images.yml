@@ -78,6 +78,10 @@ jobs:
             io.hass.name=Vedetta
             io.hass.arch=${{ matrix.arch }}
             io.hass.version=${{ steps.v.outputs.tag }}
+            org.opencontainers.image.title=Vedetta
+            org.opencontainers.image.description=Finds, recognises and watches the devices of your network and VLANs, for Home Assistant
+            org.opencontainers.image.url=https://github.com/${{ github.repository }}
+            org.opencontainers.image.documentation=https://github.com/Sived80/vedetta/blob/main/docs/DOCKER.md
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ steps.v.outputs.tag }}
@@ -126,7 +130,11 @@ jobs:
         run: |
           names=(-t "ghcr.io/sived80/vedetta:$TAG")
           if [ "$LATEST" = "true" ]; then names+=(-t "ghcr.io/sived80/vedetta:latest"); fi
+          # what the package page of GitHub and the update tools show for the index (the labels above are inside each image)
           docker buildx imagetools create "${names[@]}" \
+            --annotation "index:org.opencontainers.image.description=Finds, recognises and watches the devices of your network and VLANs, for Home Assistant" \
+            --annotation "index:org.opencontainers.image.source=https://github.com/Sived80/vedetta" \
+            --annotation "index:org.opencontainers.image.licenses=GPL-3.0-only" \
             "ghcr.io/sived80/amd64-vedetta:$TAG" "ghcr.io/sived80/aarch64-vedetta:$TAG"
           digest="$(docker buildx imagetools inspect "ghcr.io/sived80/vedetta:$TAG" --format '{{json .Manifest.Digest}}' | tr -d '"')"
           echo "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$'

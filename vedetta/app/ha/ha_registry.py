@@ -72,8 +72,8 @@ def ws_url() -> str | None:
 def missing_token() -> str:
     """Why there is no token, for the status shown on the page and the log."""
     if runtime.mode() == runtime.ADDON:
-        return "SUPERVISOR_TOKEN assente (fuori da Home Assistant o homeassistant_api spento)"
-    return "Home Assistant non configurato (VEDETTA_HA_URL e il token: vedi DOCKER.md)"
+        return "no SUPERVISOR_TOKEN (outside Home Assistant, or homeassistant_api off)"
+    return "Home Assistant not configured (VEDETTA_HA_URL and the token: see DOCKER.md)"
 
 
 def norm_mac(mac) -> str | None:

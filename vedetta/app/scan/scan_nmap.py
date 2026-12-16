@@ -159,7 +159,7 @@ async def _run_nmap(args: list[str], semaphore: asyncio.Semaphore | None = None)
     if sem.locked():
         logger.info("Queued (nmap busy): %s", label)
     async with sem, work_time.running():
-        logger.info("Avviata: %s", label)
+        logger.info("Started: %s", label)
         t0 = time.monotonic()
         proc = await asyncio.create_subprocess_exec(
             *nmap_command(args), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
@@ -232,22 +232,22 @@ def _nmap_code(args: list[str]) -> str:
 def _describe_nmap(args: list[str]) -> str:
     """Readable label for the log: what this nmap does, not the raw flags."""
     if "broadcast-upnp-info" in args:
-        return "ricerca SSDP/UPnP (tutta la LAN)"
+        return "SSDP/UPnP search (whole LAN)"
     if "broadcast-dhcp-discover" in args:
-        return "DHCP DISCOVER di prova (tutta la LAN)"
+        return "test DHCP DISCOVER (whole LAN)"
     if "--top-ports" in args:
-        return f"prova pilota (1000 porte) su {args[-1]}"
+        return f"pilot probe (1000 ports) on {args[-1]}"
     if "broadcast-igmp-discovery" in args:
-        return "ricerca IGMP (tutta la LAN)"
+        return "IGMP search (whole LAN)"
     if "ssl-cert,ssh-hostkey" in args:
-        return f"certificato TLS e chiave SSH su {args[-1]}"
+        return f"TLS certificate and SSH key on {args[-1]}"
     if "--traceroute" in args:
-        return f"percorso verso internet ({args[-1]})"
+        return f"route to the Internet ({args[-1]})"
     if "-sU" in args:
-        return f"SNMP/NetBIOS su {args[-1]}"
+        return f"SNMP/NetBIOS on {args[-1]}"
     if "-sV" in args:
-        return f"scansione completa (servizi, titolo) su {args[-1]}"
-    return f"scansione porte su {args[-1]}"
+        return f"full scan (services, title) on {args[-1]}"
+    return f"port scan on {args[-1]}"
 
 
 def _configured_host_timeout(args: list[str]) -> float | None:

@@ -13,13 +13,13 @@ the packages above. Licenses were read from the installed packages.
 
 | Package | Version | License |
 |---|---|---|
-| fastapi | 0.165.2 | MIT |
+| fastapi | 0.168.0 | MIT |
 | opentelemetry-api (pulled in by fastapi, pinned) | 1.46.1 | Apache-2.0 |
-| uvicorn (with the "standard" extras) | 0.55.0 | BSD-3-Clause |
+| uvicorn (with the "standard" extras) | 0.56.0 | BSD-3-Clause |
 | httpx | 0.29.0 | BSD-3-Clause |
 | PyYAML | 6.0.4 | MIT |
 | Jinja2 | 3.1.6 | BSD-3-Clause |
-| zeroconf | 0.154.0 | LGPL-2.1-or-later |
+| zeroconf | 0.154.1 | LGPL-2.1-or-later |
 | paho-mqtt | 2.2.0 | EPL-2.0 OR BSD-3-Clause |
 | PyNaCl | 1.6.2 | Apache-2.0 (the wheels include libsodium, ISC) |
 | tzdata | 2026.6 | Apache-2.0 |

@@ -28,7 +28,7 @@ def warn_new(fresh: list[dict], emit_alert: Callable[..., None]) -> None:
     for dev in fresh:
         label = newdevices.readable_label(dev)
         ip = dev["ip"] or "-"
-        message = f"Nuovo dispositivo in rete: {label} ({ip}) MAC {dev['mac'] or '-'}"
+        message = f"New device on the network: {label} ({ip}) MAC {dev['mac'] or '-'}"
         if alerts_on:
             emit_alert(message, "alert.new_device", label=label, ip=ip)
             sentinel_view.on_new_device(dev["mac"] or ip, label, ip, dev)

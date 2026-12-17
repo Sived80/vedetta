@@ -50,16 +50,39 @@ def italian_words(text: str, vocab: set) -> list[str]:
     return found or [w for w in WORD.findall(text) if re.search(r"[àèéìòù]", w)]
 
 
+def _strings(node):
+    for c in ast.walk(node):
+        if isinstance(c, ast.Constant) and isinstance(c.value, str):
+            yield c.lineno, c.value
+
+
+def _assigned(scope) -> dict:
+    """{variable: [values]} of the plain assignments in a function (or module): a text kept in a variable before it is logged."""
+    out: dict = {}
+    for node in ast.walk(scope):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    out.setdefault(target.id, []).append(node.value)
+    return out
+
+
 def log_texts(source: str):
-    """(line, text) of every string inside a call that writes the log."""
-    for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Call):
-            f = node.func
-            name = f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else ""
-            if name in CALLS:
-                for c in ast.walk(node):
-                    if isinstance(c, ast.Constant) and isinstance(c.value, str):
-                        yield c.lineno, c.value
+    """(line, text) of every string inside a call that writes the log, also through a variable assigned in the same function."""
+    tree = ast.parse(source)
+    scopes = [tree] + [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    for scope in scopes:
+        assigned = _assigned(scope)
+        for node in ast.walk(scope):
+            if isinstance(node, ast.Call):
+                f = node.func
+                name = f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else ""
+                if name in CALLS:
+                    yield from _strings(node)
+                    for arg in node.args:
+                        if isinstance(arg, ast.Name):
+                            for value in assigned.get(arg.id, []):
+                                yield from _strings(value)
 
 
 vocab = (vocabulary("it") - vocabulary("en") - vocabulary("de") - vocabulary("fr") - NOT_ITALIAN) | EXTRA_ITALIAN
@@ -79,14 +102,18 @@ for path in sorted(APP.rglob("*.py")):
                     for c in ast.walk(ret.value):
                         if isinstance(c, ast.Constant) and isinstance(c.value, str) and italian_words(c.value, vocab):
                             found.append("%s:%d %r %s" % (path.relative_to(APP).as_posix(), c.lineno, c.value[:80], italian_words(c.value, vocab)[:3]))
+found = list(dict.fromkeys(found))
 check(not found, "every log text is in English (%d in Italian)" % len(found))
 for f in found[:40]:
     print("     " + f)
 
 # The rule itself, on invented code.
 sample = 'log.info("Scansione fallita su %s", ip)\nlogger.warning("Scan failed on %s", ip)\nstate.emit_alert(f"{x}: porta aperta", "k")\n'
-hits = [t for _, t in log_texts(sample) if italian_words(t, vocab)]
-check(hits == ["Scansione fallita su %s", ": porta aperta"], "Italian log texts are found, English ones are not: %s" % hits)
+hits = sorted({t for _, t in log_texts(sample) if italian_words(t, vocab)})
+check(hits == [": porta aperta", "Scansione fallita su %s"], "Italian log texts are found, English ones are not: %s" % hits)
+sample = 'def f(x):\n    text = f"Dispositivo nuovo: {x}"\n    other = "Rete"\n    logger.info(text)\n'
+hits = sorted({t for _, t in log_texts(sample) if italian_words(t, vocab)})
+check(hits == ["Dispositivo nuovo: "], "a text kept in a variable and then logged is found too: %s" % hits)
 
 if failures:
     print("\n%d FAILED" % len(failures))

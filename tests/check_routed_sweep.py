@@ -108,7 +108,7 @@ assert sorted(r["ip"] for r in listed) == ["192.168.60.2", "192.168.60.5"] and a
 # 2) a device never seen: alerted once, "MAC -"
 ANSWER.add("192.168.60.7")
 asyncio.run(sweep())
-assert [(m, k) for m, k, _ in fake.alerts] == [("Nuovo dispositivo in rete: 192.168.60.7 (192.168.60.7) MAC -", "alert.new_device")], fake.alerts
+assert [(m, k) for m, k, _ in fake.alerts] == [("New device on the network: 192.168.60.7 (192.168.60.7) MAC -", "alert.new_device")], fake.alerts
 assert fake.alerts[0][2] == {"label": "192.168.60.7", "ip": "192.168.60.7"} and len(fake.lists) == 1, fake.alerts
 assert history.routed_rows("iot") and {r["ip"]: r for r in history.routed_rows("iot")}["192.168.60.7"]["status"] == "new"
 asyncio.run(sweep())
@@ -122,7 +122,7 @@ passive_store.set_enabled(True)
 passive_store.record_read([{"mac": "02:00:5e:60:00:08", "ip": "192.168.60.8", "host": "plug", "name": None, "online": True, "since": 1.0}], time.time())
 ANSWER.add("192.168.60.8")
 asyncio.run(sweep())
-assert fake.alerts[-1][0] == "Nuovo dispositivo in rete: plug (192.168.60.8) MAC 02:00:5E:60:00:08", fake.alerts
+assert fake.alerts[-1][0] == "New device on the network: plug (192.168.60.8) MAC 02:00:5E:60:00:08", fake.alerts
 assert {r["ip"]: r for r in history.routed_rows("iot")}["192.168.60.8"]["mac"] == "02:00:5E:60:00:08"
 
 
@@ -140,7 +140,7 @@ maclayer.observe_pass = no_pass
 ANSWER.add("192.168.60.9")
 visible, ignored = asyncio.run(scan_routes._run_quick_scan())
 assert "192.168.60.9" in [h["ip"] for h in visible] and "192.168.60.3" not in [h["ip"] for h in visible], visible
-assert fake.alerts[-1][0].startswith("Nuovo dispositivo in rete: 192.168.60.9 ") and len(fake.alerts) == 3, fake.alerts
+assert fake.alerts[-1][0].startswith("New device on the network: 192.168.60.9 ") and len(fake.alerts) == 3, fake.alerts
 
 # 5) the counts
 got = routedwatch.counts()

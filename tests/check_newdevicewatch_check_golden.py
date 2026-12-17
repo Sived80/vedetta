@@ -193,7 +193,7 @@ assert out["sample"] == want["sample"]
 kinds = [{e[0] for e in c["log"]} for c in cases]
 names = [[e[0] for e in c["log"]] for c in cases]
 assert sum(1 for k in kinds if "emit_alert" in k) > 600 and sum(1 for k in kinds if "emit" in k) > 600 and sum(1 for k in kinds if "evaluate" in k) > 2000
-assert sum(1 for c in cases if any(e[0] == "info" and e[1].startswith("Nuovo dispositivo") for e in c["log"])) > 400
+assert sum(1 for c in cases if any(e[0] == "info" and e[1].startswith("New device on the network") for e in c["log"])) > 400
 assert sum(1 for c in cases if any(e[0] == "exception" for e in c["log"])) > 200 and sum(1 for c in cases if "exception" in c) > 20
 assert sum(1 for k in kinds if "get_local_network" in k) > 800 and sum(1 for k in kinds if "get_local_network" not in k and "evaluate" in k) > 800
 assert sum(1 for c in cases if c["state"][2] not in (None, "192.168.1.4", "")) > 300 and sum(1 for c in cases if c["state"][1] == []) > 2000

@@ -62,5 +62,5 @@ assert len(events) == 2, "another address without MAC: the list changed"
 newdevicewatch.settings.alerts_enabled = lambda: True
 newdevicewatch.warn_new([newdevices.routed_entry({"mac": None, "ip": "192.168.60.7", "hostname": None, "first_seen": now, "network": "iot"})],
                         lambda message, key, **params: alerts.append((message, key, params)))
-assert alerts == [("Nuovo dispositivo in rete: 192.168.60.7 (192.168.60.7) MAC -", "alert.new_device", {"label": "192.168.60.7", "ip": "192.168.60.7"})], alerts
+assert alerts == [("New device on the network: 192.168.60.7 (192.168.60.7) MAC -", "alert.new_device", {"label": "192.168.60.7", "ip": "192.168.60.7"})], alerts
 print("check_routed_new: ok")

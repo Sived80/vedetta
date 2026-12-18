@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0
+## 1.3.0 · Plancia
 Vedetta on your dashboard.
 
 - **Two cards for your Home Assistant dashboards:** an overview and the radar. The app installs a small integration; after one restart Vedetta appears under *Discovered*, press *Add*. No HACS needed.
@@ -28,7 +28,7 @@ Vedetta on your dashboard.
 - **Images say what they are:** name, description and links to the guide in your update tools.
 - **To update:** write `1.3.0` in the image line, then `docker compose pull && docker compose up -d`.
 
-**Thank you** to temp for the proxy login, to Boebbele for asking for Docker and `latest`, to kim3ra-hub for the study of the repeater, to a-bali, Yinmeout, csaccani and palinkas-jo-reggelt for the clear reports, the exports and the patience in testing.
+**Thank you** to temp for the proxy login, to Boebbele for asking for Docker and `latest`, to kim3ra-hub for the study of the repeater, to StefanHoferichter for the export of the old SSH repeater, to a-bali, Yinmeout, csaccani and palinkas-jo-reggelt for the clear reports, the exports and the patience in testing.
 
 ## 1.2.3 · Sestante
 Scans again on new installations.

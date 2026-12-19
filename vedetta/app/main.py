@@ -29,7 +29,7 @@ from .routes import brands as routes_brands, export_routes as routes_export, ign
 from .routes import network_routes as routes_network, auth_routes as routes_auth, studio_routes as routes_studio, integration_routes as routes_integration
 from .ha.mqtt_ha import service as mqtt_service
 from .state import state
-from .sse import SSE_HEADERS, _sse  # noqa: F401
+from .sse import SSE_HEADERS, _sse, watch_stop_signals  # noqa: F401
 from .routes.scan_routes import SCAN_INFO_KEYS, _quick_scan, _run_quick_scan, api_scan_cancel, api_scan_deep, api_scan_quick  # noqa: F401
 from .routes import scan_routes as routes_scan_routes
 from .routes.device_routes import _bg, _bg_tasks, _watch_wake, api_device_delete, api_device_override, api_device_presence, api_device_rename, api_device_wake, api_devices_add, api_devices_rescan  # noqa: F401
@@ -76,6 +76,7 @@ async def lifespan(_: FastAPI):
     sentinel_view.add_sender(ha_notify.sender)   # the Sentinel's messages reach Home Assistant: events and the chosen notify service
     _journal_damaged_settings()
     routes_auth.announce_setup()   # Docker with no password yet: the one-time code of the first setup, in the log
+    watch_stop_signals()   # SIGTERM ends the live streams of the page at once, so the stop below runs
     logger.info("Service started")
     yield
     dhcp.stop(dhcp_transport)   # closes the listener and writes the DHCP memory not yet saved

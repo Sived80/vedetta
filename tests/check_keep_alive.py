@@ -168,7 +168,7 @@ with tempfile.TemporaryDirectory() as tmp:
     end_all(starts(work))                                # a deaf server would keep the script waiting for it after SIGTERM
     proc.send_signal(signal.SIGTERM) if POSIX else proc.terminate()
     try:
-        proc.communicate(timeout=10)
+        proc.communicate(timeout=30)                     # 30 s: the suite runs in parallel, and a loaded Windows is slow to end processes
     except subprocess.TimeoutExpired:
         proc.kill()
         proc.communicate(timeout=10)

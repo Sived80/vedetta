@@ -5,6 +5,8 @@ close") and the container is killed first: the Supervisor of Home Assistant gave
 S6_KILL_GRACETIME, 3 s by default, then SIGKILL), and the next start said "Previous run stopped WITHOUT a clean shutdown".
 - uvicorn, started with the arguments of run.sh and of docker-run.sh, closes an open stream and runs the lifespan shutdown within
   a few seconds of SIGTERM;
+- SIGTERM ends the streams of the page by themselves (app/sse.py): no "Exception in ASGI application" in the log of the app;
+- every live stream of the routes goes through until_stopping, and the lifespan watches the stop signals;
 - the image leaves s6 and the Supervisor enough time for that shutdown.
     python tests/check_clean_stop.py"""
 import os
@@ -32,7 +34,9 @@ def check(ok, what):
 
 
 FAKE = r'''
-import asyncio, os
+import asyncio, os, sys
+sys.path.insert(0, os.environ["CLEAN_STOP_APP"])
+from app.sse import until_stopping, watch_stop_signals
 from contextlib import asynccontextmanager
 from starlette.applications import Starlette
 from starlette.responses import StreamingResponse
@@ -42,6 +46,7 @@ MARK = os.environ["CLEAN_STOP_MARK"]
 
 @asynccontextmanager
 async def lifespan(app):
+    watch_stop_signals()                # as main.py does
     yield
     with open(MARK, "w") as f:          # what Vedetta does last: lifecycle.stop writes "clean" in run.json
         f.write("clean")
@@ -52,7 +57,7 @@ async def events():
         await asyncio.sleep(0.2)
 
 async def stream(request):
-    return StreamingResponse(events(), media_type="text/event-stream")
+    return StreamingResponse(until_stopping(events()), media_type="text/event-stream")
 
 app = Starlette(routes=[Route("/events", stream)], lifespan=lifespan)
 '''
@@ -109,27 +114,28 @@ def open_stream(port):
     return sock, b"event: ping" in data
 
 
-def stop_with_stream_open(script: str, work: Path) -> float | None:
-    """Seconds from SIGTERM to the lifespan shutdown, or None when it does not come within 10 s."""
+def stop_with_stream_open(script: str, work: Path) -> tuple[float | None, str]:
+    """Seconds from SIGTERM to the lifespan shutdown (None when it does not come within 10 s), and the log of uvicorn."""
     port = free_port()
     mark = work / ("clean-" + script)
     (work / "fakeapp.py").write_text(FAKE, encoding="utf-8")
     cmd = [sys.executable, "-m", "uvicorn", "fakeapp:app", "--app-dir", str(work)] + fill(uvicorn_args(script), port)
-    env = {**os.environ, "CLEAN_STOP_MARK": str(mark)}
+    env = {**os.environ, "CLEAN_STOP_MARK": str(mark), "CLEAN_STOP_APP": str(APP)}
+    log = work / ("log-" + script)
     kwargs = {} if os.name != "nt" else {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
-    proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kwargs)  # noqa: S603
+    proc = subprocess.Popen(cmd, env=env, stdout=log.open("w"), stderr=subprocess.STDOUT, **kwargs)  # noqa: S603
     sock = None
     try:
         if not until(lambda: _answers(port), 20):
             check(False, "%s: the test server starts" % script)
-            return None
+            return None, ""
         sock, ok = open_stream(port)
         check(ok, "%s: the stream is open before the stop" % script)
         began = time.monotonic()
         proc.send_signal(signal.SIGTERM if os.name != "nt" else signal.CTRL_BREAK_EVENT)
-        if not until(mark.exists, 10):
-            return None
-        return time.monotonic() - began
+        took = time.monotonic() - began if until(mark.exists, 10) else None
+        proc.wait(timeout=10) if took is not None else None
+        return took, log.read_text(encoding="utf-8", errors="replace")
     finally:
         if sock:
             sock.close()
@@ -155,14 +161,25 @@ timeout = re.search(r"^timeout:\s*(\d+)", config, re.M)
 check(timeout and grace and int(timeout.group(1)) * 1000 > int(grace.group(1)),
       "the Supervisor waits longer than s6 before it kills the app (config.yaml timeout)")
 
-# ---- 2) with a stream open, SIGTERM still ends in a lifespan shutdown, quickly
+# ---- 2) every live stream ends when the service stops
+routes = APP / "app" / "routes"
+for path in sorted(routes.glob("*.py")):
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if "StreamingResponse(" in line and "text/event-stream" in line:
+            check("StreamingResponse(until_stopping(" in line, "%s: the live stream ends when Vedetta stops: %s" % (path.name, line.strip()))
+main = (APP / "app" / "main.py").read_text(encoding="utf-8")
+lifespan = main.split("async def lifespan", 1)[-1]
+check("watch_stop_signals()" in lifespan.split("yield", 1)[0], "the lifespan start watches the stop signals")
+
+# ---- 3) with a stream open, SIGTERM still ends in a lifespan shutdown, quickly
 with tempfile.TemporaryDirectory() as tmp:
     for name in ("run.sh", "docker-run.sh"):
         check(uvicorn_args(name), "%s starts uvicorn with app.main:app" % name)
-        took = stop_with_stream_open(name, Path(tmp))
+        took, log = stop_with_stream_open(name, Path(tmp))
         check(took is not None and took <= BUDGET_S,
               "%s: with a stream open the lifespan shutdown comes within %.0f s of SIGTERM (%s)"
               % (name, BUDGET_S, "never" if took is None else "%.1f s" % took))
+        check("ERROR" not in log and "Traceback" not in log, "%s: the stop leaves no error in the log of the app: %r" % (name, log[-600:]))
 
 if failed:
     print("%d FAILED" % failed)

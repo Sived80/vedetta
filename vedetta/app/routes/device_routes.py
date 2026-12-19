@@ -16,7 +16,7 @@ from ..networks import registry
 from ..recognition import naming
 from ..scan import pipeline, scan_common, scanner, touch_policy, wol
 from ..scan.rescan import rescan_device
-from ..sse import SSE_HEADERS, _sse
+from ..sse import SSE_HEADERS, _sse, until_stopping
 from ..state import state
 from ..storage import blocklist, devices_config, ignored_cards, journal, newdevices, removed_cards
 from ..storage.history import history
@@ -426,7 +426,7 @@ async def api_devices_rescan(request: Request):
     state.rescan_started([d["id"] for d in devices])
     batch = await _prepare_batch_or_release(devices)
     tasks = _start_rescans(devices, batch)
-    return StreamingResponse(_rescan_stream(devices, tasks), media_type="text/event-stream", headers=SSE_HEADERS)
+    return StreamingResponse(until_stopping(_rescan_stream(devices, tasks)), media_type="text/event-stream", headers=SSE_HEADERS)
 
 
 async def _local_devices_of(ids: set) -> list[dict]:

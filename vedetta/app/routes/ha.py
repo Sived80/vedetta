@@ -31,6 +31,7 @@ from ..state import state
 from ..recognition import evidence
 from ..ha import ha_registry
 from ..assets import static_version
+from ..sse import until_stopping
 from .bodies import json_dict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -407,7 +408,7 @@ async def api_ha_events(request: Request, rev: int = 0):
         finally:
             state.unsubscribe(queue)
 
-    return StreamingResponse(stream(), media_type="text/event-stream", headers=SSE_HEADERS)
+    return StreamingResponse(until_stopping(stream()), media_type="text/event-stream", headers=SSE_HEADERS)
 
 
 PING_SECONDS = 15      # a quiet stream sends a ping this often, so a proxy does not close it and a gone client is noticed

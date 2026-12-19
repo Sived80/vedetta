@@ -22,9 +22,9 @@ COPY VERSION /app/VERSION
 COPY LICENSE NOTICE /app/
 COPY app /app/app
 COPY integration /app/integration
-COPY run.sh docker-run.sh install-tools.sh /
+COPY run.sh docker-run.sh install-tools.sh keep-alive.sh /
 COPY vedetta-passwd /usr/local/bin/vedetta-passwd
-RUN chmod a+x /run.sh /docker-run.sh /install-tools.sh /usr/local/bin/vedetta-passwd
+RUN chmod a+x /run.sh /docker-run.sh /install-tools.sh /keep-alive.sh /usr/local/bin/vedetta-passwd
 # Docker (Home Assistant Container): the page of the app; under the Supervisor the port is the ingress one and this changes nothing.
 EXPOSE 8765
 

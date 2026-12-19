@@ -10,7 +10,7 @@ arch:
   - aarch64
 startup: application
 boot: auto
-# No watchdog address: the port is chosen by the Supervisor (ingress_port 0), so run.sh asks /healthz itself and stops the app if it hangs.
+# No watchdog address: the port is chosen by the Supervisor (ingress_port 0), so keep-alive.sh asks /healthz itself and starts a hung app again.
 init: false
 # Read-only access to the Home Assistant registries, for the name, brand, model and area of devices.
 homeassistant_api: true

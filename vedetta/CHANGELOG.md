@@ -16,6 +16,7 @@ Vedetta on your dashboard.
 - **The doctor sees a small switch going down:** 4 fixed devices dropping together, on a network of any size.
 - **Log in English** (#121): the service log and its errors are in English, readable by anyone. The *Detailed* log of the page stays in your language.
 - **The export for the developer:** different devices no longer share one placeholder; a MAC inside a DHCP client identifier is hidden too.
+- **Vedetta starts itself again after a freeze:** when the host stalls for minutes and Vedetta stops answering, it is started again inside the app, also with the *Watchdog* of the app off. Before, it stayed stopped until started by hand.
 - **No more false `docker inspect` warning** at every start in the Home Assistant app.
 - **Supply chain:** every Python package pinned by hash, signed provenance of the images attached to the release.
 

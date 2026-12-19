@@ -49,26 +49,13 @@ else
     bashio::log.info "MQTT not configured: publishing to Home Assistant is off"
 fi
 
-# The Supervisor cannot watch a port it chose at random: the app is watched from here. Three /healthz in a row without an
-# answer (a hung service) stop it, and the Supervisor starts it again when its watchdog is on. /healthz answers on localhost.
-(
-    sleep 180
-    fails=0
-    while sleep 60; do
-        if curl -fs -m 10 "http://127.0.0.1:${VEDETTA_PORT}/healthz" > /dev/null; then fails=0; else fails=$((fails + 1)); fi
-        if [ "${fails}" -ge 3 ]; then
-            bashio::log.warning "Vedetta does not answer: stopped, to be started again"
-            kill "$$"
-            exit 0
-        fi
-    done
-) &
-
 # nmap and arp-scan: installed at the first start (install-tools.sh, shared with docker-run.sh).
 log_info() { bashio::log.info "$*"; }
 . /install-tools.sh log_info
 
 cd /app
 bashio::log.info "Starting Vedetta on port ${VEDETTA_PORT}"
-exec /opt/venv/bin/python -m uvicorn app.main:app \
+# The Supervisor cannot watch a port it chose at random: keep-alive.sh watches /healthz (on localhost) and starts a hung service again
+# here, also with the watchdog of the app off.
+exec /keep-alive.sh /opt/venv/bin/python -m uvicorn app.main:app \
     --host 0.0.0.0 --port "${VEDETTA_PORT}" --workers 1 --log-level "${LOG_LEVEL}"

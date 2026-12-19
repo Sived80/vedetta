@@ -27,21 +27,6 @@ else
     log "Home Assistant not configured (VEDETTA_HA_URL): Vedetta works on its own, without the data of Home Assistant"
 fi
 
-# The same self-watch as the app of Home Assistant: three /healthz in a row without an answer (a hung service) stop the container, and
-# the restart policy of Compose (restart: unless-stopped) starts it again. /healthz answers only inside the container.
-(
-    sleep 180
-    fails=0
-    while sleep 60; do
-        if curl -fs -m 10 "http://127.0.0.1:${VEDETTA_PORT}/healthz" > /dev/null; then fails=0; else fails=$((fails + 1)); fi
-        if [ "${fails}" -ge 3 ]; then
-            log "Vedetta does not answer: stopped, to be started again"
-            kill "$$"
-            exit 0
-        fi
-    done
-) &
-
 . /install-tools.sh log
 
 cd /app
@@ -59,6 +44,8 @@ log "Starting Vedetta on port ${VEDETTA_PORT}"
 # Behind a reverse proxy the scheme and the address of the client come from X-Forwarded-* only for the proxies listed in
 # VEDETTA_TRUSTED_PROXIES (default: the host itself, 127.0.0.1); anyone else cannot pretend to be HTTPS or another address. The app does
 # it itself (app/forwarded.py), after keeping the address that really opened the connection: so uvicorn runs with --no-proxy-headers.
-exec /opt/venv/bin/python -m uvicorn app.main:app \
+# keep-alive.sh: the same self-watch as the app of Home Assistant (a hung service is started again in this container); /healthz
+# answers only inside the container.
+exec /keep-alive.sh /opt/venv/bin/python -m uvicorn app.main:app \
     --host "${VEDETTA_BIND:-0.0.0.0}" --port "${VEDETTA_PORT}" --workers 1 --log-level "${LOG_LEVEL}" \
     --no-proxy-headers --no-server-header

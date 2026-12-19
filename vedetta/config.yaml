@@ -12,6 +12,8 @@ startup: application
 boot: auto
 # No watchdog address: the port is chosen by the Supervisor (ingress_port 0), so keep-alive.sh asks /healthz itself and starts a hung app again.
 init: false
+# Seconds the Supervisor waits for the app to stop before it kills it: more than S6_KILL_GRACETIME in the Dockerfile (15 s).
+timeout: 20
 # Read-only access to the Home Assistant registries, for the name, brand, model and area of devices.
 homeassistant_api: true
 # The integration of the two dashboard cards: the app copies it into custom_components/vedetta of the Home Assistant configuration (the only

@@ -46,6 +46,7 @@ log "Starting Vedetta on port ${VEDETTA_PORT}"
 # it itself (app/forwarded.py), after keeping the address that really opened the connection: so uvicorn runs with --no-proxy-headers.
 # keep-alive.sh: the same self-watch as the app of Home Assistant (a hung service is started again in this container); /healthz
 # answers only inside the container.
+# --timeout-graceful-shutdown 1: the live stream of an open page never ends by itself; after 1 s uvicorn closes it and Vedetta closes properly.
 exec /keep-alive.sh /opt/venv/bin/python -m uvicorn app.main:app \
-    --host "${VEDETTA_BIND:-0.0.0.0}" --port "${VEDETTA_PORT}" --workers 1 --log-level "${LOG_LEVEL}" \
+    --host "${VEDETTA_BIND:-0.0.0.0}" --port "${VEDETTA_PORT}" --workers 1 --log-level "${LOG_LEVEL}" --timeout-graceful-shutdown 1 \
     --no-proxy-headers --no-server-header

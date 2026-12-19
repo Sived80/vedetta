@@ -8,6 +8,9 @@ FROM ghcr.io/home-assistant/base:3.24-2026.11.1@sha256:5021aac8a4b7f2a1397e23a97
 # Nmap and arp-scan are NOT installed here: run.sh installs them from Alpine when the app starts on Home Assistant, so the published image
 # never carries them (the Nmap licence, NPSL section 3, binds a program made to run Nmap that is distributed WITH Nmap; decision C, 20/11).
 RUN apk add --no-cache python3 py3-pip iputils curl bash
+# Stopping: s6 sends SIGTERM and kills after S6_KILL_GRACETIME (3 s by default), before Vedetta had closed properly (the lifespan
+# shutdown saves the DHCP memory and the cards). 15 s; config.yaml makes the Supervisor wait longer than that.
+ENV S6_KILL_GRACETIME=15000
 
 WORKDIR /app
 

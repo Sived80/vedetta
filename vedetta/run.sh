@@ -57,5 +57,6 @@ cd /app
 bashio::log.info "Starting Vedetta on port ${VEDETTA_PORT}"
 # The Supervisor cannot watch a port it chose at random: keep-alive.sh watches /healthz (on localhost) and starts a hung service again
 # here, also with the watchdog of the app off.
+# --timeout-graceful-shutdown 1: the live stream of an open page never ends by itself; after 1 s uvicorn closes it and Vedetta closes properly.
 exec /keep-alive.sh /opt/venv/bin/python -m uvicorn app.main:app \
-    --host 0.0.0.0 --port "${VEDETTA_PORT}" --workers 1 --log-level "${LOG_LEVEL}"
+    --host 0.0.0.0 --port "${VEDETTA_PORT}" --workers 1 --log-level "${LOG_LEVEL}" --timeout-graceful-shutdown 1

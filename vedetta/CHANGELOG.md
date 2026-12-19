@@ -18,6 +18,7 @@ Vedetta on your dashboard.
 - **The export for the developer:** different devices no longer share one placeholder; a MAC inside a DHCP client identifier is hidden too.
 - **The type and family menus of a card fit the screen** (#133): when the row is low in the card, as on a phone, they open upwards. Before, the last families, *Appliances* among them, were past the bottom of the screen.
 - **Vedetta starts itself again after a freeze:** when the host stalls for minutes and Vedetta stops answering, it is started again inside the app, also with the *Watchdog* of the app off. Before, it stayed stopped until started by hand.
+- **An update with the page open saves everything:** the live view of the page kept Vedetta waiting at the stop, and the last minutes (DHCP names, cards) could be lost.
 - **No more false `docker inspect` warning** at every start in the Home Assistant app.
 - **Supply chain:** every Python package pinned by hash, signed provenance of the images attached to the release.
 

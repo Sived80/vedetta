@@ -166,6 +166,25 @@ const shownTiles = () => [...doc.querySelectorAll("#groups .tile")].filter((el) 
     await wait(80);
     const last = posted[posted.length - 1];
     check(last && /\/api\/devices\/d21\/override$/.test(last.url) && JSON.stringify(last.body) === '{"family":"security"}', "the family chosen is saved: " + JSON.stringify(last));
+
+    // #133: the family row low in the card (a phone): the menu opened downwards with at least 160 px, past the bottom of the screen, and
+    // «Appliances» could not be reached. It opens upwards when there is more room above, and never goes past the screen.
+    const H = dom.window.innerHeight;
+    let top = 0;                                          // the card was drawn again after the choice: the button is looked up each time
+    const btn = () => { const b = dlg.querySelector('[data-act="family-menu"]'); b.getBoundingClientRect = () => ({ top: top, bottom: top + 40, left: 200, right: 240, width: 40, height: 40 }); return b; };
+    const at = (t) => { top = t; };
+    const open = async () => { btn().click(); await wait(40); return dlg.querySelector(".type-menu"); };
+    const shut = async () => { if (dlg.querySelector(".type-menu")) { btn().click(); await wait(20); } };
+    at(H - 160);
+    let m = await open();
+    check(m && m.style.top === "auto" && m.style.bottom === (H - (H - 160) + 4) + "px", "a family row low on the screen opens the menu upwards: top " + (m && m.style.top) + ", bottom " + (m && m.style.bottom));
+    const fits = (x) => x && parseInt(x.style.maxHeight, 10) + (x.style.top === "auto" ? parseInt(x.style.bottom, 10) : parseInt(x.style.top, 10)) <= H;
+    check(fits(m), "and the menu stays inside the screen: top " + (m && m.style.top) + ", bottom " + (m && m.style.bottom) + ", max-height " + (m && m.style.maxHeight));
+    await shut();
+    at(100);
+    m = await open();
+    check(m && m.style.top === "144px" && parseInt(m.style.maxHeight, 10) === H - 140 - 16, "a row high on the screen opens it downwards, to the bottom of the screen: " + (m && m.style.top + " " + m.style.maxHeight));
+    await shut();
   }
   dlg.querySelector('[data-act="close"]') && dlg.querySelector('[data-act="close"]').click();
   await wait(60);

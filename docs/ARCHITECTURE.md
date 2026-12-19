@@ -364,7 +364,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/live.js` | 283 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/log.js` | 169 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-attrs.js` | 257 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/more-edit.js` | 580 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/more-edit.js` | 582 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-evidence.js` | 151 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-graph.js` | 145 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/more-info.js` | 106 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

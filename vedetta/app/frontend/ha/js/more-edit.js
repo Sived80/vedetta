@@ -123,6 +123,20 @@ function saveOverride(d, body, atOnce) {
 // Type dropdown menu (Auto + the ten groups) and, for a smart home or printer card, the family one (Auto + the families of its group): inside the dialog (it is
 // modal), with the same rules as the other menus (closes with Esc, click outside and scroll; opening one closes the others).
 var typeMenu = null;
+// Where a menu of a card row opens: below its button, or above it when there is more room above (a row low in the card, on a phone: the
+// last items of a menu opened downwards were past the bottom of the screen, #133).
+function placeMenu(m, btn) {
+  const r = btn.getBoundingClientRect(), below = window.innerHeight - r.bottom - 16, above = r.top - 16;
+  if (below >= 320 || below >= above) {
+    m.style.top = Math.round(r.bottom + 4) + "px";
+    m.style.maxHeight = Math.max(200, below) + "px";
+  } else {
+    m.style.top = "auto";                              // .menu has a top of its own
+    m.style.bottom = Math.round(window.innerHeight - r.top + 4) + "px";
+    m.style.maxHeight = Math.max(200, above) + "px";
+  }
+  m.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + "px";
+}
 function closeTypeMenu() {
   if (typeMenu) { typeMenu.remove(); typeMenu = null; }
 }
@@ -142,10 +156,7 @@ function openTypeMenu(btn, d, what) {
     return '<button type="button" class="menu-item rp" role="menuitemradio" data-' + what + '="' + esc(it[0]) + '" aria-checked="' + (it[0] === cur) + '">' +
       (it[0] ? icon(p.icon(it[0])) : icon("auto-fix")) + "<span>" + esc(it[1]) + "</span></button>";
   }).join("");
-  const r = btn.getBoundingClientRect();
-  m.style.top = Math.round(r.bottom + 4) + "px";
-  m.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + "px";
-  m.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 16) + "px";
+  placeMenu(m, btn);
   dlg.appendChild(m);
   typeMenu = m;
   m.addEventListener("click", function (e) {
@@ -197,16 +208,7 @@ function openKindMenu(btn, d) {
     } else place();
   }).catch(function () { snack(t("js.ha.toast.error"), { kind: "error" }); });
   function place() {
-    const r = btn.getBoundingClientRect(), below = window.innerHeight - r.bottom - 16, above = r.top - 16;
-    if (below >= 320 || below >= above) {
-      m.style.top = Math.round(r.bottom + 4) + "px";
-      m.style.maxHeight = Math.max(200, below) + "px";
-    } else {
-      m.style.top = "auto";                            // .menu has a top of its own
-      m.style.bottom = Math.round(window.innerHeight - r.top + 4) + "px";
-      m.style.maxHeight = Math.max(200, above) + "px";
-    }
-    m.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + "px";
+    placeMenu(m, btn);
     dlg.appendChild(m);
     typeMenu = m;
     const input = m.querySelector("input");

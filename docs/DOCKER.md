@@ -160,7 +160,7 @@ from another machine, without logging in: you must get the login of the proxy, n
 
 ```bash
 cd /opt/vedetta
-nano docker-compose.yml          # the new version in the image line, e.g. ghcr.io/sived80/vedetta:1.2.3 (tools inside: the FROM line)
+nano docker-compose.yml          # the new version in the image line, e.g. ghcr.io/sived80/vedetta:1.3.0 (tools inside: the FROM line)
 docker compose pull && docker compose up -d
 ```
 
@@ -169,7 +169,7 @@ Vedetta never updates itself. It asks GitHub for the latest release every 12 hou
 Every image is built and signed on GitHub from the tagged commit. Anyone can check it:
 
 ```bash
-gh attestation verify oci://ghcr.io/sived80/vedetta:1.2.3 -R Sived80/vedetta
+gh attestation verify oci://ghcr.io/sived80/vedetta:1.3.0 -R Sived80/vedetta
 ```
 
 ## Tools inside the image
@@ -180,7 +180,7 @@ By default the container installs Nmap, its scripts and arp-scan from Alpine Lin
 docker compose up -d --build
 ```
 
-Vedetta then finds the tools and downloads nothing; every start writes their versions in the log (`Network tools: nmap …, nmap-scripts …, arp-scan …`). To update, change the version in the `FROM` line and run the same command again. Keep that image for yourself: the licences of the tools ([notices](../THIRD_PARTY_NOTICES.md)) are why the published image does not carry them. To pin the base by its digest too, write `FROM ghcr.io/sived80/vedetta:1.2.3@sha256:<digest>` (`docker buildx imagetools inspect ghcr.io/sived80/vedetta:1.2.3` shows it).
+Vedetta then finds the tools and downloads nothing; every start writes their versions in the log (`Network tools: nmap …, nmap-scripts …, arp-scan …`). To update, change the version in the `FROM` line and run the same command again. Keep that image for yourself: the licences of the tools ([notices](../THIRD_PARTY_NOTICES.md)) are why the published image does not carry them. To pin the base by its digest too, write `FROM ghcr.io/sived80/vedetta:1.3.0@sha256:<digest>` (`docker buildx imagetools inspect ghcr.io/sived80/vedetta:1.3.0` shows it).
 
 ## Backup and removal
 

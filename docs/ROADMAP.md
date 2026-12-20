@@ -4,12 +4,13 @@ What is built, release by release, and what is planned.
 
 [← Back to the README](../README.md)
 
-**Now: version 1.2.3 · Sestante**, released in December 2026. **36 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
+**Now: version 1.3.0 · Plancia**, released in December 2026. **34 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
 
 ## Release by release
 
 | Version | Date | What came with it |
 |---|---|---|
+| **1.3.0 · Plancia** | 20 Dec | Vedetta on your dashboard: two cards, no HACS · follows the theme of Home Assistant · one alert when a whole network goes down · quiet time for a watched device · laptops and phones in Wi-Fi power saving stay online · devices behind a repeater that lends its MAC · log in English · Docker: cards and tools set up from the compose file |
 | **1.2.3 · Sestante** | 12 Dec | Scans again on new Home Assistant installations (Supervisor 2026.12 no longer gives NET_RAW by default) |
 | **1.2.2 · Sestante** | 11 Dec | Quieter: a "Don't touch" switch on every card · battery devices no longer timed every cycle · "Add all" saves as it goes · up to 16 networks · Docker `latest` tag |
 | **1.2.1 · Sestante** | 6 Dec | Every text in your language: the Detailed log and the clues in Flows (#107) |
@@ -93,20 +94,18 @@ A ☐ is an idea with a place, not a promise of a date: Vedetta is a one-person,
 </details>
 
 <details>
-<summary><b>🖼️ Views</b> · 4</summary>
+<summary><b>🖼️ Views</b> · 3</summary>
 
 - ☐ Per-room view from Home Assistant areas
 - ☐ Topology map with certain links only *(later)*
 - ☐ Screenshot mode (masks MAC and IP) and a first-run screen
-- ☐ Compact Lovelace card *(later)*
 
 </details>
 
 <details>
-<summary><b>🐳 Docker</b> · 2</summary>
+<summary><b>🐳 Docker</b> · 1</summary>
 
 - ☐ A read-only API token for scripts (#80)
-- ☐ Single sign-on through a trusted proxy header (#81)
 
 </details>
 

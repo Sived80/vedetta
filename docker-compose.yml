@@ -12,14 +12,14 @@
 
 services:
   vedetta:
-    image: ghcr.io/sived80/vedetta:1.2.3          # a fixed version: update on purpose (DOCKER.md, "Update")
+    image: ghcr.io/sived80/vedetta:1.3.0          # a fixed version: update on purpose (DOCKER.md, "Update")
     # Nmap and arp-scan inside the image, so the first start needs no Internet (DOCKER.md, "Tools inside the image"): put a # before the
     # image line above, remove the # from the six lines below, then  docker compose up -d --build
     # image: vedetta-tools
     # pull_policy: build
     # build:
     #   dockerfile_inline: |
-    #     FROM ghcr.io/sived80/vedetta:1.2.3
+    #     FROM ghcr.io/sived80/vedetta:1.3.0
     #     RUN apk add --no-cache nmap nmap-scripts arp-scan
     container_name: vedetta
     restart: unless-stopped

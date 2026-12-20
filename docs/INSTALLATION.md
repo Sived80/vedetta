@@ -74,6 +74,8 @@ You copy the app folder into Home Assistant's `addons` folder, using the **Samba
 3. **Leave it running for at least 24 hours** (see [Troubleshooting](TROUBLESHOOTING.md#give-vedetta-24-hours-before-you-judge-it)). Vedetta is not learning: it collects clues, and some only arrive with time. Phones that were asleep announce their names when they wake up, the history bars (24 h and 7 days) fill in, and a deeper search runs every night. Expect most names to settle within a day. Devices that announce nothing (an iPhone with a private Wi-Fi address, for example) stay generic: set their name once by hand and it stays.
 4. Curious why it chose a name? The debug view lists every clue behind each name and brand.
 
+Want Vedetta on a dashboard? Two cards, overview and radar: [Dashboard cards](DASHBOARD_CARDS.md).
+
 Want to share devices back into Home Assistant? That needs an MQTT broker: see [MQTT (optional)](MQTT.md). Everything else works without it.
 
 **Updating:** when a new version is out, *Settings → Apps → Vedetta → Update*.
@@ -87,5 +89,7 @@ Want to share devices back into Home Assistant? That needs an MQTT broker: see [
 | `homeassistant_api` | Registry lookups (devices, entities, areas, integrations); for *Alerts* only, an event on the bus and the notify services you choose. |
 | MQTT service *(optional)* | Publishes only what you choose to share, if a broker is available. |
 | Ingress | UI reachable only through Home Assistant. |
+| Home Assistant configuration (read and write) | Only to copy the integration of the two [dashboard cards](DASHBOARD_CARDS.md) into `custom_components/vedetta`. Nothing else is written there. |
+| Discovery | Tells Home Assistant where the cards read their data: Vedetta shows up under *Discovered*. |
 
 </details>

@@ -54,7 +54,7 @@ The language is not an option: the page follows Home Assistant (`en`, `it`, `cs`
 
 ## Dashboard cards
 
-Vedetta brings two cards for your dashboards: an **overview** (counters, networks, devices offline now, new devices, latency, latest events) and the **radar**. At the first start of this version Home Assistant shows a notice: restart Home Assistant once. Then *Settings → Devices & services* shows **Vedetta** under *Discovered*: press *Add*. The two cards are now in the card picker of every dashboard ("Vedetta"). They follow your theme and your language, and the size you give them in the sections view.
+Vedetta brings two cards for your dashboards: an **overview** (counters, networks, devices offline now, new devices, latency, latest events) and the **radar**. At the first start of this version Home Assistant shows a notice: restart Home Assistant once. Then *Settings → Devices & services* shows **Vedetta** under *Discovered*: press *Add*. The two cards are now in the card picker of every dashboard ("Vedetta"). They follow your theme and your language, and the size you give them in the sections view. Options and what to do if they do not show: [Dashboard cards](https://github.com/Sived80/vedetta/blob/main/docs/DASHBOARD_CARDS.md).
 
 ## Sharing with Home Assistant (MQTT)
 

@@ -10,17 +10,15 @@
 
 </div>
 
-## New in 1.2: Flows
+## New in 1.3: on your dashboard
+
+**Two cards for your Home Assistant dashboards.** An overview (online, offline, networks, new devices, latest events) and the radar. No HACS: restart Home Assistant once, press *Add*. [How to install them](docs/DASHBOARD_CARDS.md).
+
+**Flows** *(1.2)* · watch it work: every question Vedetta asks and every answer, on a radar of your networks.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/flows-dark.webp"><img src="docs/images/flows-light.webp" alt="The Flows of Vedetta: a radar with one sector per network, the router in the middle, Vedetta and the Internet; dots go out to the devices and come back with their answers" width="720"></picture></p>
 
-**Watch it work.** No black box: every question Vedetta asks and every answer, as it happens. A card above the log, beta, on by default.
-
-**Radar** · one sector per network or VLAN, the exchanges going out and coming back.<br>
-**Flow** · where each device's type comes from: Vedetta, the announcements on the network, Home Assistant. Tap a step, see its way.<br>
-**Live** · every ping, ARP round and announcement, with its time or "no answer".
-
-<sub>[What's new in 1.2](vedetta/CHANGELOG.md)</sub>
+<sub>[What's new in 1.3](vedetta/CHANGELOG.md)</sub>
 
 ## See it
 

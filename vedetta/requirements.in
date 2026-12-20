@@ -2,7 +2,7 @@
 # The Python packages the app asks for. requirements.txt is made from this file and pins EVERY package (also the ones these pull in)
 # by version and by hash, so the image and the CI install exactly the files checked here (pip --require-hashes). Dependabot updates both.
 # To change a version by hand: edit this file, then run tools/ci/lock_requirements.sh (it compiles in the published image: Alpine, its Python).
-fastapi==0.168.0
+fastapi==0.168.1
 opentelemetry-api==1.46.1  # pulled in by fastapi without a version: 1.46.0 broke every request (tests/check_fastapi_answers.py)
 uvicorn[standard]==0.56.0
 httpx==0.29.0

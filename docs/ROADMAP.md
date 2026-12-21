@@ -10,7 +10,7 @@ What is built, release by release, and what is planned.
 
 | Version | Date | What came with it |
 |---|---|---|
-| **1.3.0 · Plancia** | 20 Dec | Vedetta on your dashboard: two cards, no HACS · follows the theme of Home Assistant · one alert when a whole network goes down · quiet time for a watched device · laptops and phones in Wi-Fi power saving stay online · devices behind a repeater that lends its MAC · log in English · Docker: cards and tools set up from the compose file |
+| **1.3.0 · Plancia** | 20 Dec | Vedetta on your dashboard: two cards, no Marketplace · follows the theme of Home Assistant · one alert when a whole network goes down · quiet time for a watched device · laptops and phones in Wi-Fi power saving stay online · devices behind a repeater that lends its MAC · log in English · Docker: cards and tools set up from the compose file |
 | **1.2.3 · Sestante** | 12 Dec | Scans again on new Home Assistant installations (Supervisor 2026.12 no longer gives NET_RAW by default) |
 | **1.2.2 · Sestante** | 11 Dec | Quieter: a "Don't touch" switch on every card · battery devices no longer timed every cycle · "Add all" saves as it goes · up to 16 networks · Docker `latest` tag |
 | **1.2.1 · Sestante** | 6 Dec | Every text in your language: the Detailed log and the clues in Flows (#107) |

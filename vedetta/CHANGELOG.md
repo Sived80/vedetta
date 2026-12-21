@@ -17,7 +17,7 @@
 ## 1.3.0 · Plancia
 Vedetta on your dashboard.
 
-- **Two cards for your Home Assistant dashboards:** an overview and the radar. The app installs a small integration; after one restart Vedetta appears under *Discovered*, press *Add*. No HACS needed.
+- **Two cards for your Home Assistant dashboards:** an overview and the radar. The app installs a small integration; after one restart Vedetta appears under *Discovered*, press *Add*. Nothing from the Marketplace (formerly HACS) needed.
 - **Follows the theme of Home Assistant** (D#111): a new choice *As Home Assistant*, the default inside Home Assistant. Glass themes show through the cards as on a dashboard.
 - **One alert when a whole network goes down:** a VLAN of 8 watched cameras with its router down sends one message, not 8 lines, and one when it is back.
 - **Quiet time for a watched device:** tap its bell for a pause (1 hour, 8 hours, until it is back) or weekly hours, like a NAS off every night. A "down" during quiet time is held, not lost.

@@ -1,6 +1,6 @@
 # Dashboard cards
 
-Two cards for your Home Assistant dashboards, from version 1.3.0. No HACS, nothing to download.
+Two cards for your Home Assistant dashboards, from version 1.3.0. Nothing from the Marketplace (formerly HACS), nothing to download.
 
 [← Back to the README](../README.md)
 

@@ -2,7 +2,7 @@
 """The login pages of Docker mode (access.py lets them through without a session; under the Supervisor they answer 404).
 
 GET/POST /login: the password, then a new session in a cookie (HttpOnly, SameSite=Lax; Secure with the __Host- name when the page is
-HTTPS, also behind a trusted proxy). GET/POST /setup: only while no password exists, with the one-time code of the log. POST /logout:
+HTTPS, also behind a trusted proxy; SameSite=None only with VEDETTA_COOKIE_SAMESITE=none, see _samesite). GET/POST /setup: only while no password exists, with the one-time code of the log. POST /logout:
 the session ends on the server. The pages are plain HTML forms with no script (the page's CSP allows none here).
 
 Guessing (security review of 27/11): one check at a time (scrypt takes 128 MiB), and an attempt that arrives while another is being
@@ -24,7 +24,7 @@ from ..applog import logger
 from ..auth import passwords, store
 from ..auth.setup import SetupCode
 from ..auth.throttle import Throttle
-from ..ingress import template_context
+from ..ingress import frame_ancestors, template_context
 from ..paths import env_base_path
 
 router = APIRouter()
@@ -33,6 +33,7 @@ throttle_login = Throttle()
 throttle_setup = Throttle()            # counted apart: wrong logins never block the first setup, nor the other way round
 setup_code = SetupCode()
 _checking = asyncio.Lock()
+_told: set[str] = set()                # lines of the log said once (the option is read at every login: do not repeat)
 MAX_FORM_BYTES = 4096
 MAX_FIELDS = 8
 
@@ -63,6 +64,23 @@ def _secure(request: Request) -> bool:
     return request.url.scheme == "https"
 
 
+def _samesite(request: Request, secure: bool) -> str:
+    """The SameSite of the session cookie: "lax", unless VEDETTA_COOKIE_SAMESITE=none (off by default) AND the connection is HTTPS as the
+    checks above recognise it (request.url.scheme: X-Forwarded-Proto counts only from a trusted proxy), the cookie is Secure (so
+    VEDETTA_COOKIE_SECURE=false vetoes it) and VEDETTA_FRAME_ANCESTORS names at least one precise HTTPS origin. This is only for the page of
+    Vedetta shown in a frame of ANOTHER site (Home Assistant on another domain): a Lax cookie is not sent there, so the login would never
+    stick. Nothing else changes: the checks against requests of other sites (access.py) do not look at the cookie."""
+    if os.environ.get("VEDETTA_COOKIE_SAMESITE", "").strip().lower() != "none":
+        return "lax"
+    if not (secure and request.url.scheme == "https" and any(a.startswith("https://") for a in frame_ancestors().split())):
+        if "none-ignored" not in _told:
+            _told.add("none-ignored")
+            logger.warning("VEDETTA_COOKIE_SAMESITE=none is ignored (the cookie stays SameSite=Lax): it needs an HTTPS connection, a Secure cookie "
+                           "and an https:// origin in VEDETTA_FRAME_ANCESTORS (see DOCKER.md)")
+        return "lax"
+    return "none"
+
+
 def _client(request: Request) -> str:
     return request.client.host if request.client else "?"
 
@@ -88,7 +106,7 @@ def _logged_in(request: Request, target: str, session: str) -> RedirectResponse:
     response = RedirectResponse(env_base_path() + target, status_code=303)
     secure = _secure(request)
     response.set_cookie(SECURE_SESSION_COOKIE if secure else SESSION_COOKIE, session, max_age=store.ABSOLUTE_S,
-                        httponly=True, samesite="lax", secure=secure, path="/")
+                        httponly=True, samesite=_samesite(request, secure), secure=secure, path="/")
     return response
 
 
@@ -219,5 +237,8 @@ async def logout(request: Request):
     store.drop(session_id(request.scope))
     response = RedirectResponse(env_base_path() + "/login", status_code=303)
     for name in (SESSION_COOKIE, SECURE_SESSION_COOKIE):
-        response.delete_cookie(name, path="/", secure=name == SECURE_SESSION_COOKIE, httponly=True, samesite="lax")
+        # The Secure name goes away with the attributes it was set with (from a frame of another site a browser accepts the removal
+        # only as SameSite=None; Secure); the plain name was never None (it has no Secure), so it stays Lax.
+        secure = name == SECURE_SESSION_COOKIE
+        response.delete_cookie(name, path="/", secure=secure, httponly=True, samesite=_samesite(request, True) if secure else "lax")
     return response

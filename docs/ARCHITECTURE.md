@@ -178,6 +178,7 @@ The functions that were restructured have a reference test that was generated fr
 | `ha/identity_shift.py` | Who is behind a card: two different devices answering at the same address. |
 | `ha/integration_install.py` | Puts the Home Assistant integration "Vedetta" (the two dashboard cards) into custom_components/vedetta of the Home Assistant configuration. |
 | `ha/integration_link.py` | The Home Assistant integration "Vedetta" (the two dashboard cards): the discovery under the Supervisor, the copy in Docker. |
+| `ha/integration_outdated.py` | The notice for an old Home Assistant integration "Vedetta" (the two dashboard cards), under the Supervisor. |
 | `ha/mqtt_config.py` | mqtt_config: moved out of mqtt_ha.py (see tools/split_module.py). |
 | `ha/mqtt_ha.py` | Publishes Vedetta's state over MQTT using Home Assistant's "device" discovery (homeassistant/device/<id>/config). |
 | `ha/mqtt_payloads.py` | mqtt_payloads: moved out of mqtt_ha.py (see tools/split_module.py). |

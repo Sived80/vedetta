@@ -3,6 +3,9 @@
 ## 1.3.1 · Unreleased
 
 - Error messages for devices, settings and exports now follow the language you selected in Vedetta.
+- **The dashboard cards come with a small app of their own, Vedetta cards.** Install or update it, press *Start* once (it does not run at boot and stops by itself), then restart Home Assistant. Only this app can write to the Home Assistant configuration folder; Vedetta itself no longer can.
+- **A notice for an old integration:** if the integration in Home Assistant is older than Vedetta, Home Assistant shows one notice (at most once a day) asking to update Vedetta cards. Nothing is sent in Docker.
+- The images of Vedetta cards (amd64, aarch64) are built, labelled and attested with every release, like those of Vedetta.
 
 ## 1.3.0 · Plancia
 Vedetta on your dashboard.

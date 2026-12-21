@@ -213,5 +213,7 @@
   "auth.too_common": "Toto heslo je příliš snadné uhodnout: zvolte jiné.",
   "auth.mismatch": "Hesla se liší.",
   "integration.restart_title": "Vedetta: restartujte Home Assistant",
-  "integration.restart_message": "Integrace Vedetta byla nainstalována nebo aktualizována. Jednou restartujte Home Assistant (Nastavení > Systém > Restartovat): pak se Vedetta objeví v Nastavení > Zařízení a služby, připravená k nastavení, a její dvě karty budou ve výběru karet."
+  "integration.restart_message": "Integrace Vedetta byla nainstalována nebo aktualizována. Jednou restartujte Home Assistant (Nastavení > Systém > Restartovat): pak se Vedetta objeví v Nastavení > Zařízení a služby, připravená k nastavení, a její dvě karty budou ve výběru karet.",
+  "integration.outdated_title": "Vedetta: aktualizujte aplikaci Vedetta cards",
+  "integration.outdated_message": "Integrace Vedetta v Home Assistantu je starší než aplikace. Otevřete Nastavení > Aplikace > Vedetta cards, aktualizujte ji, pokud je nabídnuta aktualizace, jednou ji spusťte (sama se zastaví) a pak restartujte Home Assistant (Nastavení > Systém > Restartovat)."
 }

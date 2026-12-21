@@ -1,0 +1,53 @@
+#include <tunables/global>
+
+# AppArmor profile of the app "Vedetta cards" (Home Assistant loads it at install and update, and names it after the app's slug).
+# The app only copies one folder, once. What the profile allows:
+#   - no network at all: no TCP/UDP/raw/packet/netlink socket (only unix sockets, which s6-overlay uses inside the container);
+#   - only the capabilities of Docker's default set, without NET_RAW and NET_BIND_SERVICE;
+#   - no mount, no ptrace, no change of profile;
+#   - files: read and run what is in the image; write ONLY custom_components of the Home Assistant configuration (where the integration goes)
+#     and the places s6-overlay and Python need to start (/run, /tmp, /dev). Nothing else of /homeassistant can be written.
+profile vedetta_cards flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # Signals stay inside the container (its own process namespace): s6-overlay starts and stops the services.
+  signal,
+
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability fsetid,
+  capability kill,
+  capability setgid,
+  capability setuid,
+  capability setpcap,
+  capability setfcap,
+  capability mknod,
+  capability sys_chroot,
+  capability audit_write,
+
+  deny network inet,
+  deny network inet6,
+  deny network packet,
+  deny network netlink,
+  network unix stream,
+  network unix dgram,
+
+  # Read and run the image (Python, s6-overlay, the integration to copy): the system folders of the container, NOT the Home Assistant
+  # configuration (secrets.yaml and the rest are not readable).
+  / r,
+  /init mrix,
+  /{app,bin,command,etc,lib,opt,package,root,sbin,srv,sys,usr,var}/** mrix,
+  /proc/** r,
+
+  # The Home Assistant configuration: custom_components only, read and write (the folder itself, the integration, the lock file, the hidden
+  # staging and backup folders). k = the file lock; no right to make a link.
+  /homeassistant/ r,
+  /homeassistant/custom_components/ rw,
+  /homeassistant/custom_components/** rwk,
+
+  # What s6-overlay and the container runtime need at start.
+  /run/** rwlk,
+  /tmp/** rwlk,
+  /dev/** rw,
+}

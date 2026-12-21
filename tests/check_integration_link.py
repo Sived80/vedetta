@@ -4,8 +4,9 @@
 - the guards: under the Supervisor only 172.30.32.2 reaches the app; the paths of the integration also from localhost (Home Assistant runs
   on the host network) and only with the key; no other path opens with the key, and the key opens nothing from the network;
 - the routes: /api/integration/cards and /check answer 401 without the key, the data with it; /check only asks for a check cycle;
-- the copy into custom_components: installed, same, updated (atomic, nothing left behind), never over a folder of another integration,
-  nothing without the mapped configuration;
+- the copy into custom_components (done by ha/integration_install.py, shared with the app "Vedetta cards"; its own proofs are in
+  check_integration_install.py): installed, same, updated, never over a folder of another integration, nothing without the configuration;
+- the main app maps no folder of Home Assistant and still announces itself (discovery);
 - the restart notice in the language of Home Assistant (6 languages), always the same id; the discovery message to the Supervisor;
 - the integration itself: the version of its manifest is the version of the app, the texts of its form in the 6 languages with the
   same keys, every file compiles; the card data (networks with their counts, devices with their network, the entity of a shared device).
@@ -28,7 +29,7 @@ sys.path.insert(0, str(ROOT / "vedetta"))
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import i18n, integration_key, paths  # noqa: E402
-from app.ha import card_data, integration_link  # noqa: E402
+from app.ha import card_data, integration_install, integration_link  # noqa: E402
 from app.ingress import IngressMiddleware  # noqa: E402
 from app.main import app  # noqa: E402
 from app.state import state  # noqa: E402
@@ -140,20 +141,20 @@ check(built["new_devices"][0]["name"] == "Example Corp" and built["events"][0]["
 src = ROOT / "vedetta" / "integration" / "vedetta"
 with tempfile.TemporaryDirectory() as tmp:
     cfg = Path(tmp)
-    check(integration_link.install(src, cfg / "missing") == "no_config", "no mapped configuration: nothing")
-    check(integration_link.install(src, cfg) == "installed", "first start: installed")
+    check(integration_install.install(src, cfg / "missing") == "no_config", "no mapped configuration: nothing")
+    check(integration_install.install(src, cfg) == "installed", "first start: installed")
     dst = cfg / "custom_components" / "vedetta"
-    check(integration_link.tree_digest(dst) == integration_link.tree_digest(src), "the copy is the integration of the image")
-    check(integration_link.install(src, cfg) == "same", "the next start: the same, nothing written")
+    check(integration_install.tree_digest(dst) == integration_install.tree_digest(src), "the copy is the integration of the image")
+    check(integration_install.install(src, cfg) == "same", "the next start: the same, nothing written")
     (dst / "const.py").write_text("# older\n", encoding="utf-8")
     (dst / "__pycache__").mkdir()
     (dst / "__pycache__" / "x.pyc").write_bytes(b"0")
-    check(integration_link.install(src, cfg) == "updated" and integration_link.tree_digest(dst) == integration_link.tree_digest(src), "another version: updated")
+    check(integration_install.install(src, cfg) == "updated" and integration_install.tree_digest(dst) == integration_install.tree_digest(src), "another version: updated")
     check(not (dst / "__pycache__").exists(), "the old files are gone")
-    check(sorted(p.name for p in (cfg / "custom_components").iterdir()) == ["vedetta"], "no temporary folder left behind")
+    check(sorted(p.name for p in (cfg / "custom_components").iterdir() if p.name != integration_install.LOCK_FILE) == ["vedetta"], "no temporary folder left behind")
     foreign = cfg / "custom_components" / "vedetta"
     (foreign / "manifest.json").write_text(json.dumps({"domain": "vedetta", "documentation": "https://example.invalid/other"}), encoding="utf-8")
-    check(integration_link.install(src, cfg) == "foreign" and "example.invalid" in (foreign / "manifest.json").read_text(encoding="utf-8"),
+    check(integration_install.install(src, cfg) == "foreign" and "example.invalid" in (foreign / "manifest.json").read_text(encoding="utf-8"),
           "a folder of another integration with the same name: left alone")
 
 # ---- the notice and the discovery
@@ -194,7 +195,8 @@ finally:
 check(ok and sent[0][0].endswith("/discovery") and sent[0][1]["service"] == "vedetta" and sent[0][2]["Authorization"] == "Bearer supervisor-token",
       "the discovery goes to the Supervisor with its token")
 cfgyaml = (ROOT / "vedetta" / "config.yaml").read_text(encoding="utf-8")
-check("discovery:\n  - vedetta" in cfgyaml and "type: homeassistant_config" in cfgyaml, "config.yaml declares the discovery and maps the configuration of Home Assistant")
+check("discovery:\n  - vedetta" in cfgyaml and "homeassistant_config" not in cfgyaml, "config.yaml declares the discovery and maps no folder of Home Assistant")
+check(integration_link.install is integration_install.install and not hasattr(integration_link, "tree_digest"), "the copy lives in the shared installer, not in the app's link module")
 check("COPY integration /app/integration" in (ROOT / "vedetta" / "Dockerfile").read_text(encoding="utf-8"), "the image carries the integration")
 check(integration_link.SOURCE == ROOT / "vedetta" / "integration" / "vedetta", "the app finds the integration where the image puts it")
 
@@ -213,7 +215,7 @@ def png_size(path: Path) -> tuple[int, int] | str:
 sizes = {n: png_size(src / "brand" / n) for n in ("icon.png", "icon@2x.png", "logo.png", "logo@2x.png")}
 check(sizes == {"icon.png": (256, 256), "icon@2x.png": (512, 512), "logo.png": (256, 256), "logo@2x.png": (512, 512)},
       "the icon of the integration in Home Assistant (brand/, 256 and 512 px): %s" % sizes)
-check(manifest["domain"] == "vedetta" and manifest["config_flow"] and manifest["documentation"].startswith(integration_link.OURS), "the manifest: domain, form, our documentation")
+check(manifest["domain"] == "vedetta" and manifest["config_flow"] and manifest["documentation"] == integration_install.OURS, "the manifest: domain, form, our documentation")
 
 
 def keys(d, prefix=""):

@@ -16,11 +16,9 @@ init: false
 timeout: 20
 # Read-only access to the Home Assistant registries, for the name, brand, model and area of devices.
 homeassistant_api: true
-# The integration of the two dashboard cards: the app copies it into custom_components/vedetta of the Home Assistant configuration (the only
-# folder it writes there) and announces it to the Supervisor, so Home Assistant shows Vedetta among the discovered integrations.
-map:
-  - type: homeassistant_config
-    read_only: false
+# The integration of the two dashboard cards: the app announces it to the Supervisor, so Home Assistant shows Vedetta among the discovered
+# integrations. The app maps no folder of the Home Assistant configuration: the files of the integration are copied into
+# custom_components/vedetta by the separate app "Vedetta cards" (vedetta_cards/), started by hand once.
 discovery:
   - vedetta
 # The host network is needed for arp-scan, nmap, ping, SSDP/mDNS and the passive DHCP listener (UDP 67).

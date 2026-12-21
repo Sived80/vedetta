@@ -127,6 +127,13 @@ async function chooseFamily(id, family) {
   await wait(80);
   check(chips().hidden && shownTiles().length === list.length, "the group let go: every card again");
 
+  // D#136: the printers family is folded by the person; it must never leave a lone printer family hidden without a title
+  const famHead = (f) => group().querySelector('.fam[data-family="' + f + '"] .fam-head');
+  const famGrid = (f) => group().querySelector('.fam[data-family="' + f + '"] .tiles');
+  famHead("printers").click();
+  await wait(40);
+  check(famGrid("printers").hidden && famHead("printers").getAttribute("aria-expanded") === "false" && !famGrid("printer3d").hidden, "the printers family folded by its title, the 3D one open");
+
   // the family of a printer card, chosen by hand
   doc.querySelector('#groups .tile[data-id="d32"]').click();
   await wait(150);
@@ -151,6 +158,14 @@ async function chooseFamily(id, family) {
   // one family left with devices: no subtitle (the cards look as in any other group)
   await chooseFamily("d33", "printers");
   check(visibleFams().length === 0 && group().querySelectorAll(".tile").length === 4, "only printers left: no subtitle, every card still in the group: " + visibleFams().join());
+  check(!famGrid("printers").hidden && famHead("printers").getAttribute("aria-expanded") === "true" && !famHead("printers").parentElement.classList.contains("is-closed"),
+    "the lone family has no title to open it again, so the fold is ignored: the cards are shown");
+  await chooseFamily("d33", "printer3d");
+  check(visibleFams().join() === "printers,printer3d" && famGrid("printers").hidden && famHead("printers").getAttribute("aria-expanded") === "false", "two families again: the printers one is folded as the person left it");
+  famHead("printers").click();
+  await wait(40);
+  check(!famGrid("printers").hidden, "and it opens again");
+  await chooseFamily("d33", "printers");
   seg.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
   await wait(80);
   check(chips().hidden, "and no chips for a single family");

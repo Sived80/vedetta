@@ -6,7 +6,7 @@ import { DEBUG } from "./debug.js";
 import { batteryTitle, chipText, doScan, matches } from "./filters.js";
 import { openMore } from "./more-info.js";
 import { openExternal, wakeDevice } from "./more-edit.js";
-import { bindFold, paintFold } from "./group-fold.js";
+import { bindFold, paintFamilyFold, paintFold } from "./group-fold.js";
 import { load, schedule } from "./live.js";
 
 // ----------------------------------------------------------------- tile
@@ -231,8 +231,8 @@ function familyBlocks(g, type, items) {
       const el = document.createElement("div");
       el.className = "fam";
       el.dataset.family = family;
-      el.innerHTML = '<div class="fam-head"><span class="fam-ic">' + icon(familyIcon(family)) + '</span><h3 class="fam-title">' + esc(familyLabel(family)) +
-        '</h3><span class="fam-count"></span></div><div class="tiles"></div>';
+      el.innerHTML = '<div class="fam-head" role="button" tabindex="0" aria-expanded="true"><span class="fam-ic">' + icon(familyIcon(family)) + '</span><h3 class="fam-title">' +
+        esc(familyLabel(family)) + '</h3><span class="fam-count"></span><span class="fam-chev">' + icon("chevron-down") + '</span></div><div class="tiles"></div>';
       b = g.fams[family] = { el: el, grid: el.querySelector(".tiles"), count: el.querySelector(".fam-count") };
     }
     b.count.textContent = String(mine.length);
@@ -240,7 +240,10 @@ function familyBlocks(g, type, items) {
     blocks.push(b.el);
   });
   const heads = blocks.length >= (FAMILY_MIN[type] || 1);
-  blocks.forEach(function (el) { el.querySelector(".fam-head").hidden = !heads; });
+  blocks.forEach(function (el) {
+    el.querySelector(".fam-head").hidden = !heads;
+    paintFamilyFold(g.fams[el.dataset.family], type, el.dataset.family);
+  });
   return blocks;
 }
 

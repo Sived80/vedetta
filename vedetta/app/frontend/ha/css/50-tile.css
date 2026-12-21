@@ -32,7 +32,14 @@
   .tiles[hidden], .fams[hidden], .fam-head[hidden] { display: none; }
   /* The families inside the smart home group: a small subtitle above each grid (each its own list in the list view). */
   .fams { display: flex; flex-direction: column; gap: 16px; }
-  .fam-head { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 0 8px 4px; color: var(--secondary-text-color); }
+  .fam-head { display: flex; align-items: center; gap: 8px; min-width: 0; margin: -6px 0 2px; padding: 6px 4px; color: var(--secondary-text-color);
+    cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; border-radius: 8px; }
+  .fam-head:hover { background: var(--ha-hover); }
+  .fam-head:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+  .fam-chev { display: flex; flex: none; margin-left: auto; transition: transform 0.15s; }
+  .fam-chev .mdi { width: 18px; height: 18px; }
+  .fam.is-closed .fam-chev { transform: rotate(-90deg); }
+  .fam.is-closed .fam-head { margin-bottom: -6px; }
   .fam-ic { display: flex; flex: none; }
   .fam-ic .mdi { width: 18px; height: 18px; }
   .fam-title { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--secondary-text-color); }

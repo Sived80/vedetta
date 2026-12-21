@@ -351,9 +351,9 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/deep.js` | 171 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/export-vlan.js` | 109 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/export.js` | 279 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/filters.js` | 328 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/filters.js` | 332 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/flows.js` | 188 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/group-fold.js` | 45 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/group-fold.js` | 80 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/group-order.js` | 79 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/ha-help.js` | 52 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/ha-networks.js` | 197 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -385,7 +385,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `js/studio-layout.js` | 120 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio-panel.js` | 150 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/studio.js` | 836 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `js/tile.js` | 375 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `js/tile.js` | 378 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `js/update.js` | 51 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/10-base.css` | 180 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/11-components.css` | 191 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
@@ -395,7 +395,7 @@ The files of `js/` are ES modules: the page loads `js/app.js` and the browser fo
 | `css/30-deep.css` | 52 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/40-network.css` | 553 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/42-health.css` | 103 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
-| `css/50-tile.css` | 233 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
+| `css/50-tile.css` | 240 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/60-new-devices.css` | 87 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/61-night.css` | 14 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |
 | `css/62-ha-networks.css` | 43 | SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE |

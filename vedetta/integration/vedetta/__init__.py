@@ -8,6 +8,7 @@ Assistant itself and loaded on every dashboard, so both cards are in the card pi
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 
 import voluptuous as vol
@@ -21,7 +22,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import VedettaAuthError, VedettaClient, VedettaError
-from .config_flow import url_of
+from .config_flow import normalize_url, url_of
 from .const import CARDS_JS, CONF_KEY, DOMAIN, LINK_FILE, STATIC_URL
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,8 +33,10 @@ FRONTEND = Path(__file__).parent / "frontend"
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Once per start of Home Assistant: the files of the cards and the two WebSocket commands."""
     version = await hass.async_add_executor_job(_version)
-    await hass.http.async_register_static_paths([StaticPathConfig(STATIC_URL, str(FRONTEND), False)])
-    add_extra_js_url(hass, "%s/%s?v=%s" % (STATIC_URL, CARDS_JS, version))
+    hass.data[DOMAIN] = {"version": version}
+    base = "%s/%s" % (STATIC_URL, version)
+    await hass.http.async_register_static_paths([StaticPathConfig(base, str(FRONTEND), False)])
+    add_extra_js_url(hass, "%s/%s" % (base, CARDS_JS))
     websocket_api.async_register_command(hass, ws_cards)
     websocket_api.async_register_command(hass, ws_check)
     link = await hass.async_add_executor_job(_docker_link)
@@ -50,17 +53,23 @@ def _docker_link() -> dict | None:
         data = json.loads((Path(__file__).parent / LINK_FILE).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    url, key = data.get("url"), data.get("key")
-    return {"url": url, "key": key} if isinstance(url, str) and url.startswith(("http://", "https://")) and isinstance(key, str) and key else None
+    url, key = normalize_url(data.get("url")), data.get("key")
+    return {"url": url, "key": key} if url and isinstance(key, str) and key else None
 
 
 def _version() -> str:
+    """The version of the manifest, as one safe piece of a path and of a header ("0" when it cannot be read)."""
     import json
-    return json.loads((Path(__file__).parent / "manifest.json").read_text(encoding="utf-8")).get("version", "0")
+    try:
+        raw = json.loads((Path(__file__).parent / "manifest.json").read_text(encoding="utf-8")).get("version", "0")
+    except (OSError, ValueError):
+        raw = "0"
+    return re.sub(r"[^A-Za-z0-9._-]", "", str(raw))[:40] or "0"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    entry.runtime_data = VedettaClient(async_get_clientsession(hass), url_of(entry.data), entry.data[CONF_KEY])
+    version = (hass.data.get(DOMAIN) or {}).get("version", "")
+    entry.runtime_data = VedettaClient(async_get_clientsession(hass), url_of(entry.data), entry.data[CONF_KEY], version)
     return True
 
 
@@ -69,11 +78,21 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 @callback
-def _client(hass: HomeAssistant) -> VedettaClient | None:
-    for entry in hass.config_entries.async_entries(DOMAIN):
-        if entry.state is ConfigEntryState.LOADED:
-            return entry.runtime_data
-    return None
+def _selected(hass: HomeAssistant) -> tuple[VedettaClient | None, str | None]:
+    """(client, None) for the one loaded entry; (None, "not_configured") with none; (None, "multiple_entries") with several: the cards then
+    show only the refusal, and no app is asked, because there is no way to tell which one the person means."""
+    loaded = [e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED]
+    if not loaded:
+        return None, "not_configured"
+    if len(loaded) > 1:
+        return None, "multiple_entries"
+    return loaded[0].runtime_data, None
+
+
+_REFUSALS = {
+    "not_configured": "Vedetta is not configured",
+    "multiple_entries": "More than one Vedetta entry is active: disable all but one in Settings > Devices & services",
+}
 
 
 def with_entities(hass: HomeAssistant, data: dict) -> dict:
@@ -90,9 +109,9 @@ def with_entities(hass: HomeAssistant, data: dict) -> dict:
 @websocket_api.websocket_command({vol.Required("type"): "vedetta/cards", vol.Optional("lang"): str})
 @websocket_api.async_response
 async def ws_cards(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
-    client = _client(hass)
+    client, refusal = _selected(hass)
     if client is None:
-        connection.send_error(msg["id"], "not_configured", "Vedetta is not configured")
+        connection.send_error(msg["id"], refusal, _REFUSALS[refusal])
         return
     try:
         data = await client.cards(msg.get("lang") or hass.config.language or "")
@@ -105,12 +124,13 @@ async def ws_cards(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
     connection.send_result(msg["id"], with_entities(hass, data))
 
 
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "vedetta/check"})
 @websocket_api.async_response
 async def ws_check(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
-    client = _client(hass)
+    client, refusal = _selected(hass)
     if client is None:
-        connection.send_error(msg["id"], "not_configured", "Vedetta is not configured")
+        connection.send_error(msg["id"], refusal, _REFUSALS[refusal])
         return
     try:
         await client.check()

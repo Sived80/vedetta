@@ -2,7 +2,7 @@
 // The overview card: counters, the networks, the devices offline now, the new devices, the latency, the latest events. Blocks chosen and
 // ordered in the editor. Only the theme of Home Assistant (its CSS variables), ha-card and ha-icon: it looks like the cards next to it.
 import { tr, langOf } from "./vedetta-texts.js";
-import { join, leave, snapshot, check, esc, statusOf, ago, clock, openPanel, moreInfo, iconOf } from "./vedetta-store.js";
+import { join, leave, snapshot, check, isAdmin, esc, statusOf, ago, clock, openPanel, moreInfo, iconOf } from "./vedetta-store.js";
 
 export const BLOCKS = ["counts", "networks", "offline", "new", "latency", "events"];
 const LIST_MAX = 5;
@@ -142,7 +142,7 @@ function events(lang, data) {
 const RENDER = { counts: function (lang, data) { return tiles(lang, data.summary); }, networks: networks, offline: offline, new: fresh, latency: latency, events: events };
 
 export function errorText(lang, error) {
-  return tr(lang, error === "not_configured" ? "not_configured" : error === "invalid_auth" ? "invalid_auth" : "unreachable");
+  return tr(lang, ["not_configured", "invalid_auth", "multiple_entries"].includes(error) ? error : "unreachable");
 }
 
 export class VedettaOverviewCard extends HTMLElement {
@@ -182,7 +182,7 @@ export class VedettaOverviewCard extends HTMLElement {
     const sub = data ? tr(lang, "networks", { n: (data.networks || []).length }) + " · " + (data.summary.searching ? tr(lang, "searching") : tr(lang, "updated", { time: clock(lang, snap.at) })) : "";
     this.shadowRoot.innerHTML = "<style>" + OVERVIEW_CSS + '</style><ha-card class="' + (cfg.compact ? "compact" : "") + '"><div class="head"><div class="badge"><ha-icon icon="mdi:radar"></ha-icon></div>' +
       '<div class="title"><div class="name">' + esc(cfg.title || "Vedetta") + '</div><div class="sub">' + esc(sub) + "</div></div>" +
-      (data ? '<button class="check" data-check="1"' + (this._checking ? " disabled" : "") + '><ha-icon icon="mdi:magnify"></ha-icon><span class="txt">' +
+      (data && isAdmin(this._hass) ? '<button class="check" data-check="1"' + (this._checking ? " disabled" : "") + '><ha-icon icon="mdi:magnify"></ha-icon><span class="txt">' +
         esc(tr(lang, this._checking ? "checking" : "check")) + "</span></button>" : "") + "</div>" + body + "</ha-card>";
   }
 

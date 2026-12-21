@@ -45,9 +45,9 @@ function data(n) {
   };
 }
 
-function fakeHass(answer, lang) {
+function fakeHass(answer, lang, admin) {
   const calls = [];
-  return { calls: calls, language: lang || "it", locale: { language: lang || "it" },
+  return { calls: calls, language: lang || "it", locale: { language: lang || "it" }, user: { name: "Someone", is_admin: admin !== false },
     callWS: function (msg) { calls.push(msg); return typeof answer === "function" ? answer(msg) : Promise.resolve(answer); } };
 }
 
@@ -186,6 +186,43 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   ov2.hass = bad;
   await tick(); await tick();
   check(ov2.shadowRoot.textContent.includes("Geräte & Dienste"), "not configured: the card says where to add it, in German");
+  store.reset();
+
+  // ---- a user who is not an administrator: the cards are read, the button Check now is not there and never asks
+  const viewer = fakeHass(data(0), "it", false), ov3 = document.createElement("vedetta-overview-card");
+  ov3.setConfig({});
+  document.body.append(ov3);
+  ov3.hass = viewer;
+  await tick(); await tick();
+  check(ov3.shadowRoot.querySelectorAll("h3").length === 5 && ov3.shadowRoot.querySelector(".tiles") !== null, "a user who is not an administrator still reads the card");
+  check(ov3.shadowRoot.querySelector("[data-check]") === null, "a user who is not an administrator: no button Check now");
+  await store.check();
+  check(!viewer.calls.some((c) => c.type === "vedetta/check"), "a user who is not an administrator: Check now never asks Home Assistant");
+  ov3.remove();
+  store.reset();
+
+  // ---- more than one Vedetta entry loaded: the card shows the way out, in every language, and drops the data it had
+  const need = { en: "disable", it: "disattiva", de: "deaktiv", cs: "deaktiv", fr: "désactiv", ru: "отключ" };
+  for (const lang of ["en", "it", "de", "cs", "fr", "ru"]) {
+    let ambiguous = false;
+    const h = fakeHass(() => (ambiguous ? Promise.reject({ code: "multiple_entries" }) : Promise.resolve(data(0))), lang);
+    const c = document.createElement("vedetta-overview-card");
+    c.setConfig({});
+    document.body.append(c);
+    c.hass = h;
+    await tick(); await tick();
+    check(c.shadowRoot.querySelector(".tiles") !== null && c.shadowRoot.querySelector("[data-check]") !== null, "before the second entry: the data and the button (" + lang + ")");
+    ambiguous = true;
+    await store.load(true);
+    const shown = c.shadowRoot.textContent;
+    check(store.snapshot().data === null && c.shadowRoot.querySelector(".tiles") === null && !shown.includes("Device cam"),
+      "more than one entry: the old data is gone from the store and from the card (" + lang + ")");
+    check(c.shadowRoot.querySelector("[data-check]") === null, "more than one entry: no button Check now (" + lang + ")");
+    check(shown.toLowerCase().includes(need[lang]) && shown !== T[lang].unreachable && shown.includes(T[lang].multiple_entries), "more than one entry: the message tells to disable one (" + lang + ")");
+    c.remove();
+    store.reset();
+  }
+  check(!langs.some((l) => /\{\w+\}/.test(T[l].multiple_entries)), "the message of more than one entry has no placeholder to fill");
   store.reset();
   for (const lang of ["en", "cs", "fr", "ru"]) {
     const h = fakeHass(data(0), lang), c = document.createElement("vedetta-overview-card");

@@ -28,7 +28,8 @@
       "invalid_auth": "Vedetta a refusé la clé."
     },
     "abort": {
-      "already_configured": "Vedetta est déjà configurée."
+      "already_configured": "Vedetta est déjà configurée.",
+      "cannot_connect": "Vedetta ne répond pas à cette adresse."
     }
   }
 }

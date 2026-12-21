@@ -27,6 +27,8 @@ export function load(force) {
     store.lang = lang;
   }, function (err) {
     store.error = (err && err.code) || "unreachable";
+    // Those two say the data on the screen belongs to nothing that answers now: it must not stay visible.
+    if (store.error === "multiple_entries" || store.error === "not_configured") store.data = null;
   }).then(function () {
     store.busy = null;
     tell();
@@ -34,9 +36,14 @@ export function load(force) {
   return store.busy;
 }
 
+export function isAdmin(hass) {
+  return !!(hass && hass.user && hass.user.is_admin);
+}
+
+// "vedetta/check" is for administrators: Home Assistant refuses the others, and the button is not shown to them.
 export function check() {
   const hass = hassOf();
-  if (!hass) return Promise.resolve();
+  if (!hass || !isAdmin(hass)) return Promise.resolve();
   return hass.callWS({ type: "vedetta/check" }).then(function () { setTimeout(function () { load(true); }, 4000); });
 }
 

@@ -28,7 +28,8 @@
       "invalid_auth": "Vedetta refused the key."
     },
     "abort": {
-      "already_configured": "Vedetta is already configured."
+      "already_configured": "Vedetta is already configured.",
+      "cannot_connect": "Vedetta does not answer at this address."
     }
   }
 }

@@ -28,7 +28,8 @@
       "invalid_auth": "Vedetta отклонила ключ."
     },
     "abort": {
-      "already_configured": "Vedetta уже настроена."
+      "already_configured": "Vedetta уже настроена.",
+      "cannot_connect": "Vedetta не отвечает по этому адресу."
     }
   }
 }

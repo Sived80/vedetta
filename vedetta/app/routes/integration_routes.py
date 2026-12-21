@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from .. import i18n, integration_key, runtime
 from .bodies import request_language
-from ..ha import card_data, ha_data, ha_update
+from ..ha import card_data, ha_data, ha_update, integration_outdated
 from ..ha.mqtt_payloads import version
 from ..recognition import roles
 from ..state import state
@@ -36,6 +36,7 @@ def _panel() -> str | None:
 @router.get(integration_key.PREFIX + "cards")
 async def api_integration_cards(request: Request):
     _guard(request)
+    integration_outdated.note_request(request.headers.get(integration_outdated.VERSION_HEADER), version())     # an old integration: one notice
     i18n.use_request(request)        # ?lang= of the card first, then as for the page
     devices = with_deep(ha_data.compact_all(state.sorted_devices()))
     summary = ha_data.build_summary(state.sorted_devices(), state.poll_info(), state.activity_info(), await state.new_devices_event(), state.rev)

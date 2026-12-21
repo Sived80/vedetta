@@ -12,7 +12,7 @@
 
 ## New in 1.3: on your dashboard
 
-**Two cards for your Home Assistant dashboards.** An overview (online, offline, networks, new devices, latest events) and the radar. No HACS: restart Home Assistant once, press *Add*. [How to install them](docs/DASHBOARD_CARDS.md).
+**Two cards for your Home Assistant dashboards.** An overview (online, offline, networks, new devices, latest events) and the radar. No HACS: install the small app *Vedetta cards*, start it once, restart Home Assistant, press *Add*. [How to install them](docs/DASHBOARD_CARDS.md).
 
 **Flows** *(1.2)* · watch it work: every question Vedetta asks and every answer, on a radar of your networks.
 

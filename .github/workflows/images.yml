@@ -5,6 +5,8 @@ name: Images
 # ghcr.io/sived80/{arch}-vedetta:X.Y.Z with a signed provenance attestation: anyone can check that an image was built here,
 # from that commit (gh attestation verify oci://ghcr.io/sived80/amd64-vedetta:X.Y.Z -R Sived80/vedetta).
 # Home Assistant downloads these images (the "image" key of vedetta/config.yaml) instead of building whatever main holds.
+# The small companion app "Vedetta cards" (vedetta_cards/, it copies the integration of the dashboard cards into Home Assistant and stops)
+# is built in the same job, from the same commit, with the same pins: ghcr.io/sived80/{arch}-vedetta-cards:X.Y.Z, its own provenance.
 # By hand (workflow_dispatch), or on a push to ci/images-test, it builds a test tag (VERSION-test) for the debug copy, never the release one.
 
 on:
@@ -50,6 +52,7 @@ jobs:
             # the tag, VERSION and config.yaml must agree, or the image would carry a number Home Assistant does not expect
             test "$GITHUB_REF_NAME" = "v$version"
             grep -q "^version: \"$version\"$" vedetta/config.yaml
+            grep -q "^version: \"$version\"$" vedetta_cards/config.yaml
             tag="$version"
           else
             tag="${INPUT_TAG:-$version-test}"
@@ -57,6 +60,7 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "name=ghcr.io/sived80/${{ matrix.arch }}-vedetta" >> "$GITHUB_OUTPUT"
+          echo "cards_name=ghcr.io/sived80/${{ matrix.arch }}-vedetta-cards" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1    # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069    # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550    # v4.8.0
@@ -90,6 +94,36 @@ jobs:
         with:
           subject-name: ${{ steps.v.outputs.name }}
           subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+      # The companion app: the build context stays vedetta/ (it copies VERSION, the installer and the integration from there), the
+      # Dockerfile is the one of its folder.
+      - name: Build and push (Vedetta cards)
+        id: build_cards
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc    # v7.4.0
+        with:
+          context: vedetta
+          file: vedetta_cards/Dockerfile
+          platforms: ${{ matrix.platform }}
+          push: true
+          provenance: false
+          tags: ${{ steps.v.outputs.cards_name }}:${{ steps.v.outputs.tag }}
+          labels: |
+            io.hass.type=addon
+            io.hass.name=Vedetta cards
+            io.hass.arch=${{ matrix.arch }}
+            io.hass.version=${{ steps.v.outputs.tag }}
+            org.opencontainers.image.title=Vedetta cards
+            org.opencontainers.image.description=Copies the Vedetta integration (the two dashboard cards) into Home Assistant, then stops
+            org.opencontainers.image.url=https://github.com/${{ github.repository }}
+            org.opencontainers.image.documentation=https://github.com/Sived80/vedetta/blob/main/docs/DASHBOARD_CARDS.md
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.v.outputs.tag }}
+            org.opencontainers.image.licenses=GPL-3.0-only
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8    # v4.2.2
+        with:
+          subject-name: ${{ steps.v.outputs.cards_name }}
+          subject-digest: ${{ steps.build_cards.outputs.digest }}
           push-to-registry: true
 
   # Docker (Home Assistant Container, 1.1): one name for every architecture, ghcr.io/sived80/vedetta:X.Y.Z, made of the two images built

@@ -212,5 +212,7 @@
   "auth.too_common": "Questa password è troppo facile da indovinare: scegline un'altra.",
   "auth.mismatch": "Le due password sono diverse.",
   "integration.restart_title": "Vedetta: riavvia Home Assistant",
-  "integration.restart_message": "L'integrazione Vedetta è stata installata o aggiornata. Riavvia Home Assistant una volta (Impostazioni > Sistema > Riavvia): poi Vedetta compare in Impostazioni > Dispositivi e servizi, pronta da configurare, e le sue due card sono nel selettore delle card."
+  "integration.restart_message": "L'integrazione Vedetta è stata installata o aggiornata. Riavvia Home Assistant una volta (Impostazioni > Sistema > Riavvia): poi Vedetta compare in Impostazioni > Dispositivi e servizi, pronta da configurare, e le sue due card sono nel selettore delle card.",
+  "integration.outdated_title": "Vedetta: aggiorna l'app Vedetta cards",
+  "integration.outdated_message": "L'integrazione Vedetta in Home Assistant è più vecchia dell'app. Apri Impostazioni > Applicazioni > Vedetta cards, aggiornala se c'è un aggiornamento, premi Avvia una volta (si ferma da sola), poi riavvia Home Assistant (Impostazioni > Sistema > Riavvia)."
 }

@@ -212,5 +212,7 @@
   "auth.too_common": "Dieses Passwort ist zu leicht zu erraten: wähle ein anderes.",
   "auth.mismatch": "Die beiden Passwörter sind verschieden.",
   "integration.restart_title": "Vedetta: Home Assistant neu starten",
-  "integration.restart_message": "Die Vedetta-Integration wurde installiert oder aktualisiert. Starte Home Assistant einmal neu (Einstellungen > System > Neu starten): danach erscheint Vedetta unter Einstellungen > Geräte & Dienste, bereit zur Einrichtung, und ihre zwei Karten sind in der Kartenauswahl."
+  "integration.restart_message": "Die Vedetta-Integration wurde installiert oder aktualisiert. Starte Home Assistant einmal neu (Einstellungen > System > Neu starten): danach erscheint Vedetta unter Einstellungen > Geräte & Dienste, bereit zur Einrichtung, und ihre zwei Karten sind in der Kartenauswahl.",
+  "integration.outdated_title": "Vedetta: App „Vedetta cards“ aktualisieren",
+  "integration.outdated_message": "Die Vedetta-Integration in Home Assistant ist älter als die App. Öffne Einstellungen > Apps > Vedetta cards, aktualisiere sie, falls ein Update angeboten wird, starte sie einmal (sie hält von selbst wieder an) und starte dann Home Assistant neu (Einstellungen > System > Neu starten)."
 }

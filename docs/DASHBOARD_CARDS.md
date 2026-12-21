@@ -13,8 +13,8 @@ They follow your theme and your language (the six of Vedetta), and the size you 
 
 ## Install them (Home Assistant app)
 
-1. Update Vedetta to 1.3.0 or later. At its first start the app copies a small integration into Home Assistant, and Home Assistant shows a notice.
-2. **Restart Home Assistant** once (*Settings → System → Restart*).
+1. In the app store (the same repository as Vedetta) install, or update, the small app **Vedetta cards**. It only copies a small integration into Home Assistant.
+2. Press **Start** once. It does not run at boot and stops by itself after a few seconds. Then **restart Home Assistant** (*Settings → System → Restart*).
 3. *Settings → Devices & services*: **Vedetta** is under *Discovered*. Press **Add**. Nothing to type: the address and the key come from the app.
 4. Edit a dashboard, **Add card**, search **Vedetta**: both cards are there.
 
@@ -38,6 +38,7 @@ In YAML they are `type: custom:vedetta-overview-card` and `type: custom:vedetta-
 | You see | What to do |
 |---|---|
 | Vedetta is not under *Discovered* | Restart the Vedetta app, then Home Assistant once more: the app announces itself at every start. In Docker, the manual way of the [Docker guide](DOCKER.md#the-two-cards-overview-and-radar). |
+| A notice "Vedetta: update the Vedetta cards app" | The integration in Home Assistant is older than Vedetta. Update **Vedetta cards**, press **Start** once, restart Home Assistant. The notice is shown at most once a day. |
 | "Vedetta is not configured" | The integration is not added yet: step 3 above. |
 | "Vedetta does not answer." | Vedetta is stopped or restarting. The card comes back by itself when Vedetta answers. |
 | "Vedetta refused the key of the integration." | Remove the Vedetta integration and restart the Vedetta app: it is under *Discovered* again. In Docker, manual way: the same key on both sides. |

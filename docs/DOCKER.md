@@ -54,7 +54,33 @@ A non-admin user is enough for everything but one switch: **Events in Home Assis
 *Settings → Dashboards → Add dashboard → Webpage*, with the address of Vedetta (`http://<host>:8765`). Vedetta lets only the addresses in `VEDETTA_FRAME_ANCESTORS` show it in a frame: put the address of Home Assistant there, as in the example.
 
 - Home Assistant on **HTTPS** needs Vedetta on HTTPS too (a browser does not show an HTTP page inside an HTTPS one): use a reverse proxy, see below.
-- The login inside the frame works when Home Assistant and Vedetta are on the **same host** (or the same domain behind a proxy); otherwise the browser keeps the session cookie away from the frame and the page asks the password each time. Open Vedetta in its own tab then.
+- The login inside the frame works when Home Assistant and Vedetta are on the **same host** (or the same domain behind a proxy); otherwise the browser keeps the session cookie away from the frame and the page asks the password each time. Open Vedetta in its own tab then, or see the optional setting below.
+
+### Different sites: the session cookie in a frame (optional, off by default)
+
+The session cookie is `SameSite=Lax`. A browser sends such a cookie into a frame only when Home Assistant and Vedetta are on the same *site* (the same registrable domain: `ha.example.com` and `vedetta.example.com` are, `192.0.2.10` and `vedetta.example.net` are not). If your two addresses are on different sites, the login in the frame does not stick. The simplest cure is to put both under one domain. If you cannot, `VEDETTA_COOKIE_SAMESITE=none` makes the session cookie `SameSite=None`:
+
+```yaml
+    environment:
+      VEDETTA_FRAME_ANCESTORS: https://ha.example.com   # the precise HTTPS address of Home Assistant
+      VEDETTA_COOKIE_SAMESITE: none                     # optional: not set means Lax, the safe default
+```
+
+Vedetta uses `None` only when **all** of this is true, and otherwise keeps `Lax` (the log says so once):
+
+- the page is on **HTTPS** as Vedetta itself sees it: behind a reverse proxy this needs `X-Forwarded-Proto: https` from a proxy listed in `VEDETTA_TRUSTED_PROXIES`;
+- the cookie is Secure (it is on HTTPS; `VEDETTA_COOKIE_SECURE=false` turns the option off);
+- `VEDETTA_FRAME_ANCESTORS` names at least one precise `https://host[:port]` address (no wildcards, no paths).
+
+The logout removes the cookie the same way. Nothing else changes: a request that changes something must still come from Vedetta's own page (the checks against requests from other sites stay as they are), and only the addresses in `VEDETTA_FRAME_ANCESTORS` may show Vedetta in a frame.
+
+Limits of the browsers (at the time of writing: check yours):
+- **Safari** blocks cookies of a frame on another site whatever the setting says: the login in the frame will not stick. Open Vedetta in its own tab.
+- **Firefox** keeps such cookies apart for each site that shows the frame (Total Cookie Protection): they work inside that frame, but are not shared with a tab of Vedetta.
+- **Chrome** accepts `SameSite=None; Secure` today, but its rules for cookies in frames may change.
+- The language you pick is kept in a `Lax` cookie: in such a frame it is not remembered.
+
+If this is too fragile for you, use the same domain, the login through the reverse proxy ([below](#login-through-the-reverse-proxy-forward-auth)), or the dashboard cards (no frame).
 
 ### The two cards (overview and radar)
 
@@ -90,6 +116,7 @@ The key opens only the two paths of the cards (`/api/integration/…`); the rest
 | `VEDETTA_AUTH_USERS` | none | With `VEDETTA_AUTH_HEADER`: only these users (spaces or commas, case does not matter). Empty: every user the proxy lets through. |
 | `VEDETTA_ALLOWED_HOSTS` | none | Host names you open Vedetta with, when they are not an IP address, `localhost` or a local name (`.local`, `.lan`, `.home.arpa`, `.internal`). Any other name gets *Host not allowed*: it protects from web pages that point a name of theirs to your LAN (DNS rebinding). |
 | `VEDETTA_COOKIE_SECURE` | `auto` | `true` forces the Secure cookie (HTTPS only), `auto` follows the page. |
+| `VEDETTA_COOKIE_SAMESITE` | `lax` | `none`: the session cookie works in a frame of another site. Only on HTTPS, with a Secure cookie and an `https://` address in `VEDETTA_FRAME_ANCESTORS`; otherwise it stays `lax`. See [Different sites](#different-sites-the-session-cookie-in-a-frame-optional-off-by-default). |
 | `VEDETTA_IFACE` | automatic | Network interface to scan (e.g. `eth0`). |
 | `VEDETTA_MQTT_HOST`, `_PORT`, `_USER` | none | MQTT broker (Vedetta publishes its devices with MQTT discovery). Password: `VEDETTA_MQTT_PASSWORD_FILE` or `/run/secrets/mqtt_password`. |
 | `VEDETTA_INTERNET_PUBLIC_IP`, `_PATH`, `_MAC_DB`, `_UPDATE_CHECK` | `true` | Switch off one of the four functions that reach the Internet (see [Privacy](PRIVACY.md)). |
@@ -192,7 +219,7 @@ What the example `docker-compose.yml` does, and why:
 
 - **A login on every page and every call.** No default password: the first one is chosen with the one-time code of the log. Passwords are stored as a scrypt hash (the parameters OWASP recommends), sessions as a digest (a copy of `./data` cannot open one), 12 hours without use or 30 days at most; a new password closes them all. One password check at a time: after five wrong ones from an address each attempt waits longer, up to 15 minutes; all addresses together are slowed down too, but at most 30 seconds, so nobody can keep you out. Only host names of your network are answered (no DNS rebinding).
 - **Or the login of your reverse proxy**, if you set `VEDETTA_AUTH_HEADER`: believed only from the addresses in `VEDETTA_TRUSTED_PROXIES`, checked at every request, no start on a configuration that would let anyone write the header ([details](#login-through-the-reverse-proxy-forward-auth)).
-- **Requests from other sites are refused.** Every change must come from the page of Vedetta itself (Fetch Metadata and Origin, plus a header a form of another site cannot send). Cookies are HttpOnly and SameSite.
+- **Requests from other sites are refused.** Every change must come from the page of Vedetta itself (Fetch Metadata and Origin, plus a header a form of another site cannot send). Cookies are HttpOnly and SameSite (`Lax`, unless you turn on `VEDETTA_COOKIE_SAMESITE=none`).
 - **Network capabilities only.** `cap_drop: ALL`, then just `NET_RAW` (ping, ARP, nmap) and `NET_BIND_SERVICE` (the passive DHCP listener on port 67). No privileged mode, no Docker socket, `no-new-privileges`. The process runs as root inside the container because Nmap and arp-scan are installed when the container starts (their licences keep them out of the published image), but that root has none of the powers of the host's root.
 - **The host network**, because a network scanner must see the LAN: ARP, mDNS, DHCP and SSDP do not cross Docker's own networks. Vedetta only watches: it never logs in to a device and never tries a password.
 - **Secrets in files**, not in variables. Nothing is sent anywhere but the four Internet functions listed in [Privacy](PRIVACY.md), each one switchable off; no telemetry.

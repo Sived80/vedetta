@@ -35,6 +35,7 @@ services:
       TZ: Europe/Rome                             # EDIT: your time zone
       VEDETTA_HA_URL: http://192.168.1.10:8123    # EDIT: the address of Home Assistant (remove the line to run without it)
       VEDETTA_FRAME_ANCESTORS: http://192.168.1.10:8123   # EDIT: the same address, to show Vedetta in a Home Assistant dashboard
+      # VEDETTA_COOKIE_SAMESITE: "none"           # Vedetta in a frame of ANOTHER site: HTTPS only, with an https:// address above; browser limits: DOCKER.md
       # VEDETTA_PORT: "8765"                      # the port of the page
       # VEDETTA_INTERNET_UPDATE_CHECK: "false"    # no question to GitHub about new versions
       # VEDETTA_TRUSTED_PROXIES: "127.0.0.1"      # a reverse proxy on another host: its address

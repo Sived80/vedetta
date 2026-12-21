@@ -6,6 +6,13 @@
 - **The dashboard cards come with a small app of their own, Vedetta cards.** Install or update it, press *Start* once (it does not run at boot and stops by itself), then restart Home Assistant. Only this app can write to the Home Assistant configuration folder; Vedetta itself no longer can.
 - **A notice for an old integration:** if the integration in Home Assistant is older than Vedetta, Home Assistant shows one notice (at most once a day) asking to update Vedetta cards. Nothing is sent in Docker.
 - The images of Vedetta cards (amd64, aarch64) are built, labelled and attested with every release, like those of Vedetta.
+- **A gentler search for cameras:** a device that declares itself a camera (WS-Discovery) while it is still being identified gets the same prudent profile as a known camera, with fewer probes, so a fragile camera is not stressed.
+- **A router answering for another address is not a device** (#95): an ARP answer that is only the router's own MAC (proxy ARP, e.g. a VPN client) no longer makes a card online, nor gives it the router's MAC.
+- **Fewer devices without a type:** the DHCP class of a Windows, macOS or ChromeOS computer is a weak clue for "computer", and Spotify Connect says "audio" when nothing else says otherwise.
+- **Families fold in the tile view:** inside the smart home and printer groups, tap a family title to fold it, like a group. Vedetta remembers it.
+
+**For Docker users:**
+- **Vedetta in a frame of another site** (optional, off by default): `VEDETTA_COOKIE_SAMESITE=none` lets the session cookie work in a frame of Home Assistant on a different site. It needs HTTPS, a Secure cookie and an `https://` address in `VEDETTA_FRAME_ANCESTORS`; otherwise the cookie stays `Lax`. The checks against requests from other sites do not change. Browser limits and an example: DOCKER.md.
 
 ## 1.3.0 · Plancia
 Vedetta on your dashboard.

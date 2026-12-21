@@ -176,7 +176,8 @@ The functions that were restructured have a reference test that was generated fr
 | `ha/health_page.py` | The network-health findings as the page draws them: who (the name and the IP of each device; the MAC only for a device that has no card, the one thing that tells it apart), what (the rule and its counts), when (first and last sight) and how many times. |
 | `ha/health_view.py` | The network-health findings for the page and the log (health/). |
 | `ha/identity_shift.py` | Who is behind a card: two different devices answering at the same address. |
-| `ha/integration_link.py` | The Home Assistant integration "Vedetta" (the two dashboard cards), brought by the app itself: no HACS, no file to copy by hand. |
+| `ha/integration_install.py` | Puts the Home Assistant integration "Vedetta" (the two dashboard cards) into custom_components/vedetta of the Home Assistant configuration. |
+| `ha/integration_link.py` | The Home Assistant integration "Vedetta" (the two dashboard cards): the discovery under the Supervisor, the copy in Docker. |
 | `ha/mqtt_config.py` | mqtt_config: moved out of mqtt_ha.py (see tools/split_module.py). |
 | `ha/mqtt_ha.py` | Publishes Vedetta's state over MQTT using Home Assistant's "device" discovery (homeassistant/device/<id>/config). |
 | `ha/mqtt_payloads.py` | mqtt_payloads: moved out of mqtt_ha.py (see tools/split_module.py). |

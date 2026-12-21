@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "vedetta"))
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import integration_key, netutil  # noqa: E402
-from app.ha import integration_link  # noqa: E402
+from app.ha import integration_install, integration_link  # noqa: E402
 from app.main import app  # noqa: E402
 from app.state import state  # noqa: E402
 
@@ -70,7 +70,7 @@ link = json.loads((dst / "link.json").read_text(encoding="utf-8")) if (dst / "li
 made = integration_key.key()
 check(link.get("url") == "http://192.0.2.5:8765" and link.get("key") == made and len(made or "") >= 24, "link.json: the address of Vedetta and the key made once: %r" % link)
 check(web.get("/api/integration/cards", headers={"Authorization": "Bearer %s" % made}).status_code == 200, "that key opens the paths of the cards")
-check(integration_link.tree_digest(dst) == integration_link.tree_digest(integration_link.SOURCE), "link.json is not part of the integration: the copy is still the same")
+check(integration_install.tree_digest(dst) == integration_install.tree_digest(integration_link.SOURCE), "link.json is not part of the integration: the copy is still the same")
 check(integration_link.docker_link(config=cfg, own="192.0.2.5", port="8765") == "same" and (dst / "link.json").is_file(), "the next start: nothing to copy, the link stays")
 integration_link.docker_link(config=cfg, own="192.0.2.6", port="8765")
 check(json.loads((dst / "link.json").read_text(encoding="utf-8"))["url"] == "http://192.0.2.6:8765", "a new address of Vedetta: the link follows it")

@@ -28,7 +28,8 @@
       "invalid_auth": "Vedetta ha rifiutato la chiave."
     },
     "abort": {
-      "already_configured": "Vedetta è già configurata."
+      "already_configured": "Vedetta è già configurata.",
+      "cannot_connect": "Vedetta non risponde a questo indirizzo."
     }
   }
 }

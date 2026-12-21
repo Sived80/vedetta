@@ -28,7 +28,8 @@
       "invalid_auth": "Vedetta hat den Schlüssel abgelehnt."
     },
     "abort": {
-      "already_configured": "Vedetta ist bereits eingerichtet."
+      "already_configured": "Vedetta ist bereits eingerichtet.",
+      "cannot_connect": "Vedetta antwortet unter dieser Adresse nicht."
     }
   }
 }

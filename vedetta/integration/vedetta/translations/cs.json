@@ -28,7 +28,8 @@
       "invalid_auth": "Vedetta klíč odmítla."
     },
     "abort": {
-      "already_configured": "Vedetta je již nastavena."
+      "already_configured": "Vedetta je již nastavena.",
+      "cannot_connect": "Vedetta na této adrese neodpovídá."
     }
   }
 }

@@ -269,6 +269,12 @@ def os_family(mac: str | None) -> str | None:
 _DESKTOP_FAMILIES = ("windows", "macos", "linux", "chromeos")
 
 
+def desktop_family(vendor_class: str | None) -> str | None:
+    """The desktop system a DHCP vendor class (option 60) names, from the class alone (no fingerprint, no MAC): "windows", "chromeos"... or None."""
+    family = _family_from_vendor_class((vendor_class or "").lower())
+    return family if family in _DESKTOP_FAMILIES else None
+
+
 def mobile_score(mac: str | None, name_is_mobile: bool, has_ports: bool | None) -> tuple[int, str | None]:
     """DHCP part of the "mobile" score (the other evidence - mDNS model, presence,
     network battery - is added in identity.mobile_assess). "Is it a phone/tablet" score, with the main clue for the

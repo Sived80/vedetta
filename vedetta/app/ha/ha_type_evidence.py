@@ -6,6 +6,7 @@ from typing import NamedTuple
 from .. import datafile
 from ..device_groups import family_of
 from ..recognition import roles, signatures
+from ..scan import dhcp
 from .ha_entity_kinds import camera_is_feature, declared_kind
 from .ha_registry import observed_only, tracker_only
 from .ha_type_text import TYPE_ORDER, W_BRAND, W_DECLARED, W_PORT_GUESS, W_ROLE, W_SERVICE, W_WORD, _MERGED_GROUPS, _MODEL_WORDS, _PC_PORTS, _PORT_RE, _TOKEN_RE, _blob, _blob_extra_texts, _blob_name_parts, _blob_port_labels, _model_text, _word_pts, fold, rules  # noqa: F401
@@ -15,6 +16,12 @@ MIN_TYPE_SCORE = 2
 
 
 W_PLATFORM_MAX = 3
+# The DHCP vendor class of a desktop system ("MSFT 5.0"): a weak clue for "pc", below every declared fact. Linux clients (udhcp, dhcpcd) are not counted: they run on embedded firmware too.
+W_DHCP_DESKTOP = 3
+_DHCP_PC_FAMILIES = ("windows", "macos", "chromeos")
+# Spotify Connect: the service says "it plays audio" but a computer running the app announces it too, so it weighs 1 like a general-purpose service and only
+# reaches the minimum when it is the only clue of the device (spotify_fallback).
+_SPOTIFY_FAMILY = "svc:_spotify-connect._tcp"
 # A word of the name that says what the device is for ("purpose" in data/device_kinds.json: alarm, siren, gateway): above every other clue of a
 # smart home device, the entities of Home Assistant included ("LED allarme esterno" is a light entity of the alarm).
 W_PURPOSE = 20
@@ -166,6 +173,7 @@ class _Clues:
         self.signals(upnp_types, services)
         self.ports()
         self.nmap_class()
+        self.dhcp_class()
         text, tokens, port_numbers = _blob(self.device)
         words = _Words(text, tokens, _model_text(self.device), _brand_tokens(self.device), set(services), set(upnp_types))
         self.words(words)
@@ -229,6 +237,12 @@ class _Clues:
         self.add(row["group"], W_DECLARED, "nmap_class", "nmap: " + row["group"])
         if row.get("kind") and self.kinds_out is not None:
             self.kinds_out[row["kind"]] = self.kinds_out.get(row["kind"], 0) + W_DECLARED
+
+    def dhcp_class(self) -> None:
+        """The DHCP vendor class of a desktop system (scan/dhcp.py) says "a computer", weakly: the technical name is shown as it is, like "mDNS ..."."""
+        family = dhcp.desktop_family(self.extra.get("dhcp_class"))
+        if family in _DHCP_PC_FAMILIES:
+            self.add("pc", W_DHCP_DESKTOP, "dhcp_class", "DHCP " + family)
 
     def words(self, w: _Words) -> None:
         for group, model_words in _MODEL_WORDS.items():
@@ -352,7 +366,19 @@ class _Clues:
         # Only IoT ports (MQTT, CoAP) and nothing else: an embedded device.
         if port_numbers and port_numbers <= {1883, 8883, 5683}:
             self.add("iot", 3, "port:iot", "solo porte IoT")
+        self.spotify_fallback()
         return self.ev
+
+    def spotify_fallback(self) -> None:
+        """Spotify Connect (weight 1) is the last word only when nothing else speaks: if no other category has a single point the clue is raised to the minimum, so a device that
+        publishes nothing else is audio. Any other point (a name word, a general-purpose service, a port) leaves it at 1: it never decides against, or ties with, another clue."""
+        clue = next((e for e in self.ev if e["family"] == _SPOTIFY_FAMILY), None)
+        if clue is None:
+            return
+        scores = _aggregate(self.ev)
+        if any(pts > 0 for group, pts in scores.items() if group != "audio") or scores.get("audio", 0) >= MIN_TYPE_SCORE:
+            return
+        clue["pts"] += MIN_TYPE_SCORE - scores.get("audio", 0)
 
 
 def _without_dual_maker(w: _Words, device: dict) -> _Words:

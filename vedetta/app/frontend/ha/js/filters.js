@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
 import { $, FAMILY_MIN, REDUCED, api, esc, familiesOf, familyIcon, familyLabel, familyOf, icon, t } from "./core.js";
 import { S, animateNumber, renderLive, snack } from "./core-ui.js";
+import { openFamily } from "./group-fold.js";
 import { isPending, syncDeepBusy, updateDeepBadge } from "./deep.js";
 import { mountHealth } from "./health-card.js";
 import { newEl, newWaitingCount, renderNew } from "./new-devices.js";
@@ -41,7 +42,10 @@ function setFilter(kind, value) {
   else if (kind === "shared") S.filter.shared = !S.filter.shared;
   else if (kind === "mark") S.filter.mark = S.filter.mark === value ? null : value;
   else if (kind === "brand") S.filter.brand = S.filter.brand === value ? null : value;
-  else if (kind === "family") S.filter.family = S.filter.family === value ? null : value;
+  else if (kind === "family") {
+    S.filter.family = S.filter.family === value ? null : value;
+    if (S.filter.family && S.filter.type) openFamily(S.filter.type, S.filter.family);      // chosen on purpose: its cards show even if folded
+  }
   else if (value !== "_other") { S.filter.type = S.filter.type === value ? null : value; S.filter.family = null; }      // «Others» of the ring is not a group
   S.dirty.layout = true;
   S.dirty.net = true;

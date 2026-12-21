@@ -99,6 +99,53 @@ const shownTiles = () => [...doc.querySelectorAll("#groups .tile")].filter((el) 
   check(home && [...home.querySelectorAll(".fam > .tiles")].length === 2, "in the list view each family is its own list");
   doc.documentElement.removeAttribute("data-view");
 
+  // ---- D#136: a family folds like a group, from its title
+  const win = dom.window;
+  const famEl = (f) => doc.querySelector('#groups section.group[data-type="iot"] .fam[data-family="' + f + '"]');
+  const headOf = (f) => famEl(f).querySelector(".fam-head");
+  const gridOf = (f) => famEl(f).querySelector(".tiles");
+  const stored = () => JSON.parse(win.localStorage.getItem("vedetta-ha-groups") || '{"closed":[]}').closed;
+  const press = (el, key) => { const ev = new win.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }); el.dispatchEvent(ev); return ev; };
+  check(["lights", "climate"].every((f) => headOf(f).getAttribute("role") === "button" && headOf(f).getAttribute("tabindex") === "0" && headOf(f).getAttribute("aria-expanded") === "true"),
+    "each family title is a keyboard button, open at the start (role, tabindex, aria-expanded)");
+  check(["lights", "climate"].every((f) => !!headOf(f).querySelector(".fam-chev svg")), "each family title has its chevron");
+  check(!home.querySelector(".fam-head .hd-chev"), "the family chevron is not the group chevron (the group CSS would turn it)");
+  headOf("climate").click();
+  await wait(40);
+  check(headOf("climate").getAttribute("aria-expanded") === "false" && famEl("climate").classList.contains("is-closed") && gridOf("climate").hidden, "a click on the climate title closes the family");
+  check(!gridOf("lights").hidden && headOf("lights").getAttribute("aria-expanded") === "true", "the other family stays open");
+  check(!home.classList.contains("is-closed") && !home.querySelector(":scope > .fams").hidden, "the group stays open");
+  check(famEl("climate").querySelector(".fam-count").textContent === "2" && !headOf("climate").hidden, "a closed family still shows its title and its count");
+  check(stored().indexOf("iot/climate") >= 0 && stored().indexOf("iot") < 0, "the choice is remembered per family, apart from the group: " + stored().join());
+  {
+    doc.querySelector('#g-types .g-seg[data-k="server"]').dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+    await wait(80);
+    doc.querySelector('#g-types .g-seg[data-k="server"]').dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+    await wait(80);
+  }
+  check(gridOf("climate").hidden && headOf("climate").getAttribute("aria-expanded") === "false", "a filter change redraws the page and the family stays closed");
+  let ev = press(headOf("climate"), "Enter");
+  await wait(40);
+  check(ev.defaultPrevented && !gridOf("climate").hidden && headOf("climate").getAttribute("aria-expanded") === "true" && famEl("climate").querySelector(".fam-count").textContent === "2", "Enter on the title opens the family again");
+  check(stored().indexOf("iot/climate") < 0, "and the memory is cleared: " + stored().join());
+  ev = press(headOf("climate"), " ");
+  await wait(40);
+  check(ev.defaultPrevented && gridOf("climate").hidden, "Space closes it");
+  // the search does not unfold: the title keeps the count of the matches
+  const searchBox = doc.getElementById("search");
+  searchBox.value = "caldaia";
+  searchBox.dispatchEvent(new win.Event("input", { bubbles: true }));
+  await wait(250);
+  check(!headOf("climate").hidden && famEl("climate").querySelector(".fam-count").textContent === "1" && gridOf("climate").hidden, "a search with the family closed: the title shows 1 match, the cards stay folded");
+  check(!famEl("lights") || [...famEl("lights").querySelectorAll(".tile")].length === 0, "and the family without matches has no cards");
+  searchBox.value = "";
+  searchBox.dispatchEvent(new win.Event("input", { bubbles: true }));
+  await wait(250);
+  check(gridOf("climate").hidden, "the search cleared: the family is as the person left it");
+  headOf("climate").click();                      // leave the page as found for the next checks
+  await wait(40);
+  check(!gridOf("climate").hidden && stored().length === 0, "the fold test leaves nothing behind");
+
   // ---- the ring
   const segs = [...doc.querySelectorAll("#g-types .g-seg")];
   const keys = segs.map((s) => s.dataset.k);
@@ -131,6 +178,16 @@ const shownTiles = () => [...doc.querySelectorAll("#groups .tile")].filter((el) 
   chips().querySelector('[data-family="climate"]').click();
   await wait(80);
   check(shownTiles().length === 4, "pressed again, the whole group is back");
+  // D#136: choosing a family on purpose shows its cards even if the person had folded it
+  headOf("climate").click();
+  await wait(40);
+  check(gridOf("climate").hidden, "the climate family folded before choosing it with its chip");
+  chips().querySelector('[data-family="climate"]').click();
+  await wait(80);
+  check(!gridOf("climate").hidden && headOf("climate").getAttribute("aria-expanded") === "true" && shownTiles().sort().join() === "d21,d22", "its chip opens the folded family and shows the cards: " + shownTiles().join());
+  check(stored().indexOf("iot/climate") < 0, "and the fold is forgotten: " + stored().join());
+  chips().querySelector('[data-family="climate"]').click();
+  await wait(80);
   chips().querySelector('[data-family="lights"]').click();
   await wait(80);
   doc.querySelector('#g-types .g-seg[data-k="iot"]').dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));

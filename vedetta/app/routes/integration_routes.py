@@ -8,9 +8,10 @@ person in Home Assistant). /check starts one check cycle now, the same as the bu
 it never commands a device."""
 import asyncio
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from .. import i18n, integration_key, runtime
+from .bodies import request_language
 from ..ha import card_data, ha_data, ha_update
 from ..ha.mqtt_payloads import version
 from ..recognition import roles
@@ -18,12 +19,12 @@ from ..state import state
 from .ha import api_ha_logbook, with_deep
 from .network_routes import api_networks
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(request_language)])
 
 
 def _guard(request: Request) -> None:
     if not integration_key.accepted(request.headers.get("authorization")):
-        raise HTTPException(401, "integration key required")
+        raise HTTPException(401, i18n.t("error.integration_key"))
 
 
 def _panel() -> str | None:

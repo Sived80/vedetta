@@ -6,16 +6,16 @@ the functions at the end of this file."""
 import asyncio
 import time
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from .. import i18n, netutil
 from ..ha import ha_registry, passive_service, passive_view
 from ..state import state
 from ..storage import passive_store
-from .bodies import json_dict
+from .bodies import json_dict, request_language
 from .choices import check_choice
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(request_language)])
 NAME_MAX = 80
 BRAND_MAX = 40
 
@@ -50,7 +50,7 @@ async def api_networks_enabled(request: Request):
     """Turns the function on or off. Off: nothing is read any more; what was adopted stays, with its last known state."""
     body = await json_dict(request)
     if not isinstance(body.get("enabled"), bool):
-        raise HTTPException(400, "enabled must be true or false")
+        raise HTTPException(400, i18n.t("error.enabled_bool"))
     await asyncio.to_thread(passive_store.set_enabled, body["enabled"])
     return payload(await asyncio.to_thread(passive_store.snapshot))
 
@@ -59,7 +59,7 @@ async def api_networks_enabled(request: Request):
 async def api_networks_read():
     """Reads Home Assistant now. Only when the function is on."""
     if not await asyncio.to_thread(passive_store.enabled):
-        raise HTTPException(409, "The function is off")
+        raise HTTPException(409, i18n.t("error.function_off"))
     return payload(await passive_service.read_now())
 
 
@@ -69,7 +69,7 @@ async def api_networks_adopt(request: Request):
     body = await json_dict(request)
     macs = body.get("macs")
     if not isinstance(macs, list) or not all(isinstance(m, str) for m in macs):
-        raise HTTPException(400, "macs must be a list")
+        raise HTTPException(400, i18n.t("error.macs_list"))
     done = await asyncio.to_thread(passive_store.adopt, [ha_registry.norm_mac(m) for m in macs if ha_registry.norm_mac(m)], time.time())
     if done:
         await passive_service.read_now()          # the presence of the new cards is written at once
@@ -86,7 +86,7 @@ async def api_networks_remove(request: Request):
     elif isinstance(body.get("macs"), list) and all(isinstance(m, str) for m in body["macs"]):
         macs = [ha_registry.norm_mac(m) for m in body["macs"] if ha_registry.norm_mac(m)]
     else:
-        raise HTTPException(400, "macs must be a list, or all true")
+        raise HTTPException(400, i18n.t("error.macs_list_or_all"))
     done = await asyncio.to_thread(passive_store.forget_many, macs)
     if done:
         state.emit_event({"type": "passive"})      # the open pages read the devices again
@@ -98,7 +98,7 @@ def _mac_or_404(mac: str) -> str:
     """The MAC (with colons) of an adopted device from the twelve hexadecimal digits of its id."""
     found = passive_store.mac_of(passive_store.ID_PREFIX + mac)
     if not found or found not in passive_store.snapshot()["adopted"]:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     return found
 
 

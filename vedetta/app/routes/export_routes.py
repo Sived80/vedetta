@@ -5,16 +5,17 @@ import asyncio
 import secrets
 import time
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
+from .. import i18n
 from ..applog import logger
 from ..export import export_zip as export, report_crypto
 from ..export import export_engine
 from ..export import export_jobs
 from ..export import network_survey
-from .bodies import json_dict
+from .bodies import json_dict, request_language
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(request_language)])
 
 
 @router.post("/api/export")
@@ -57,14 +58,14 @@ async def api_export_survey_check():
     """The check button of the network option: is there anything to include? {"state": "ok"|"none"|"noha", "clients": N}, numbers and a state, never a name or an address.
     POST: it reads Home Assistant, so a link must not start it. 404 while the survey is off."""
     if not network_survey.ENABLED:
-        raise HTTPException(404, "the network survey is off")
+        raise HTTPException(404, i18n.t("error.survey_off"))
     return await asyncio.to_thread(network_survey.check)
 
 
 def _job_or_404(job_id: str):
     job = export_jobs.get(job_id)
     if job is None:
-        raise HTTPException(404, "export not found")
+        raise HTTPException(404, i18n.t("error.export_not_found"))
     return job
 
 
@@ -72,9 +73,9 @@ def _survey_flag(body: dict, dest: str) -> bool:
     """The tick of the network survey: a yes or a no, and a yes only for the developer export while the survey is on."""
     flag = body.get("survey", False)
     if not isinstance(flag, bool):
-        raise HTTPException(422, "survey must be true or false")
+        raise HTTPException(422, i18n.t("error.survey_bool"))
     if flag and (dest != "dev" or not network_survey.ENABLED):
-        raise HTTPException(422, "the network survey is only for the developer export, and only while it is on")
+        raise HTTPException(422, i18n.t("error.survey_dev_only"))
     return flag
 
 
@@ -85,7 +86,7 @@ async def api_export_job_start(request: Request):
     body = await json_dict(request)
     dest = body.get("dest")
     if dest not in ("dev", "me"):
-        raise HTTPException(422, "dest must be dev or me")
+        raise HTTPException(422, i18n.t("error.export_dest"))
     survey = _survey_flag(body, dest)
     if body.get("all") is True:
         first = last = None
@@ -93,13 +94,13 @@ async def api_export_job_start(request: Request):
         try:
             first, last = int(body["from_day"]), int(body.get("to_day", 0))
         except (KeyError, TypeError, ValueError):
-            raise HTTPException(422, "from_day and to_day must be numbers") from None
+            raise HTTPException(422, i18n.t("error.period_numbers")) from None
         if not (0 <= last <= first < export_engine.HORIZON_DAYS):
-            raise HTTPException(422, "period out of range")
+            raise HTTPException(422, i18n.t("error.period_range"))
     try:
         job = export_jobs.start(dest, first, last, survey)
     except export_jobs.Busy:
-        raise HTTPException(409, "an export is already running") from None
+        raise HTTPException(409, i18n.t("error.export_running")) from None
     return export_jobs.snapshot(job)
 
 
@@ -116,7 +117,7 @@ async def api_export_job_choices(job_id: str, request: Request):
     try:
         export_jobs.decide(job, body.get("choices") or {})
     except export_jobs.Busy:
-        raise HTTPException(409, "nothing to decide") from None
+        raise HTTPException(409, i18n.t("error.nothing_to_decide")) from None
     return export_jobs.snapshot(job)
 
 
@@ -126,7 +127,7 @@ async def api_export_job_file(job_id: str):
     from fastapi.responses import Response
     got = export_jobs.take(_job_or_404(job_id))
     if got is None:
-        raise HTTPException(409, "the file is not ready")
+        raise HTTPException(409, i18n.t("error.file_not_ready"))
     data, name, mime = got
     return Response(content=data, media_type=mime, headers={"Cache-Control": "no-store", "Content-Disposition": f'attachment; filename="{name}"'})
 

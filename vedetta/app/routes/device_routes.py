@@ -6,7 +6,7 @@ import ipaddress
 import re
 import time
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from .. import cardlink_cycle, i18n, inventory_view, quiet, studio_events
@@ -20,12 +20,12 @@ from ..sse import SSE_HEADERS, _sse, until_stopping
 from ..state import state
 from ..storage import blocklist, devices_config, ignored_cards, journal, newdevices, removed_cards
 from ..storage.history import history
-from .bodies import json_dict, list_field
+from .bodies import json_dict, list_field, request_language
 from .choices import check_choice
 from .scan_routes import SCAN_INFO_KEYS
 
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(request_language)])
 
 
 @router.post("/api/devices/add")
@@ -39,7 +39,7 @@ async def api_devices_add(request: Request):
         added = devices_config.add_devices(to_add)
     except Exception:
         logger.exception("Error adding devices: %s", [c.get("ip") for c in to_add])
-        raise HTTPException(500, "Salvataggio non riuscito")
+        raise HTTPException(500, i18n.t("error.save_failed"))
     skipped = _skipped(candidates, refusals, added)
     if added:
         await _settle_added(added)
@@ -141,13 +141,13 @@ async def api_device_wake(device_id: str):
     """Wake-on-LAN: magic packet in broadcast (ports 9 and 7)."""
     device = next((d for d in devices_config.load_devices() if d["id"] == device_id), None)
     if device is None:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     mac = await _wake_mac(device_id, device)
     if not wol.is_valid_mac(mac):
         raise HTTPException(400, i18n.t("error.no_mac"))
     sent = await asyncio.to_thread(wol.send, mac, await _broadcast_targets())
     if not sent:
-        raise HTTPException(500, "Invio non riuscito")
+        raise HTTPException(500, i18n.t("error.send_failed"))
     logger.info("Wake-on-LAN sent to %s (%s)", device.get("name") or device["ip"], mac)
     studio_events.note("wol", "wol", device.get("ip") or "", result="sent", direction="out")   # one packet, no answer by design
     # The packet gets no reply: we check whether the device turns on within 2 minutes and, if so,
@@ -208,9 +208,9 @@ async def api_device_rename(device_id: str, request: Request):
         updated = devices_config.update_device(device_id, name, port, mobile)
     except Exception:
         logger.exception("Error renaming %s", device_id)
-        raise HTTPException(500, "Salvataggio non riuscito")
+        raise HTTPException(500, i18n.t("error.save_failed"))
     if not updated:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     logger.info("Renamed %s -> \"%s\" (port %s)", device_id, name, updated.get("port"))
     await state.refresh_device(device_id)
     return updated
@@ -230,7 +230,7 @@ async def api_device_override(device_id: str, request: Request):
     updated = _set_quiet(device_id, body) or updated
     updated = _set_brand_type(device_id, body) or updated
     if not updated:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     logger.info("Manual choice on %s: %s", device_id, _logged(body))
     # The device is read again behind the answer (a probe over the network takes seconds): the page already shows the choice,
     # and the card is sent again to it (event) as soon as the reading is done.
@@ -260,7 +260,7 @@ def _web_url(value) -> str | None:
     if not text:
         return None
     if len(text) > devices_config.WEB_URL_MAX or not _WEB_URL.fullmatch(text):
-        raise HTTPException(400, "Indirizzo web non valido")
+        raise HTTPException(400, i18n.t("error.invalid_web_url"))
     return text
 
 
@@ -288,7 +288,7 @@ def _set_focus(device_id: str, body: dict):
         return updated
     others = [d for d in devices_config.load_devices() if d.get("focus") and d["id"] != device_id]
     if len(others) >= devices_config.FOCUS_MAX:
-        raise HTTPException(409, "Troppi dispositivi segnalati")
+        raise HTTPException(409, i18n.t("error.too_many_flagged"))
     note = str(body.get("focus_note") or "").strip()[:devices_config.FOCUS_NOTE_MAX] or None
     updated = devices_config.set_override(device_id, "focus", "1")
     devices_config.set_override(device_id, "focus_note", note)
@@ -313,7 +313,7 @@ def _set_quiet(device_id: str, body: dict):
         until = quiet.until_from(body["quiet_for"], time.time()) if "quiet_for" in body else None
         hours = quiet.hours_from(body["quiet_hours"]) if "quiet_hours" in body else None
     except ValueError:
-        raise HTTPException(400, "Invalid quiet time")
+        raise HTTPException(400, i18n.t("error.invalid_quiet"))
     updated = devices_config.set_override(device_id, "quiet_until", until) if "quiet_for" in body else None
     if "quiet_hours" in body:
         updated = devices_config.set_override(device_id, "quiet_hours", hours) or updated
@@ -361,7 +361,7 @@ async def api_device_delete(device_id: str, ignore: bool = False, forget: bool =
 def _configured_card(device_id: str) -> dict:
     card = next((d for d in devices_config.load_devices() if d["id"] == device_id), None)
     if not card:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     return card
 
 
@@ -370,9 +370,9 @@ def _delete_config(device_id: str) -> None:
         removed = devices_config.remove_device(device_id)
     except Exception:
         logger.exception("Error deleting %s", device_id)
-        raise HTTPException(500, "Eliminazione non riuscita")
+        raise HTTPException(500, i18n.t("error.delete_failed"))
     if not removed:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
 
 
 def _card_macs(device_id: str, card: dict, gone: dict) -> set[str]:
@@ -480,7 +480,7 @@ async def api_device_relink_offer(device_id: str):
     """Whether the card offers the gesture "this is a new device" (1.0 step P5): linked, offline, and one other device answers its address."""
     device = state.devices.get(device_id)
     if device is None:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     return {"offer": _relink_offered(device_id, device)}
 
 
@@ -489,9 +489,9 @@ async def api_device_relink(device_id: str):
     """The gesture "this is a new device": the card follows the device that now answers its address; id, name and history stay."""
     device = state.devices.get(device_id)
     if device is None:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     if not _relink_offered(device_id, device) or not cardlink_cycle.relink(device_id):
-        raise HTTPException(409, "Not offered")
+        raise HTTPException(409, i18n.t("error.not_offered"))
     logger.info("Card %s: link moved to the new device (user action)", device_id)
     state.trigger(reason="relink")
     return {"ok": True}
@@ -505,7 +505,7 @@ def _relink_offered(device_id: str, device: dict) -> bool:
 async def api_device_presence(device_id: str):
     device = state.devices.get(device_id)
     if device is None:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     now = time.time()
     day, week = await asyncio.gather(
         asyncio.to_thread(history.presence_segments, device_id, now - 86400, now),

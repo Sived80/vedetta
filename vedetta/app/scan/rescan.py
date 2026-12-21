@@ -72,6 +72,7 @@ async def _run_deep_scan(device, batch):
     slow = bool((device.get("scan_info") or {}).get("slow_scan"))
     if touch_policy.touch_level(device) == touch_policy.CALM:
         batch = touch_policy.calm_batch(batch)
+    batch = pipeline.calm_on_camera_evidence(batch, ip)   # not known as a camera yet, but this search just heard it declare itself one
     with work_time.track() as runs:
         info = await pipeline.run_deep(ip, batch, slow)
     fields = scanner.format_scan_info(info)

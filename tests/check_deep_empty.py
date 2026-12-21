@@ -28,7 +28,7 @@ async def silent_deep(ip, batch, slow=False):
 
 
 pipeline.run_deep = silent_deep
-asyncio.run(rescan.rescan_device(dev, None))
+asyncio.run(rescan.rescan_device(dev, pipeline.Batch(steps=[])))
 
 after = devices_config.load_devices()[0]
 info = after["scan_info"]

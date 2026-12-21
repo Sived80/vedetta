@@ -39,7 +39,7 @@ def run(result):
     async def fake_deep(ip, batch, slow=False):
         return result
     pipeline.run_deep = fake_deep
-    asyncio.run(rescan.rescan_device(devices_config.load_devices()[0], None))
+    asyncio.run(rescan.rescan_device(devices_config.load_devices()[0], pipeline.Batch(steps=[])))
     return devices_config.load_devices()[0]["scan_info"]
 
 
@@ -69,7 +69,7 @@ def run_web(result):
     async def fake_deep(ip, batch, slow=False):
         return result
     pipeline.run_deep = fake_deep
-    asyncio.run(rescan.rescan_device(devices_config.load_devices()[0], None))
+    asyncio.run(rescan.rescan_device(devices_config.load_devices()[0], pipeline.Batch(steps=[])))
     return devices_config.load_devices()[0]["scan_info"]
 
 
@@ -95,7 +95,7 @@ def run_ports(before, result):
     async def fake_deep(ip, batch, slow=False):
         return result
     pipeline.run_deep = fake_deep
-    asyncio.run(rescan.rescan_device(devices_config.load_devices()[0], None))
+    asyncio.run(rescan.rescan_device(devices_config.load_devices()[0], pipeline.Batch(steps=[])))
     return devices_config.load_devices()[0]["scan_info"]
 
 

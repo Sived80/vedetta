@@ -11,7 +11,7 @@ import time
 
 os.environ["VEDETTA_DATA_DIR"] = tempfile.mkdtemp()
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "vedetta"))
-from app.scan import rescan, work_time  # noqa: E402
+from app.scan import pipeline, rescan, work_time  # noqa: E402
 
 LOG = []
 rescan.logger.log = lambda level, msg, *a: LOG.append((logging.getLevelName(level), msg % a))
@@ -34,7 +34,7 @@ rescan.pipeline.run_deep = fake_deep
 def deep(ports):
     device = {"id": "d", "ip": "10.0.0.5", "name": "Phone", "scan_info": {"ports": [{"label": str(p)} for p in ports]}}
     LOG.clear()
-    result = asyncio.run(rescan._run_deep_scan(device, None))
+    result = asyncio.run(rescan._run_deep_scan(device, pipeline.Batch(steps=[])))
     return result, list(LOG)
 
 

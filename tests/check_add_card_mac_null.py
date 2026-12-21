@@ -19,7 +19,7 @@ from app.storage import devices_config  # noqa: E402
 
 # 1) the scan before adding: no MAC found
 async def fake_batch(flow, ips):
-    return type("B", (), {"mdns_names": {}})()
+    return type("B", (), {"mdns_names": {}, "wsd_info": {}})()
 
 
 async def fake_scan_host(ip, batch):

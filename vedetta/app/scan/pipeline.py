@@ -39,6 +39,13 @@ from .pipeline_plan import Batch, NEEDS_PORTS, NMAP_PORT_STEPS, _log_skipped, _n
 from .pipeline_probes import _EMPTY_HOST, _attach_adapter_result, _confirm_web_identity, _merge_mdns_and_upnp_info, _merge_onvif_rtsp_igmp_info, _plan_nmap_scan, _probe_shelly_adapter, _read_tls_ssh_and_local_api, _run_parallel_probes  # noqa: F401
 
 
+def calm_on_camera_evidence(batch: Batch, ip: str) -> Batch:
+    """The calm profile (touch_policy.calm_batch) for an address that the batch itself shows as a camera (WS-Discovery NetworkVideoTransmitter), as for a card
+    already known as one: a device not recognised yet gets the same care. The batch is never changed (it is shared by the devices of one search)."""
+    types = (batch.wsd_info.get(ip) or {}).get("types") or []
+    return touch_policy.calm_batch(batch) if touch_policy.is_camera({"scan_info": {"wsd_types": ", ".join(types)}}) else batch
+
+
 async def scan_host(ip: str, batch: Batch, slow: bool = False) -> dict:
     """The profile's "per host" functions (composed nmap, NetBIOS/SNMP, web
     port confirmation, adapter) merged with the batch data. Returns the same dict that
@@ -125,7 +132,7 @@ async def run_associative(ip: str, name_hint: str | None = None, batch: Batch | 
     rarely finds a hostname on a home LAN without local DNS)."""
     if batch is None:
         batch = await prepare_batch(flows.ASSOCIATIVE, [ip])
-    info = await scan_host(ip, batch)
+    info = await scan_host(ip, calm_on_camera_evidence(batch, ip))
     adapter, extra = info["adapter"], info["adapter_extra"]
     mac = info["mac"] or extra.get("mac")
     name, name_source = naming.pick([

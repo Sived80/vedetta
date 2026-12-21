@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 · Unreleased
+
+- Error messages for devices, settings and exports now follow the language you selected in Vedetta.
+
 ## 1.3.0 · Plancia
 Vedetta on your dashboard.
 

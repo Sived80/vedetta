@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
 """settings_routes: moved out of main.py (see tools/split_module.py)."""
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 import asyncio
 from .. import i18n, old_macs
-from .bodies import json_dict
+from .bodies import json_dict, request_language
 from ..ha import ha_notify, notify_queue
 from ..scan import router_arp
 from ..storage import journal, newdevices, settings, userlang
@@ -13,7 +13,7 @@ from ..applog import logger
 from ..state import state
 
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(request_language)])
 
 
 @router.post("/api/lang/{code}")
@@ -28,7 +28,7 @@ async def api_set_lang(code: str, request: Request):
         response.delete_cookie(i18n.COOKIE_NAME, path=path)
         return response
     if code not in dict(i18n.available()):
-        raise HTTPException(404, "Unknown language")
+        raise HTTPException(404, i18n.t("error.unknown_language"))
     userlang.put(user, code)
     response = JSONResponse({"lang": code})
     response.set_cookie(i18n.COOKIE_NAME, code, max_age=i18n.COOKIE_MAX_AGE, samesite="lax", path=path)
@@ -50,10 +50,10 @@ async def api_settings_set(request: Request):
             state.trigger(reason="settings")  # the new interval applies at once (at most MIN_GAP_S after the last cycle): wake the loop
         return updated
     except ValueError as exc:
-        raise HTTPException(400, f"Valore non valido: {exc}")
+        raise HTTPException(400, i18n.t("error.invalid_value", field=str(exc)))
     except OSError:
         logger.exception("Saving the settings failed")
-        raise HTTPException(500, "Salvataggio non riuscito")
+        raise HTTPException(500, i18n.t("error.save_failed"))
 
 
 @router.get("/api/new-devices")
@@ -75,7 +75,7 @@ async def api_new_devices_unignore(request: Request):
     body = await json_dict(request)
     mac = body.get("mac")
     if not isinstance(mac, str) or not await asyncio.to_thread(newdevices.unignore, mac):
-        raise HTTPException(404, "MAC non trovato tra gli ignorati")
+        raise HTTPException(404, i18n.t("error.mac_not_ignored"))
     journal.add("normal", "journal.unignored", icon="eye-off", name=mac)
     state.set_new_devices(await asyncio.to_thread(newdevices.list_new))
     return await asyncio.to_thread(newdevices.list_ignored)
@@ -89,7 +89,7 @@ async def api_new_devices_ignore(request: Request):
         body = {}
     macs = body.get("macs") if isinstance(body, dict) else None
     if macs is not None and not isinstance(macs, list):
-        raise HTTPException(400, "Elenco MAC non valido")
+        raise HTTPException(400, i18n.t("error.invalid_mac_list"))
     devices = await asyncio.to_thread(newdevices.ignore, [str(m) for m in macs or []])
     logger.info("New devices ignored: %s", ", ".join(map(str, macs)) if macs else "all")
     state.set_new_devices(devices)
@@ -119,7 +119,7 @@ async def api_sentinel_test(request: Request):
     body = await json_dict(request)
     service = body.get("service")
     if service is not None and not settings.sentinel_valid("notify_service", service):
-        raise HTTPException(400, "Valore non valido: service")
+        raise HTTPException(400, i18n.t("error.invalid_value", field="service"))
     return await ha_notify.test(service)
 
 
@@ -140,10 +140,10 @@ def _update_or_error(update, body: dict) -> dict:
     try:
         return update(body)
     except ValueError as exc:
-        raise HTTPException(400, f"Valore non valido: {exc}")
+        raise HTTPException(400, i18n.t("error.invalid_value", field=str(exc)))
     except OSError:
         logger.exception("Saving the settings failed")
-        raise HTTPException(500, "Salvataggio non riuscito")
+        raise HTTPException(500, i18n.t("error.save_failed"))
 
 
 @router.post("/api/snmp/test")

@@ -143,7 +143,7 @@ async def api_pause(request: Request):
     body = await json_dict(request)
     minutes = body.get("minutes", 0)
     if type(minutes) is not int or not 0 <= minutes <= 7 * 24 * 60:
-        raise HTTPException(400, "Valore non valido: minutes")
+        raise HTTPException(400, i18n.t("error.invalid_value", field="minutes"))
     state.pause(minutes)
     journal.add("normal", "journal.paused" if minutes else "journal.paused_forever", icon="power", minutes=minutes)
     return state.poll_info()

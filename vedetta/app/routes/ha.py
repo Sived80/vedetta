@@ -10,7 +10,7 @@ import json
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
 
@@ -32,10 +32,10 @@ from ..recognition import evidence
 from ..ha import ha_registry
 from ..assets import static_version
 from ..sse import until_stopping
-from .bodies import json_dict
+from .bodies import json_dict, request_language
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(request_language)])
 templates = Jinja2Templates(directory=BASE_DIR / "templates", context_processors=[template_context])  # `base` in the templates
 
 # Same headers as the SSE stream in main.py: without them, proxies and browsers may
@@ -93,7 +93,7 @@ async def api_ha_device_debug(device_id: str):
     scan state. Only for the page's debug mode (taps on the title)."""
     out = device_debug(device_id)
     if out is None:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     return out
 
 
@@ -104,11 +104,11 @@ async def api_ha_device_evidence(device_id: str):
     if mac:     # a device Home Assistant sees: nothing was worked out, everything is what Home Assistant says (or the user chose)
         item = (await asyncio.to_thread(passive_store.snapshot))["adopted"].get(mac)
         if item is None:
-            raise HTTPException(404, "Dispositivo non trovato")
+            raise HTTPException(404, i18n.t("error.device_not_found"))
         return passive_view.evidence(item)
     out = device_debug(device_id)
     if out is None:
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     return evidence.summarize(out, state.devices.get(device_id) or {})
 
 
@@ -125,7 +125,7 @@ async def api_ha_health_hidden(request: Request):
     body = await json_dict(request)
     hide, show = body.get("hide", []), body.get("show", [])
     if not isinstance(hide, list) or not isinstance(show, list):
-        raise HTTPException(400, "hide and show must be lists")
+        raise HTTPException(400, i18n.t("error.hide_show_lists"))
     _refuse_too_long(hide, show)
     return {"hidden": await asyncio.to_thread(health_hidden.apply, hide, show)}
 
@@ -266,7 +266,7 @@ def _is_adopted(device_id: str) -> bool:
 async def api_ha_recurrence(device_id: str):
     """How the device comes and goes over the last 30 days (analysis/recurrence.py): its class, the active days and the strip."""
     if device_id not in state.devices and not _is_adopted(device_id):
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     return await asyncio.to_thread(_recurrence, device_id)
 
 
@@ -281,7 +281,7 @@ async def api_ha_quality(device_id: str):
     """The quality of the link over 7 days (analysis/quality.py): typical time and spread, the last value against them, the trend,
     the changes in 24 hours and the longest outage."""
     if device_id not in state.devices and not _is_adopted(device_id):
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     return await asyncio.to_thread(_quality, device_id)
 
 
@@ -295,7 +295,7 @@ def _quality(device_id: str) -> dict:
 async def api_ha_identity(device_id: str):
     """What Vedetta called the card over the last 90 days: the changes of name and brand, newest first, with their source."""
     if device_id not in state.devices and not _is_adopted(device_id):
-        raise HTTPException(404, "Dispositivo non trovato")
+        raise HTTPException(404, i18n.t("error.device_not_found"))
     return {"changes": await asyncio.to_thread(history.identity_changes, device_id)}
 
 
@@ -330,7 +330,7 @@ async def api_ha_kinds():
 async def api_ha_inventory(request: Request, format: str = "csv", hide: int = 0):  # noqa: A002  the name of the query parameter
     """The person's inventory (export/inventory.py): CSV or JSON, with «hide MAC and IP» (hide=1)."""
     if format not in ("csv", "json"):
-        raise HTTPException(400, "Valore non valido: format")
+        raise HTTPException(400, i18n.t("error.invalid_value", field="format"))
     i18n.use_request(request)
     body = await asyncio.to_thread(_inventory, format, bool(hide), state.sorted_devices())     # the cards read on the loop
     media = "text/csv; charset=utf-8" if format == "csv" else "application/json; charset=utf-8"

@@ -9,6 +9,12 @@ from .. import i18n
 LIST_MAX = 4096
 
 
+async def request_language(request: Request) -> None:
+    """Router dependency: the language of the request is set before the route runs, so that every error of a route without a body (a delete, a
+    wake, a lookup) is translated like the others. It runs in the task of the request, so the route sees the language it sets."""
+    i18n.use_request(request)
+
+
 async def json_dict(request: Request, message_key: str = "error.invalid_body") -> dict:
     """The JSON object of the request; 400 with a translated message when the body is not valid JSON or not an object."""
     i18n.use_request(request)

@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-only — additional terms in NOTICE
 """API of the search flows: which functions (steps) each profile enables."""
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..scan import flows
 from .. import i18n
-from .bodies import json_dict
+from .bodies import json_dict, request_language
 from ..storage import settings
 from ..applog import logger
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(request_language)])
 
 
 def _payload() -> dict:
@@ -57,7 +57,7 @@ async def api_flows_set(request: Request):
         raise HTTPException(400, i18n.t(exc.key, **exc.params))
     except OSError:
         logger.exception("Saving the search flows failed")
-        raise HTTPException(500, "Salvataggio non riuscito")
+        raise HTTPException(500, i18n.t("error.save_failed"))
     return _payload()
 
 
@@ -68,5 +68,5 @@ async def api_flows_reset(request: Request):
         settings.flows_reset()
     except OSError:
         logger.exception("Restoring the search flows failed")
-        raise HTTPException(500, "Salvataggio non riuscito")
+        raise HTTPException(500, i18n.t("error.save_failed"))
     return _payload()

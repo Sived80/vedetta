@@ -10,12 +10,15 @@ Since 1.0 step P5 the probe is told the card's usable link (linkview: a link sta
     of 12/11) or, by elimination, another device (#97): a device MAC other than the card's own, when neither of the two names no single device
     (lent, virtual, on two addresses; a conflict is two devices, so it counts) and they are not two private MACs (a phone that rotates them). A burnt-in MAC the verdict
     does not know yet is not taken: a card off for a few minutes harms nobody, a card that took another device does.
+The router's MAC at another address of its own network is no answer of the device there (roles.answered_by_router: proxy ARP, a VPN client): it
+makes no card online and gives it no MAC, while a probe that found the card online stays so.
 The machine the app runs on is never in the ARP view (nobody asks itself "who has this IP?"): its own address answers by itself.
 Pure but for the verdict it asks (macverdict, in memory) and the MAC of this computer's interface (scan_arp.own_answer)."""
 import asyncio
 
 from .. import macaddr, macpresence, macverdict
 from ..networks import registry
+from ..recognition import roles
 from . import scan_arp, touch_policy
 from .adapters import ping
 
@@ -66,9 +69,20 @@ def _mac_here(device: dict, host: dict) -> str | None:
     return host.get("mac")
 
 
+def _without_router(ip: str, host: dict) -> dict | None:
+    """The answer at `ip` without the MACs the router gives for an address that is not its own (roles.answered_by_router); None when nothing else
+    answered. The same host when none of them is the router's."""
+    macs = [m for m in (host.get("mac"), *(host.get("also") or ())) if m]
+    kept = [m for m in macs if not roles.answered_by_router(ip, m)]
+    if len(kept) == len(macs):
+        return host
+    return {**host, "mac": kept[0], "also": kept[1:]} if kept else None
+
+
 async def complete_with_arp(result: dict, device: dict, ip: str, arp_task) -> dict:
     """The adapter's result completed by the ARP view: an answer at the address makes the device online (and gives its MAC), unless the answer is positively another device's.
-    The own address of this computer always answers (scan_arp.own_answer): it is held by this computer, so no other device is there."""
+    The own address of this computer always answers (scan_arp.own_answer): it is held by this computer, so no other device is there. An answer that
+    is only the router's MAC at another address of its network says nothing of the device (_without_router): the result stays as the probe left it."""
     if arp_task is None:
         return result
     arp = await arp_task
@@ -78,6 +92,8 @@ async def complete_with_arp(result: dict, device: dict, ip: str, arp_task) -> di
         return result
     if own is None and _not_this_card(device, arp_info):
         return {"online": False}                                # the address passed to another device: this card is not there
+    if own is None and not (arp_info := _without_router(ip, arp_info)):
+        return result                                           # only the router answered, for somebody it reaches another way
     if not result.get("online"):
         result = {**result, "online": True}
     if not result.get("mac"):

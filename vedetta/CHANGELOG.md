@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.2 · Plancia
+The cards app starts again.
+
+- **Vedetta cards starts on Home Assistant OS** (#145): its security profile stopped it at start with "Permission denied", before it could copy the cards. Update the app, press *Start* once, then restart Home Assistant.
+
+**For Docker users:**
+- Nothing changes for you. **To update:** write `1.3.2` in the image line, then `docker compose pull && docker compose up -d`.
+
 ## 1.3.1 · Plancia
 The dashboard cards get an app of their own.
 

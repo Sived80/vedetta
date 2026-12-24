@@ -1,6 +1,7 @@
 # Changelog
 
-## 1.3.1 · Unreleased
+## 1.3.1 · Plancia
+The dashboard cards get an app of their own.
 
 - Error messages for devices, settings and exports now follow the language you selected in Vedetta.
 - **The dashboard cards come with a small app of their own, Vedetta cards.** Install or update it, press *Start* once (it does not run at boot and stops by itself), then restart Home Assistant. Only this app can write to the Home Assistant configuration folder; Vedetta itself no longer can.
@@ -10,9 +11,11 @@
 - **A router answering for another address is not a device** (#95): an ARP answer that is only the router's own MAC (proxy ARP, e.g. a VPN client) no longer makes a card online, nor gives it the router's MAC.
 - **Fewer devices without a type:** the DHCP class of a Windows, macOS or ChromeOS computer is a weak clue for "computer", and Spotify Connect says "audio" when nothing else says otherwise.
 - **Families fold in the tile view:** inside the smart home and printer groups, tap a family title to fold it, like a group. Vedetta remembers it.
+- **Updated packages:** FastAPI 0.168.3, uvicorn 0.58.0, OpenTelemetry API 1.46.2, PyYAML 6.0.5 and the CodeQL actions of the code scanning, every package still pinned by hash.
 
 **For Docker users:**
 - **Vedetta in a frame of another site** (optional, off by default): `VEDETTA_COOKIE_SAMESITE=none` lets the session cookie work in a frame of Home Assistant on a different site. It needs HTTPS, a Secure cookie and an `https://` address in `VEDETTA_FRAME_ANCESTORS`; otherwise the cookie stays `Lax`. The checks against requests from other sites do not change. Browser limits and an example: DOCKER.md.
+- **To update:** write `1.3.1` in the image line, then `docker compose pull && docker compose up -d`.
 
 ## 1.3.0 · Plancia
 Vedetta on your dashboard.

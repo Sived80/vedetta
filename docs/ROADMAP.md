@@ -4,12 +4,13 @@ What is built, release by release, and what is planned.
 
 [← Back to the README](../README.md)
 
-**Now: version 1.3.0 · Plancia**, released in December 2026. **34 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
+**Now: version 1.3.1 · Plancia**, released in December 2026. **34 planned**. Something you need sooner? [Open an issue](https://github.com/Sived80/vedetta/issues/new/choose) and say which: it moves it up.
 
 ## Release by release
 
 | Version | Date | What came with it |
 |---|---|---|
+| **1.3.1 · Plancia** | 24 Dec | A separate small app, *Vedetta cards*, installs the dashboard cards (Vedetta itself no longer writes to the Home Assistant configuration) · error messages in your language · a gentler search for cameras · a router answering for another address is not a device (#95) · fewer devices without a type · families fold in the tile view · Docker: optional `SameSite=None` cookie for a frame of another site |
 | **1.3.0 · Plancia** | 20 Dec | Vedetta on your dashboard: two cards, no Marketplace · follows the theme of Home Assistant · one alert when a whole network goes down · quiet time for a watched device · laptops and phones in Wi-Fi power saving stay online · devices behind a repeater that lends its MAC · log in English · Docker: cards and tools set up from the compose file |
 | **1.2.3 · Sestante** | 12 Dec | Scans again on new Home Assistant installations (Supervisor 2026.12 no longer gives NET_RAW by default) |
 | **1.2.2 · Sestante** | 11 Dec | Quieter: a "Don't touch" switch on every card · battery devices no longer timed every cycle · "Add all" saves as it goes · up to 16 networks · Docker `latest` tag |

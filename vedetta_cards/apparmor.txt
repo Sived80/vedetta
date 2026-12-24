@@ -47,7 +47,10 @@ profile vedetta_cards flags=(attach_disconnected,mediate_deleted) {
   /homeassistant/custom_components/** rwk,
 
   # What s6-overlay and the container runtime need at start.
-  /run/** rwlk,
+  # s6-overlay copies itself to /run at start and runs its programs and service scripts from there (without the right to run them the
+  # app stops with "Permission denied" before the installer). /run is the container's own tmpfs, empty at every start.
+  /run/ r,
+  /run/** rwlkmix,
   /tmp/** rwlk,
   /dev/** rw,
 }

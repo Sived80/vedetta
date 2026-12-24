@@ -370,6 +370,36 @@ check(sorted(writes) == ["/dev/**", "/homeassistant/custom_components/", "/homea
 check(not [r for r in rules if r.startswith("/homeassistant") and r.split()[0] not in ("/homeassistant/", "/homeassistant/custom_components/", "/homeassistant/custom_components/**")],
       "AppArmor: nothing else of /homeassistant")
 
+
+def _glob_re(path):
+    """An AppArmor path glob as a regular expression: ** any path, * one name, {a,b} either."""
+    out, i = "", 0
+    while i < len(path):
+        if path.startswith("**", i):
+            out, i = out + ".*", i + 2
+        elif path[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        elif path[i] == "{":
+            end = path.index("}", i)
+            out, i = out + "(?:" + "|".join(re.escape(p) for p in path[i + 1:end].split(",")) + ")", end + 1
+        else:
+            out, i = out + re.escape(path[i]), i + 1
+    return re.compile(out + r"\Z")
+
+
+def _allows(path, perm):
+    return any(_glob_re(r.split()[0]).match(path) and perm in r.split()[1].rstrip(",") for r in rules
+               if r.startswith("/") and len(r.split()) == 2)
+
+
+# s6-overlay (the entry point of the base image) copies itself to /run at start and runs from there: without the right to run
+# /run/s6/basedir/bin/init the app stops with "Permission denied" before the installer (issue #145, Home Assistant OS).
+for exe in ("/init", "/package/admin/s6-overlay-3.2.3.2/libexec/stage0", "/run/s6/basedir/bin/init", "/run/service/s6-linux-init-shutdownd/run",
+            "/command/s6-svscan", "/usr/bin/python3"):  # noqa: S108
+    check(_allows(exe, "x"), "AppArmor: the start chain can run %s" % exe)
+check(any(r.split()[0] == "/run/" and "r" in r.split()[1] for r in rules if len(r.split()) == 2), "AppArmor: s6-rc-init can list /run itself")
+check(not _allows("/homeassistant/custom_components/vedetta/x", "x") and not _allows("/tmp/x", "x"), "AppArmor: nothing written by the app can be run")  # noqa: S108
+
 docker = (cards / "Dockerfile").read_text(encoding="utf-8")
 check(re.search(r"^FROM ghcr\.io/home-assistant/base:\S+@sha256:[0-9a-f]{64}$", docker, re.M) is not None
       and re.search(r"^FROM (\S+)$", docker, re.M).group(1) == re.search(r"^FROM (\S+)$", (ROOT / "vedetta" / "Dockerfile").read_text(encoding="utf-8"), re.M).group(1),

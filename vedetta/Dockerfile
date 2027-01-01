@@ -3,7 +3,7 @@
 # The base image is pinned by its version (the tag: Alpine 3.24 and the release of the base) AND by its digest, so every build of this version of the app starts from the same image (a tag can be moved by whoever
 # publishes it, a digest cannot). The digest is of the multi-architecture index (amd64, arm64). To move to a newer base on purpose: look for the tag in the list of ghcr.io/home-assistant/base,
 # read its digest (the header docker-content-digest of the manifest), change both here, build on the debug copy and run tests/check_docker_pins.py.
-FROM ghcr.io/home-assistant/base:3.24-2026.11.1@sha256:5021aac8a4b7f2a1397e23a9749dfe9f736463ffa471df6b200216c68d530fe6
+FROM ghcr.io/home-assistant/base:3.24-2026.12.0@sha256:79952bf1e1155b2b2480898792a3168a133bc4c094ed5c0bf343fc2a0d06f858
 
 # Nmap and arp-scan are NOT installed here: run.sh installs them from Alpine when the app starts on Home Assistant, so the published image
 # never carries them (the Nmap licence, NPSL section 3, binds a program made to run Nmap that is distributed WITH Nmap; decision C, 20/11).
